@@ -1,0 +1,200 @@
+[
+  {
+    "kana": "あさ",
+    "romaji": "asa",
+    "id": "pagi",
+    "en": "morning"
+  },
+  {
+    "kana": "ひる",
+    "romaji": "hiru",
+    "id": "siang",
+    "en": "noon, daytime"
+  },
+  {
+    "kana": "よる",
+    "romaji": "yoru",
+    "id": "malam",
+    "en": "night"
+  },
+  {
+    "kana": "いま",
+    "romaji": "ima",
+    "id": "sekarang",
+    "en": "now"
+  },
+  {
+    "kana": "きょう",
+    "romaji": "kyou",
+    "id": "hari ini",
+    "en": "today"
+  },
+  {
+    "kana": "あした",
+    "romaji": "ashita",
+    "id": "besok",
+    "en": "tomorrow"
+  },
+  {
+    "kana": "きのう",
+    "romaji": "kinou",
+    "id": "kemarin",
+    "en": "yesterday"
+  },
+  {
+    "kana": "あい",
+    "romaji": "ai",
+    "id": "cinta",
+    "en": "love"
+  },
+  {
+    "kana": "いえ",
+    "romaji": "ie",
+    "id": "rumah",
+    "en": "house, home"
+  },
+  {
+    "kana": "みず",
+    "romaji": "mizu",
+    "id": "air",
+    "en": "water"
+  },
+  {
+    "kana": "やま",
+    "romaji": "yama",
+    "id": "gunung",
+    "en": "mountain"
+  },
+  {
+    "kana": "かわ",
+    "romaji": "kawa",
+    "id": "sungai",
+    "en": "river"
+  },
+  {
+    "kana": "そら",
+    "romaji": "sora",
+    "id": "langit",
+    "en": "sky"
+  },
+  {
+    "kana": "うみ",
+    "romaji": "umi",
+    "id": "laut",
+    "en": "sea, ocean"
+  },
+  {
+    "kana": "はな",
+    "romaji": "hana",
+    "id": "bunga",
+    "en": "flower"
+  },
+  {
+    "kana": "き",
+    "romaji": "ki",
+    "id": "pohon",
+    "en": "tree"
+  },
+  {
+    "kana": "ねこ",
+    "romaji": "neko",
+    "id": "kucing",
+    "en": "cat"
+  },
+  {
+    "kana": "いぬ",
+    "romaji": "inu",
+    "id": "anjing",
+    "en": "dog"
+  },
+  {
+    "kana": "さかな",
+    "romaji": "sakana",
+    "id": "ikan",
+    "en": "fish"
+  },
+  {
+    "kana": "とり",
+    "romaji": "tori",
+    "id": "burung",
+    "en": "bird"
+  },
+  {
+    "kana": "ほん",
+    "romaji": "hon",
+    "id": "buku",
+    "en": "book"
+  },
+  {
+    "kana": "くるま",
+    "romaji": "kuruma",
+    "id": "mobil",
+    "en": "car"
+  },
+  {
+    "kana": "でんしゃ",
+    "romaji": "densha",
+    "id": "kereta",
+    "en": "train"
+  },
+  {
+    "kana": "ごはん",
+    "romaji": "gohan",
+    "id": "nasi, makan",
+    "en": "rice, meal"
+  },
+  {
+    "kana": "おちゃ",
+    "romaji": "ocha",
+    "id": "teh",
+    "en": "tea"
+  },
+  {
+    "kana": "ともだち",
+    "romaji": "tomodachi",
+    "id": "teman",
+    "en": "friend"
+  },
+  {
+    "kana": "せんせい",
+    "romaji": "sensei",
+    "id": "guru",
+    "en": "teacher"
+  },
+  {
+    "kana": "がくせい",
+    "romaji": "gakusei",
+    "id": "siswa, pelajar",
+    "en": "student"
+  },
+  {
+    "kana": "ありがとう",
+    "romaji": "arigatou",
+    "id": "terima kasih",
+    "en": "thank you"
+  },
+  {
+    "kana": "おはよう",
+    "romaji": "ohayou",
+    "id": "selamat pagi",
+    "en": "good morning"
+  },
+  {
+    "kana": "こんばんは",
+    "romaji": "konbanwa",
+    "id": "selamat malam",
+    "en": "good evening"
+  },
+  {
+    "kana": "さようなら",
+    "romaji": "sayounara",
+    "id": "selamat tinggal",
+    "en": "goodbye"
+  },
+  {
+    "kana": "すみません",
+    "romaji": "sumimasen",
+    "id": "permisi, maaf",
+    "en": "excuse me, sorry"
+  }
+]
