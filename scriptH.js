@@ -122,8 +122,7 @@ const SMALL_KANA_MAP = {
   "ぉ": "お"
 };
 
-function isWordAllowedBySelectedRows(wordKana, allowedKanaSet, includeSmallKana = true) {
-  if (!wordKana || allowedKanaSet.size === 0) return false;
+function isWordAllowedBySelectedRows(wordKana, allowedKanaSet, includeSmallKana = false) {
   const tokens = tokenizeKana(wordKana);
   return (
     tokens.length > 0 &&
@@ -278,7 +277,7 @@ const state = {
   t4Prompt: "text",
   t4Lang: "both",
   t4Search: "",
-  t4IncludeSmallKana: true,
+  t4IncludeSmallKana: false,
   t4Current: null,
   t4History: [],
   t4Pool: [],
@@ -1116,7 +1115,21 @@ function openStats(sourceLabel, historyArr) {
   if (document.activeElement) document.activeElement.blur();
 }
 
-function getGradeInfo(accuracy, total) {
+function getSpeedThresholds(sourceLabel) {
+  if (sourceLabel === "Test 2") return { fast: 1.5, slow: 6.0 };
+  if (sourceLabel === "Test 3") return { fast: 2.5, slow: 8.0 };
+  if (sourceLabel === "Test 4") return { fast: 3.5, slow: 12.0 };
+  return { fast: 2.0, slow: 7.0 };
+}
+
+function getSpeedScore(avgSec, sourceLabel) {
+  const { fast, slow } = getSpeedThresholds(sourceLabel);
+  if (avgSec <= fast) return 100;
+  if (avgSec >= slow) return 0;
+  return Math.round(((slow - avgSec) / (slow - fast)) * 100);
+}
+
+function getGradeInfo(accuracy, total, avgSec = null, sourceLabel = "") {
   if (total === 0) {
     return {
       grade: "-",
@@ -1125,52 +1138,52 @@ function getGradeInfo(accuracy, total) {
       motivation: "Jawab minimal 1 soal untuk melihat nilai dan evaluasi."
     };
   }
-  if (accuracy >= 90) {
-    return {
-      grade: "A",
-      label: "Luar Biasa!",
-      cls: "grade-a",
-      motivation: "Hafalanmu sangat kuat. Coba tambah baris baru atau tingkatkan kecepatan!"
-    };
+
+  const hasTiming = typeof avgSec === "number" && Number.isFinite(avgSec);
+  const speedScore = hasTiming ? getSpeedScore(avgSec, sourceLabel) : null;
+  const finalScore = hasTiming
+    ? Math.round(accuracy * 0.7 + speedScore * 0.3)
+    : accuracy;
+
+  let grade, label, cls, motivation;
+
+  if (finalScore >= 90) {
+    grade = "A";
+    label = "Luar Biasa!";
+    cls = "grade-a";
+    motivation = "Akurasi dan kecepatanmu sama-sama mantap. Coba tambah baris baru!";
+  } else if (finalScore >= 80) {
+    grade = "B";
+    label = "Bagus Sekali";
+    cls = "grade-b";
+    motivation = hasTiming && speedScore < 70 && accuracy >= 90
+      ? "Akurasimu sudah tinggi! Tinggal latih refleks supaya lebih cepat."
+      : "Sedikit lagi sempurna. Cek riwayat jawaban salah supaya makin mantap.";
+  } else if (finalScore >= 70) {
+    grade = "C";
+    label = "Cukup Baik";
+    cls = "grade-c";
+    motivation = hasTiming && speedScore >= 80 && accuracy < 75
+      ? "Kecepatanmu sudah bagus, tapi coba sedikit melambat agar lebih teliti."
+      : "Sudah di jalur yang benar! Ulangi beberapa menit lagi biar makin refleks.";
+  } else if (finalScore >= 60) {
+    grade = "D";
+    label = "Perlu Latihan Lagi";
+    cls = "grade-d";
+    motivation = "Jangan buru-buru. Fokus ke huruf yang sering tertukar di daftar bawah.";
+  } else if (finalScore >= 40) {
+    grade = "E";
+    label = "Terus Semangat";
+    cls = "grade-e";
+    motivation = "Wajar masih keliru di awal. Coba kurangi jumlah baris atau pakai Flashcard dulu.";
+  } else {
+    grade = "F";
+    label = "Ayo Mulai Pelan-pelan";
+    cls = "grade-f";
+    motivation = "Tidak masalah! Semua mulai dari sini. Latih 1 baris di Test 1 sampai hafal dulu.";
   }
-  if (accuracy >= 80) {
-    return {
-      grade: "B",
-      label: "Bagus Sekali",
-      cls: "grade-b",
-      motivation: "Sedikit lagi sempurna. Cek riwayat jawaban salah supaya makin mantap."
-    };
-  }
-  if (accuracy >= 70) {
-    return {
-      grade: "C",
-      label: "Cukup Baik",
-      cls: "grade-c",
-      motivation: "Sudah di jalur yang benar! Ulangi beberapa menit lagi biar makin refleks."
-    };
-  }
-  if (accuracy >= 60) {
-    return {
-      grade: "D",
-      label: "Perlu Latihan Lagi",
-      cls: "grade-d",
-      motivation: "Jangan buru-buru. Fokus ke huruf yang sering tertukar di daftar bawah."
-    };
-  }
-  if (accuracy >= 40) {
-    return {
-      grade: "E",
-      label: "Terus Semangat",
-      cls: "grade-e",
-      motivation: "Wajar masih keliru di awal. Coba kurangi jumlah baris atau pakai Flashcard dulu."
-    };
-  }
-  return {
-    grade: "F",
-    label: "Ayo Mulai Pelan-pelan",
-    cls: "grade-f",
-    motivation: "Tidak masalah! Semua mulai dari sini. Latih 1 baris di Test 1 sampai hafal dulu."
-  };
+
+  return { grade, label, cls, motivation, finalScore, speedScore };
 }
 
 function renderStats() {
@@ -1180,20 +1193,21 @@ function renderStats() {
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
   const timedItems = state.activeHistory.filter((h) => typeof h.durationMs === "number");
-  const avgSec = timedItems.length > 0
+  const hasTiming = timedItems.length > 0;
+  const avgSec = hasTiming
     ? timedItems.reduce((sum, h) => sum + h.durationMs, 0) / timedItems.length / 1000
-    : 0;
+    : null;
 
   elStatTotal.textContent = total;
   elStatCorrect.textContent = correct;
   elStatWrong.textContent = wrong;
   elStatAccuracy.textContent = `${accuracy}%`;
-  elStatAvgTime.textContent = timedItems.length > 0 ? `${avgSec.toFixed(1)}d` : "-";
+  elStatAvgTime.textContent = hasTiming ? `${avgSec.toFixed(1)}d` : "-";
 
-  const info = getGradeInfo(accuracy, total);
+  const info = getGradeInfo(accuracy, total, avgSec, state.statsSource);
   elStatGradeCard.className = `stats-grade-card ${info.cls}`;
   elStatGrade.textContent = info.grade;
-  elStatGradeLabel.textContent = info.label;
+  elStatGradeLabel.textContent = total > 0 ? `${info.label} (Skor ${info.finalScore})` : info.label;
   elStatMotivation.textContent = info.motivation;
 
   renderHistoryList();
@@ -1484,7 +1498,7 @@ function initT4SmallKanaControls() {
   box.style.cssText = "margin: 10px 0 12px; padding: 10px 12px; border: 1px solid rgba(148,163,184,0.35); border-radius: 10px; background: rgba(148,163,184,0.08); font-size: 0.88rem; line-height: 1.45;";
   box.innerHTML = `
     <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; margin-bottom:6px;">
-      <input type="checkbox" id="t4-include-small-kana" checked />
+      <input type="checkbox" id="t4-include-small-kana" />
       <span>Sertakan kata dengan huruf kecil (っ / ぁぃぅぇぉ)</span>
     </label>
     <div style="opacity:0.85;">
