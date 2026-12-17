@@ -219,7 +219,8 @@ const state = {
   // Stats
   statsSource: "Test 2",
   activeHistory: [],
-  statsFilter: "all"
+  statsFilter: "all",
+  questionStartTime: 0
 };
 
 // ==========================================
@@ -304,6 +305,11 @@ const elStatTotal = document.getElementById("stat-total");
 const elStatCorrect = document.getElementById("stat-correct");
 const elStatWrong = document.getElementById("stat-wrong");
 const elStatAccuracy = document.getElementById("stat-accuracy");
+const elStatAvgTime = document.getElementById("stat-avg-time");
+const elStatGradeCard = document.getElementById("stat-grade-card");
+const elStatGrade = document.getElementById("stat-grade");
+const elStatGradeLabel = document.getElementById("stat-grade-label");
+const elStatMotivation = document.getElementById("stat-motivation");
 const elHistoryList = document.getElementById("history-list");
 
 // ==========================================
@@ -610,6 +616,7 @@ function nextTest2Char() {
   elT2Count.textContent = state.t2History.length + 1;
   elT2Input.value = "";
   elT2Input.focus();
+  state.questionStartTime = performance.now();
 }
 
 function submitTest2Answer() {
@@ -621,11 +628,14 @@ function submitTest2Answer() {
     ? `${state.t2Current.kana} (${state.t2Current.romaji})`
     : state.t2Current.romaji;
 
+  const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
+
   state.t2History.push({
     kana: state.t2Current.kana,
     expected: expectedDisplay,
     typed,
-    isCorrect
+    isCorrect,
+    durationMs
   });
 
   nextTest2Char();
@@ -636,12 +646,14 @@ function submitTest2Shortcut(idx) {
   const chosen = state.pool[idx];
   if (!chosen) return;
 
+  const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
   const isCorrect = chosen.kana === state.t2Current.kana;
   state.t2History.push({
     kana: state.t2Current.kana,
     expected: state.t2Current.romaji,
     typed: `[${idx + 1}] ${chosen.romaji}`,
-    isCorrect
+    isCorrect,
+    durationMs
   });
 
   state.t2Current = getRandomChar(state.pool, state.t2Current);
@@ -649,6 +661,7 @@ function submitTest2Shortcut(idx) {
   elT2Count.textContent = state.t2History.length + 1;
   elT2Input.value = "";
   elT2Input.blur();
+  state.questionStartTime = performance.now();
 }
 
 function finishTest2() {
@@ -684,6 +697,7 @@ function nextTest3Char() {
   }
 
   speakKana(state.t3Current.kana);
+  state.questionStartTime = performance.now();
 }
 
 function renderTest3Boxes() {
@@ -717,24 +731,29 @@ function submitTest3TypedAnswer() {
     ? `${state.t3Current.kana} (${state.t3Current.romaji})`
     : state.t3Current.romaji;
 
+  const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
+
   state.t3History.push({
     kana: state.t3Current.kana,
     expected: expectedDisplay,
     typed,
-    isCorrect
+    isCorrect,
+    durationMs
   });
 
   nextTest3Char();
 }
 
 function submitTest3BoxAnswer(chosenKana) {
+  const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
   const isCorrect = chosenKana === state.t3Current.kana;
 
   state.t3History.push({
     kana: state.t3Current.kana,
     expected: `${state.t3Current.kana} (${state.t3Current.romaji})`,
     typed: chosenKana,
-    isCorrect
+    isCorrect,
+    durationMs
   });
 
   nextTest3Char();
@@ -921,6 +940,7 @@ function nextTest4Word() {
   if (shouldSpeak) {
     speakKana(state.t4Current.kana);
   }
+  state.questionStartTime = performance.now();
 }
 
 function submitTest4Answer() {
@@ -951,11 +971,14 @@ function submitTest4Answer() {
     expectedDisplay = state.inputMode === "hiragana" ? `${w.kana} (${w.romaji})` : w.romaji;
   }
 
+  const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
+
   state.t4History.push({
     kana: w.kana,
     expected: expectedDisplay,
     typed: typedRaw,
-    isCorrect
+    isCorrect,
+    durationMs
   });
 
   nextTest4Word();
@@ -983,16 +1006,85 @@ function openStats(sourceLabel, historyArr) {
   if (document.activeElement) document.activeElement.blur();
 }
 
+function getGradeInfo(accuracy, total) {
+  if (total === 0) {
+    return {
+      grade: "-",
+      label: "Belum Ada Nilai",
+      cls: "grade-none",
+      motivation: "Jawab minimal 1 soal untuk melihat nilai dan evaluasi."
+    };
+  }
+  if (accuracy >= 90) {
+    return {
+      grade: "A",
+      label: "Luar Biasa!",
+      cls: "grade-a",
+      motivation: "Hafalanmu sangat kuat. Coba tambah baris baru atau tingkatkan kecepatan!"
+    };
+  }
+  if (accuracy >= 80) {
+    return {
+      grade: "B",
+      label: "Bagus Sekali",
+      cls: "grade-b",
+      motivation: "Sedikit lagi sempurna. Cek riwayat jawaban salah supaya makin mantap."
+    };
+  }
+  if (accuracy >= 70) {
+    return {
+      grade: "C",
+      label: "Cukup Baik",
+      cls: "grade-c",
+      motivation: "Sudah di jalur yang benar! Ulangi beberapa menit lagi biar makin refleks."
+    };
+  }
+  if (accuracy >= 60) {
+    return {
+      grade: "D",
+      label: "Perlu Latihan Lagi",
+      cls: "grade-d",
+      motivation: "Jangan buru-buru. Fokus ke huruf yang sering tertukar di daftar bawah."
+    };
+  }
+  if (accuracy >= 40) {
+    return {
+      grade: "E",
+      label: "Terus Semangat",
+      cls: "grade-e",
+      motivation: "Wajar masih keliru di awal. Coba kurangi jumlah baris atau pakai Flashcard dulu."
+    };
+  }
+  return {
+    grade: "F",
+    label: "Ayo Mulai Pelan-pelan",
+    cls: "grade-f",
+    motivation: "Tidak masalah! Semua mulai dari sini. Latih 1 baris di Test 1 sampai hafal dulu."
+  };
+}
+
 function renderStats() {
   const total = state.activeHistory.length;
   const correct = state.activeHistory.filter((h) => h.isCorrect).length;
   const wrong = total - correct;
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
+  const timedItems = state.activeHistory.filter((h) => typeof h.durationMs === "number");
+  const avgSec = timedItems.length > 0
+    ? timedItems.reduce((sum, h) => sum + h.durationMs, 0) / timedItems.length / 1000
+    : 0;
+
   elStatTotal.textContent = total;
   elStatCorrect.textContent = correct;
   elStatWrong.textContent = wrong;
   elStatAccuracy.textContent = `${accuracy}%`;
+  elStatAvgTime.textContent = timedItems.length > 0 ? `${avgSec.toFixed(1)}d` : "-";
+
+  const info = getGradeInfo(accuracy, total);
+  elStatGradeCard.className = `stats-grade-card ${info.cls}`;
+  elStatGrade.textContent = info.grade;
+  elStatGradeLabel.textContent = info.label;
+  elStatMotivation.textContent = info.motivation;
 
   renderHistoryList();
 }
