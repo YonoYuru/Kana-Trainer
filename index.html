@@ -6,10 +6,20 @@
   <title>Kana Trainer — Hiragana &amp; Katakana</title>
   <link id="theme-style" rel="stylesheet" />
   <script>
-    const _v = Date.now();
+    const _versions = {
+      cssH: "0.0.0",
+      cssK: "0.0.0",
+      jsH:  "0.0.0",
+      jsK:  "0.0.0",
+      tsvH: "0.0.0",
+      tsvK: "0.0.0",
+    };
+
     const _initMode = new URLSearchParams(window.location.search).get("mode");
-    const _cssFile = _initMode === "katakana" ? "styleK.css" : "styleH.css";
-    document.getElementById("theme-style").href = `${_cssFile}?v=${_v}`;
+    const _isKanaK = _initMode === "katakana";
+    const _cssFile = _isKanaK ? "styleK.css" : "styleH.css";
+    const _cssVer = _isKanaK ? _versions.cssK : _versions.cssH;
+    document.getElementById("theme-style").href = `${_cssFile}?v=${_cssVer}`;
   </script>
 </head>
 <body>
@@ -470,7 +480,9 @@
       }
 
       const script = document.createElement("script");
-      script.src = `${mode === "katakana" ? "scriptK.js" : "scriptH.js"}?v=${_v}`;
+      const jsFile = mode === "katakana" ? "scriptK.js" : "scriptH.js";
+      const jsVer = mode === "katakana" ? _versions.jsK : _versions.jsH;
+      script.src = `${jsFile}?v=${jsVer}`;
       document.body.appendChild(script);
     })();
   </script>

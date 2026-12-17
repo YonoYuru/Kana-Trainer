@@ -98,7 +98,7 @@ const YOON_KANA_SET = (() => {
 })();
 
 // Tanda panjang vokal, sokuon, dan vokal kecil serapan diizinkan mengikuti huruf dasarnya
-const KATAKANA_MODIFIER_SET = new Set(["ー", "ッ", "ァ", "ィ", "ゥ", "ェ", "ォ"]);
+const KATAKANA_MODIFIER_SET = new Set(["ー", "ッ", "ァ", "ィ", "ゥ", "ェ", "ォ", "ャ", "ュ", "ョ", "ヮ", "ヴ", "ヵ", "ヶ"]);
 
 function tokenizeKana(wordKana) {
   const tokens = [];
@@ -116,9 +116,12 @@ function tokenizeKana(wordKana) {
   return tokens;
 }
 
-function isWordAllowedBySelectedRows(wordKana, allowedKanaSet) {
+function isWordAllowedBySelectedRows(wordKana, allowedKanaSet, includeModifiers = true) {
   if (!wordKana || allowedKanaSet.size === 0) return false;
   const tokens = tokenizeKana(wordKana);
+  if (!includeModifiers) {
+    return tokens.length > 0 && tokens.every((tok) => allowedKanaSet.has(tok));
+  }
   const required = tokens.filter((tok) => !KATAKANA_MODIFIER_SET.has(tok));
   return required.length > 0 && required.every((tok) => allowedKanaSet.has(tok));
 }
@@ -276,6 +279,7 @@ const state = {
   t4Prompt: "text",
   t4Lang: "both",
   t4Search: "",
+  t4IncludeSmallKana: true,
   t4Current: null,
   t4History: [],
   t4Pool: [],
@@ -879,7 +883,7 @@ function refreshT4EligibleWords() {
   const pool = buildPool();
   const allowedSet = new Set(pool.map((item) => item.kana));
 
-  state.t4EligibleWords = state.words.filter((w) => isWordAllowedBySelectedRows(w.kana, allowedSet));
+  state.t4EligibleWords = state.words.filter((w) => isWordAllowedBySelectedRows(w.kana, allowedSet, state.t4IncludeSmallKana));
   state.t4SelectedKeys = new Set(state.t4EligibleWords.map((w, i) => wordKey(w, i)));
 
   elT4SourceStatus.textContent = `${state.t4SourceLabel} (${state.t4EligibleWords.length} / ${state.words.length} kata cocok)`;
@@ -887,7 +891,8 @@ function refreshT4EligibleWords() {
 
 async function loadWordsTsv() {
   try {
-    const res = await fetch("wordsK.tsv", { cache: "no-store" });
+    const tsvVer = (typeof _versions !== "undefined" && _versions.tsvK) ? _versions.tsvK : "0.0.0";
+    const res = await fetch(`wordsK.tsv?v=${tsvVer}`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
     const parsed = parseWordsTsv(text);
@@ -1468,8 +1473,38 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+
+// Filter & catatan penjelasan modifier katakana (injected tanpa ubah index.html)
+function initT4SmallKanaControls() {
+  const panel = document.getElementById("t4-advance-panel");
+  const toolbar = panel?.querySelector(".t4-adv-toolbar");
+  if (!panel || !toolbar || document.getElementById("t4-small-kana-box")) return;
+
+  const box = document.createElement("div");
+  box.id = "t4-small-kana-box";
+  box.style.cssText = "margin: 10px 0 12px; padding: 10px 12px; border: 1px solid rgba(148,163,184,0.35); border-radius: 10px; background: rgba(148,163,184,0.08); font-size: 0.88rem; line-height: 1.45;";
+  box.innerHTML = `
+    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; margin-bottom:6px;">
+      <input type="checkbox" id="t4-include-small-kana" checked />
+      <span>Sertakan kata dengan ッ / ー / serapan &amp; huruf kecil (ァィゥェォャュョヮヴヵヶ)</span>
+    </label>
+    <div style="opacity:0.85;">
+      <strong>Catatan:</strong> Huruf <strong>ッ</strong> kecil menggandakan konsonan berikutnya (contoh: <strong>サッカー</strong> → <code>sakkaa</code>). Tanda <strong>ー</strong> memanjangkan bunyi vokal sebelumnya — ketik <code>-</code> di mode Katakana (contoh: <strong>コーヒー</strong> → <code>koohii</code>). Vokal &amp; huruf kecil <strong>ァィゥェォ・ャュョ・ヮ</strong> serta <strong>ヴ</strong> dipakai untuk bunyi serapan modern (contoh: <strong>カフェ</strong> → <code>kafe</code>, <strong>フォンデュ</strong> → <code>fondu</code>, <strong>シークヮーサー</strong> → <code>shiikwaasaa</code>, <strong>ヴィラ</strong> → <code>bira</code>). Huruf <strong>ヵ/ヶ</strong> dipakai sebagai penanda hitungan serapan. Nonaktifkan centang di atas jika ingin fokus hanya pada 104 huruf dasar dulu.
+    </div>
+  `;
+  panel.insertBefore(box, toolbar);
+
+  const cb = box.querySelector("#t4-include-small-kana");
+  cb.addEventListener("change", () => {
+    state.t4IncludeSmallKana = cb.checked;
+    refreshT4EligibleWords();
+    renderT4WordList();
+  });
+}
+
 // Inisialisasi
 setT3Mode(state.t3Mode);
 setInputMode(state.inputMode);
 renderGroups();
+initT4SmallKanaControls();
 loadWordsTsv();

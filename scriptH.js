@@ -113,11 +113,29 @@ function tokenizeKana(wordKana) {
   return tokens;
 }
 
-function isWordAllowedBySelectedRows(wordKana, allowedKanaSet) {
+const SMALL_KANA_MAP = {
+  "っ": "つ",
+  "ぁ": "あ",
+  "ぃ": "い",
+  "ぅ": "う",
+  "ぇ": "え",
+  "ぉ": "お"
+};
+
+function isWordAllowedBySelectedRows(wordKana, allowedKanaSet, includeSmallKana = true) {
   if (!wordKana || allowedKanaSet.size === 0) return false;
   const tokens = tokenizeKana(wordKana);
-  return tokens.length > 0 && tokens.every((tok) => allowedKanaSet.has(tok));
+  return (
+    tokens.length > 0 &&
+    tokens.every((tok) => {
+      if (SMALL_KANA_MAP[tok]) {
+        return includeSmallKana && allowedKanaSet.has(SMALL_KANA_MAP[tok]);
+      }
+      return allowedKanaSet.has(tok);
+    })
+  );
 }
+
 
 // ==========================================
 // KONVERSI ROMAJI -> HIRAGANA LANGSUNG
@@ -152,6 +170,16 @@ function convertRomajiToHiragana(raw) {
   let i = 0;
 
   while (i < s.length) {
+    const ch = s[i];
+    const next = s[i + 1];
+
+    // Konsonan ganda -> っ (kecuali n agar nn tetap menjadi ん)
+    if (next && ch === next && /[bcdfghjklmpqrstvwxz]/.test(ch)) {
+      out += "っ";
+      i += 1;
+      continue;
+    }
+
     const rest = s.slice(i);
     let matched = false;
 
@@ -165,8 +193,6 @@ function convertRomajiToHiragana(raw) {
     }
 
     if (!matched) {
-      const ch = s[i];
-      const next = s[i + 1];
       if (ch === "n" && next && !/[aeiouyn]/.test(next)) {
         out += "ん";
       } else {
@@ -252,6 +278,7 @@ const state = {
   t4Prompt: "text",
   t4Lang: "both",
   t4Search: "",
+  t4IncludeSmallKana: true,
   t4Current: null,
   t4History: [],
   t4Pool: [],
@@ -855,7 +882,7 @@ function refreshT4EligibleWords() {
   const pool = buildPool();
   const allowedSet = new Set(pool.map((item) => item.kana));
 
-  state.t4EligibleWords = state.words.filter((w) => isWordAllowedBySelectedRows(w.kana, allowedSet));
+  state.t4EligibleWords = state.words.filter((w) => isWordAllowedBySelectedRows(w.kana, allowedSet, state.t4IncludeSmallKana));
   state.t4SelectedKeys = new Set(state.t4EligibleWords.map((w, i) => wordKey(w, i)));
 
   elT4SourceStatus.textContent = `${state.t4SourceLabel} (${state.t4EligibleWords.length} / ${state.words.length} kata cocok)`;
@@ -863,7 +890,8 @@ function refreshT4EligibleWords() {
 
 async function loadWordsTsv() {
   try {
-    const res = await fetch("wordsH.tsv", { cache: "no-store" });
+    const tsvVer = (typeof _versions !== "undefined" && _versions.tsvH) ? _versions.tsvH : "0.0.0";
+    const res = await fetch(`wordsH.tsv?v=${tsvVer}`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
     const parsed = parseWordsTsv(text);
@@ -1444,8 +1472,38 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
+
+// Filter & catatan penjelasan huruf kecil (injected tanpa ubah index.html)
+function initT4SmallKanaControls() {
+  const panel = document.getElementById("t4-advance-panel");
+  const toolbar = panel?.querySelector(".t4-adv-toolbar");
+  if (!panel || !toolbar || document.getElementById("t4-small-kana-box")) return;
+
+  const box = document.createElement("div");
+  box.id = "t4-small-kana-box";
+  box.style.cssText = "margin: 10px 0 12px; padding: 10px 12px; border: 1px solid rgba(148,163,184,0.35); border-radius: 10px; background: rgba(148,163,184,0.08); font-size: 0.88rem; line-height: 1.45;";
+  box.innerHTML = `
+    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; margin-bottom:6px;">
+      <input type="checkbox" id="t4-include-small-kana" checked />
+      <span>Sertakan kata dengan huruf kecil (っ / ぁぃぅぇぉ)</span>
+    </label>
+    <div style="opacity:0.85;">
+      <strong>Catatan:</strong> Huruf <strong>っ</strong> kecil (<em>sokuon</em>) menggandakan konsonan berikutnya / jeda sejenak — bukan dibaca "tsu" (contoh: <strong>がっこう</strong> → <code>gakkou</code>). Huruf vokal kecil <strong>ぁぃぅぇぉ</strong> dipakai untuk bunyi vokal serapan (contoh: <strong>かふぇ</strong> → <code>kafe</code>). Nonaktifkan centang di atas jika ingin fokus hanya pada 104 huruf dasar dulu.
+    </div>
+  `;
+  panel.insertBefore(box, toolbar);
+
+  const cb = box.querySelector("#t4-include-small-kana");
+  cb.addEventListener("change", () => {
+    state.t4IncludeSmallKana = cb.checked;
+    refreshT4EligibleWords();
+    renderT4WordList();
+  });
+}
+
 // Inisialisasi
 setT3Mode(state.t3Mode);
 setInputMode(state.inputMode);
 renderGroups();
+initT4SmallKanaControls();
 loadWordsTsv();
