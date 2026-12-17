@@ -4,13 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kana Trainer — Hiragana &amp; Katakana</title>
-  <link id="theme-style" rel="stylesheet" href="styleH.css" />
+  <link id="theme-style" rel="stylesheet" />
   <script>
-    // Ganti stylesheet secepat mungkin sebelum render jika mode = katakana
+    const _v = Date.now();
     const _initMode = new URLSearchParams(window.location.search).get("mode");
-    if (_initMode === "katakana") {
-      document.getElementById("theme-style").href = "styleK.css";
-    }
+    const _cssFile = _initMode === "katakana" ? "styleK.css" : "styleH.css";
+    document.getElementById("theme-style").href = `${_cssFile}?v=${_v}`;
   </script>
 </head>
 <body>
@@ -110,7 +109,7 @@
         <button type="button" id="btn-start-test3" class="btn-secondary btn-accent-alt" disabled>
           Start Test 3 <span class="btn-sub">Kuis Suara</span>
         </button>
-        <button type="button" id="btn-open-test4" class="btn-secondary btn-accent-teal">
+        <button type="button" id="btn-open-test4" class="btn-secondary btn-accent-teal" disabled>
           Start Test 4 <span class="btn-sub">Latihan Kata</span>
         </button>
       </footer>
@@ -256,10 +255,10 @@
       <header class="test-header">
         <div class="test-badge">Test 4 &mdash; Setup Latihan Kata</div>
         <div class="test-controls">
-          <span class="live-count" id="t4-source-status">wordsH.json</span>
+          <span class="live-count" id="t4-source-status">wordsH.tsv</span>
           <label class="btn-chip" style="cursor: pointer;">
-            Muat JSON
-            <input type="file" id="t4-json-file" accept=".json,application/json" hidden />
+            Muat TSV
+            <input type="file" id="t4-tsv-file" accept=".tsv,.txt,text/tab-separated-values,text/plain" hidden />
           </label>
           <button type="button" id="btn-t4-setup-back" class="btn-chip btn-danger">Kembali (Esc)</button>
         </div>
@@ -456,7 +455,7 @@
         document.getElementById("t1-char").textContent = "ア";
         document.getElementById("t2-char").textContent = "ア";
         document.getElementById("t4-word-display").textContent = "カメラ";
-        document.getElementById("t4-source-status").textContent = "wordsK.json";
+        document.getElementById("t4-source-status").textContent = "wordsK.tsv";
         document.getElementById("t4-mode1-desc").textContent =
           "Muncul kata Katakana + arti ID & EN. Tulis ulang kata tersebut.";
         document.getElementById("t4-mode2-desc").textContent =
@@ -471,7 +470,7 @@
       }
 
       const script = document.createElement("script");
-      script.src = mode === "katakana" ? "scriptK.js" : "scriptH.js";
+      script.src = `${mode === "katakana" ? "scriptK.js" : "scriptH.js"}?v=${_v}`;
       document.body.appendChild(script);
     })();
   </script>

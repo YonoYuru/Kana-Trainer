@@ -48,42 +48,80 @@ const KATAKANA_GROUPS = [
   }
 ];
 
-// Fallback jika wordsK.json tidak bisa di-fetch (misal dibuka langsung via file://)
-const DEFAULT_WORDS = [
-  { kana: "カメラ", romaji: "kamera", id: "kamera", en: "camera" },
-  { kana: "テレビ", romaji: "terebi", id: "televisi, tv", en: "television, tv" },
-  { kana: "ラジオ", romaji: "rajio", id: "radio", en: "radio" },
-  { kana: "パソコン", romaji: "pasokon", id: "komputer, pc", en: "computer, pc" },
-  { kana: "スマホ", romaji: "sumaho", id: "ponsel, hp", en: "smartphone" },
-  { kana: "ホテル", romaji: "hoteru", id: "hotel", en: "hotel" },
-  { kana: "レストラン", romaji: "resutoran", id: "restoran", en: "restaurant" },
-  { kana: "カフェ", romaji: "kafe", id: "kafe", en: "cafe" },
-  { kana: "コーヒー", romaji: "koohii", id: "kopi", en: "coffee" },
-  { kana: "ケーキ", romaji: "keeki", id: "kue", en: "cake" },
-  { kana: "アイス", romaji: "aisu", id: "es krim", en: "ice cream" },
-  { kana: "パン", romaji: "pan", id: "roti", en: "bread" },
-  { kana: "ミルク", romaji: "miruku", id: "susu", en: "milk" },
-  { kana: "ジュース", romaji: "juusu", id: "jus", en: "juice" },
-  { kana: "ビール", romaji: "biiru", id: "bir", en: "beer" },
-  { kana: "バナナ", romaji: "banana", id: "pisang", en: "banana" },
-  { kana: "オレンジ", romaji: "orenji", id: "jeruk", en: "orange" },
-  { kana: "ラーメン", romaji: "raamen", id: "ramen", en: "ramen" },
-  { kana: "カレー", romaji: "karee", id: "kari", en: "curry" },
-  { kana: "サラダ", romaji: "sarada", id: "salad", en: "salad" },
-  { kana: "ペン", romaji: "pen", id: "pulpen, pena", en: "pen" },
-  { kana: "ノート", romaji: "nooto", id: "buku catatan", en: "notebook" },
-  { kana: "テーブル", romaji: "teeburu", id: "meja", en: "table" },
-  { kana: "ベッド", romaji: "beddo", id: "kasur, tempat tidur", en: "bed" },
-  { kana: "ドア", romaji: "doa", id: "pintu", en: "door" },
-  { kana: "トイレ", romaji: "toire", id: "toilet", en: "toilet, restroom" },
-  { kana: "バス", romaji: "basu", id: "bus", en: "bus" },
-  { kana: "タクシー", romaji: "takushii", id: "taksi", en: "taxi" },
-  { kana: "バイク", romaji: "baiku", id: "motor", en: "motorcycle, bike" },
-  { kana: "サッカー", romaji: "sakkaa", id: "sepak bola", en: "soccer, football" },
-  { kana: "テニス", romaji: "tenisu", id: "tenis", en: "tennis" },
-  { kana: "アニメ", romaji: "anime", id: "anime", en: "anime" },
-  { kana: "ゲーム", romaji: "geemu", id: "game, permainan", en: "game" }
-];
+// Fallback TSV bawaan jika wordsK.tsv tidak bisa di-fetch (misal buka via file://)
+const DEFAULT_WORDS_TSV = `kana\tromaji\tid\ten
+カメラ\tkamera\tkamera\tcamera
+テレビ\tterebi\ttelevisi, tv\ttelevision, tv
+ラジオ\trajio\tradio\tradio
+パソコン\tpasokon\tkomputer, pc\tcomputer, pc
+スマホ\tsumaho\tponsel, hp\tsmartphone
+ホテル\thoteru\thotel\thotel
+レストラン\tresutoran\trestoran\trestaurant
+カフェ\tkafe\tkafe\tcafe
+コーヒー\tkoohii\tkopi\tcoffee
+ケーキ\tkeeki\tkue\tcake
+アイス\taisu\tes krim\tice cream
+パン\tpan\troti\tbread
+ミルク\tmiruku\tsusu\tmilk
+ジュース\tjuusu\tjus\tjuice
+ビール\tbiiru\tbir\tbeer
+バナナ\tbanana\tpisang\tbanana
+オレンジ\torenji\tjeruk\torange
+ラーメン\traamen\tramen\tramen
+カレー\tkaree\tkari\tcurry
+サラダ\tsarada\tsalad\tsalad
+ペン\tpen\tpulpen, pena\tpen
+ノート\tnooto\tbuku catatan\tnotebook
+テーブル\tteeburu\tmeja\ttable
+ベッド\tbeddo\tkasur, tempat tidur\tbed
+ドア\tdoa\tpintu\tdoor
+トイレ\ttoire\ttoilet\ttoilet, restroom
+バス\tbasu\tbus\tbus
+タクシー\ttakushii\ttaksi\ttaxi
+バイク\tbaiku\tmotor\tmotorcycle, bike
+サッカー\tsakkaa\tsepak bola\tsoccer, football
+テニス\ttenisu\ttenis\ttennis
+アニメ\tanime\tanime\tanime
+ゲーム\tgeemu\tgame, permainan\tgame`;
+
+// Set semua token yoon (2 karakter) agar tokenisasi kata akurat
+const YOON_KANA_SET = (() => {
+  const s = new Set();
+  for (const group of KATAKANA_GROUPS) {
+    if (group.id === "yoon") {
+      for (const row of group.rows) {
+        for (const item of row.chars) s.add(item[0]);
+      }
+    }
+  }
+  return s;
+})();
+
+// Tanda panjang vokal, sokuon, dan vokal kecil serapan diizinkan mengikuti huruf dasarnya
+const KATAKANA_MODIFIER_SET = new Set(["ー", "ッ", "ァ", "ィ", "ゥ", "ェ", "ォ"]);
+
+function tokenizeKana(wordKana) {
+  const tokens = [];
+  let i = 0;
+  while (i < wordKana.length) {
+    const pair = wordKana.slice(i, i + 2);
+    if (pair.length === 2 && YOON_KANA_SET.has(pair)) {
+      tokens.push(pair);
+      i += 2;
+    } else {
+      tokens.push(wordKana[i]);
+      i += 1;
+    }
+  }
+  return tokens;
+}
+
+function isWordAllowedBySelectedRows(wordKana, allowedKanaSet) {
+  if (!wordKana || allowedKanaSet.size === 0) return false;
+  const tokens = tokenizeKana(wordKana);
+  const required = tokens.filter((tok) => !KATAKANA_MODIFIER_SET.has(tok));
+  return required.length > 0 && required.every((tok) => allowedKanaSet.has(tok));
+}
 
 // ==========================================
 // KONVERSI ROMAJI -> KATAKANA LANGSUNG
@@ -231,6 +269,8 @@ const state = {
 
   // Test 4
   words: [],
+  t4SourceLabel: "wordsK.tsv",
+  t4EligibleWords: [],
   t4SelectedKeys: new Set(),
   t4Mode: "mode1",
   t4Prompt: "text",
@@ -302,7 +342,7 @@ const elT3HintMode = document.getElementById("t3-hint-mode");
 
 // Test 4 Setup DOM
 const elT4SourceStatus = document.getElementById("t4-source-status");
-const elT4JsonFile = document.getElementById("t4-json-file");
+const elT4TsvFile = document.getElementById("t4-tsv-file");
 const elT4OptInputWrap = document.getElementById("t4-opt-input-wrap");
 const elT4OptPromptWrap = document.getElementById("t4-opt-prompt-wrap");
 const elT4OptLangWrap = document.getElementById("t4-opt-lang-wrap");
@@ -466,6 +506,7 @@ function updateSelectionSummary() {
   btnStartTest1.disabled = isDisabled;
   btnStartTest2.disabled = isDisabled;
   btnStartTest3.disabled = isDisabled;
+  btnOpenTest4.disabled = isDisabled;
 
   syncBoxCountSelects();
 }
@@ -788,42 +829,72 @@ function finishTest3() {
 }
 
 // ==========================================
-// TEST 4: LATIHAN KATA (JSON)
+// TEST 4: LATIHAN KATA (TSV + FILTER BARIS)
 // ==========================================
 function wordKey(word, idx) {
   return `${word.kana}__${word.romaji}__${idx}`;
 }
 
-function normalizeWords(rawList) {
-  if (!Array.isArray(rawList)) return [];
-  return rawList
-    .filter((w) => w && typeof w.kana === "string" && typeof w.romaji === "string")
-    .map((w) => ({
-      kana: w.kana.trim(),
-      romaji: w.romaji.trim().toLowerCase(),
-      id: Array.isArray(w.id) ? w.id.join(", ") : String(w.id || "").trim(),
-      en: Array.isArray(w.en) ? w.en.join(", ") : String(w.en || "").trim()
-    }));
+function parseWordsTsv(tsvText) {
+  if (typeof tsvText !== "string") return [];
+  const lines = tsvText.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const result = [];
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+
+    const cols = rawLine.split("\t").map((c) => c.trim());
+    if (cols.length < 2) continue;
+
+    const kana = cols[0];
+    const romaji = cols[1].toLowerCase();
+
+    // Lewati baris header jika ada
+    if (kana.toLowerCase() === "kana" && romaji === "romaji") continue;
+    if (!kana || !romaji) continue;
+
+    result.push({
+      kana,
+      romaji,
+      id: cols[2] || "",
+      en: cols[3] || ""
+    });
+  }
+
+  return result;
 }
 
 function setWordsData(list, sourceLabel) {
-  const cleaned = normalizeWords(list);
-  if (cleaned.length === 0) return;
-
-  state.words = cleaned;
-  state.t4SelectedKeys = new Set(cleaned.map((w, i) => wordKey(w, i)));
-  elT4SourceStatus.textContent = `${sourceLabel} (${cleaned.length} kata)`;
-  renderT4WordList();
+  if (!Array.isArray(list) || list.length === 0) return;
+  state.words = list;
+  state.t4SourceLabel = sourceLabel;
+  refreshT4EligibleWords();
+  if (state.view === "test4-setup") {
+    renderT4WordList();
+  }
 }
 
-async function loadWordsJson() {
+function refreshT4EligibleWords() {
+  const pool = buildPool();
+  const allowedSet = new Set(pool.map((item) => item.kana));
+
+  state.t4EligibleWords = state.words.filter((w) => isWordAllowedBySelectedRows(w.kana, allowedSet));
+  state.t4SelectedKeys = new Set(state.t4EligibleWords.map((w, i) => wordKey(w, i)));
+
+  elT4SourceStatus.textContent = `${state.t4SourceLabel} (${state.t4EligibleWords.length} / ${state.words.length} kata cocok)`;
+}
+
+async function loadWordsTsv() {
   try {
-    const res = await fetch("wordsK.json", { cache: "no-store" });
+    const res = await fetch("wordsK.tsv", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    setWordsData(data, "wordsK.json");
+    const text = await res.text();
+    const parsed = parseWordsTsv(text);
+    if (parsed.length === 0) throw new Error("TSV kosong");
+    setWordsData(parsed, "wordsK.tsv");
   } catch {
-    setWordsData(DEFAULT_WORDS, "Default (bawaan)");
+    setWordsData(parseWordsTsv(DEFAULT_WORDS_TSV), "Default (bawaan)");
   }
 }
 
@@ -836,9 +907,15 @@ function splitMeanings(str) {
 }
 
 function openTest4Setup() {
+  if (buildPool().length === 0) return;
+
   if (state.words.length === 0) {
-    setWordsData(DEFAULT_WORDS, "Default (bawaan)");
+    setWordsData(parseWordsTsv(DEFAULT_WORDS_TSV), "Default (bawaan)");
   }
+
+  state.t4Search = "";
+  elT4WordSearch.value = "";
+  refreshT4EligibleWords();
   updateT4SetupModeUI();
   renderT4WordList();
   switchView("test4-setup");
@@ -858,12 +935,17 @@ function updateT4SetupModeUI() {
 
 function renderT4WordList() {
   const q = state.t4Search.trim().toLowerCase();
-  const total = state.words.length;
+  const total = state.t4EligibleWords.length;
   elT4TotalCount.textContent = total;
   elT4SelectedCount.textContent = state.t4SelectedKeys.size;
   btnT4Begin.disabled = state.t4SelectedKeys.size === 0;
 
-  const items = state.words
+  if (total === 0) {
+    elT4WordList.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1; padding: 12px;">Tidak ada kata yang hanya menggunakan baris katakana yang dipilih.</div>`;
+    return;
+  }
+
+  const items = state.t4EligibleWords
     .map((w, idx) => ({ w, key: wordKey(w, idx) }))
     .filter(({ w }) => {
       if (!q) return true;
@@ -908,7 +990,7 @@ function renderT4WordList() {
 }
 
 function startTest4() {
-  state.t4Pool = state.words.filter((w, i) => state.t4SelectedKeys.has(wordKey(w, i)));
+  state.t4Pool = state.t4EligibleWords.filter((w, i) => state.t4SelectedKeys.has(wordKey(w, i)));
   if (state.t4Pool.length === 0) return;
 
   state.t4History = [];
@@ -1262,7 +1344,7 @@ elT4WordSearch.addEventListener("input", () => {
 });
 
 document.getElementById("btn-t4-select-all").addEventListener("click", () => {
-  state.t4SelectedKeys = new Set(state.words.map((w, i) => wordKey(w, i)));
+  state.t4SelectedKeys = new Set(state.t4EligibleWords.map((w, i) => wordKey(w, i)));
   renderT4WordList();
 });
 
@@ -1271,20 +1353,20 @@ document.getElementById("btn-t4-select-none").addEventListener("click", () => {
   renderT4WordList();
 });
 
-elT4JsonFile.addEventListener("change", () => {
-  const file = elT4JsonFile.files?.[0];
+elT4TsvFile.addEventListener("change", () => {
+  const file = elT4TsvFile.files?.[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result));
-      setWordsData(parsed, file.name);
-    } catch {
-      alert("Format file JSON tidak valid.");
+    const parsed = parseWordsTsv(String(reader.result));
+    if (parsed.length === 0) {
+      alert("Format file TSV tidak valid atau kosong. Gunakan format: kana[TAB]romaji[TAB]id[TAB]en");
+      return;
     }
+    setWordsData(parsed, file.name);
   };
   reader.readAsText(file);
-  elT4JsonFile.value = "";
+  elT4TsvFile.value = "";
 });
 
 btnT4Begin.addEventListener("click", startTest4);
@@ -1390,4 +1472,4 @@ window.addEventListener("keydown", (e) => {
 setT3Mode(state.t3Mode);
 setInputMode(state.inputMode);
 renderGroups();
-loadWordsJson();
+loadWordsTsv();
