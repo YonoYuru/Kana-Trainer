@@ -48,7 +48,6 @@ const HIRAGANA_GROUPS = [
   }
 ];
 
-// Fallback jika words.json tidak bisa di-fetch (misal dibuka langsung via file://)
 const DEFAULT_WORDS = [
   { kana: "あさ", romaji: "asa", id: "pagi", en: "morning" },
   { kana: "ひる", romaji: "hiru", id: "siang", en: "noon, daytime" },
@@ -184,7 +183,7 @@ function speakKana(kana) {
 // STATE APLIKASI
 // ==========================================
 const state = {
-  view: "home", // "home" | "test1" | "test2" | "test3" | "test4-setup" | "test4" | "stats"
+  view: "home",
   selectedRowIds: new Set(["a"]),
   orderMode: "random",
   inputMode: "romaji",
@@ -209,9 +208,9 @@ const state = {
   // Test 4
   words: [],
   t4SelectedKeys: new Set(),
-  t4Mode: "mode1", // "mode1" | "mode2" | "mode3"
-  t4Prompt: "text", // "text" | "audio" | "both"
-  t4Lang: "both", // "both" | "id" | "en"
+  t4Mode: "mode1",
+  t4Prompt: "text",
+  t4Lang: "both",
   t4Search: "",
   t4Current: null,
   t4History: [],
@@ -249,11 +248,13 @@ const elHomeT3BoxCount = document.getElementById("home-t3-box-count");
 const elTest3BoxCount = document.getElementById("test3-box-count");
 
 // Test 1 DOM
+const elT1Stage = document.getElementById("t1-stage");
 const elT1Char = document.getElementById("t1-char");
 const elT1Romaji = document.getElementById("t1-romaji");
 const elT1Counter = document.getElementById("t1-counter");
 const btnT1Romaji = document.getElementById("btn-t1-romaji");
 const btnT1Speak = document.getElementById("btn-t1-speak");
+const btnT1Next = document.getElementById("btn-t1-next");
 
 // Test 2 DOM
 const elT2Char = document.getElementById("t2-char");
@@ -349,6 +350,7 @@ function switchView(name) {
   Object.entries(views).forEach(([key, el]) => {
     el.classList.toggle("active", key === name);
   });
+  window.scrollTo(0, 0);
 }
 
 function getMaxBoxCount() {
@@ -581,7 +583,7 @@ function updateTest2ShortcutUI() {
 
   if (!canUseShortcuts) return;
 
-  elT2ShortcutHint.textContent = "Shortcut aktif saat keluar dari kolom input (klik luar kotak / tekan Tab):";
+  elT2ShortcutHint.textContent = "Jawab cepat (ketuk tombol, atau tekan 1-5 di luar kolom input):";
   elT2ShortcutKeys.innerHTML = state.pool
     .map(
       (item, idx) => `
@@ -1082,6 +1084,17 @@ btnT1Romaji.addEventListener("click", () => {
 btnT1Speak.addEventListener("click", () => {
   speakKana(state.t1Current?.kana);
   btnT1Speak.blur();
+});
+
+// Tap stage atau tombol untuk lanjut di Test 1 (mobile-friendly)
+elT1Stage.addEventListener("click", (e) => {
+  if (e.target.closest("button")) return;
+  nextTest1Char();
+});
+
+btnT1Next.addEventListener("click", () => {
+  nextTest1Char();
+  btnT1Next.blur();
 });
 
 btnT3Play.addEventListener("click", () => {

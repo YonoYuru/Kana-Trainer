@@ -272,11 +272,13 @@ const elHomeT3BoxCount = document.getElementById("home-t3-box-count");
 const elTest3BoxCount = document.getElementById("test3-box-count");
 
 // Test 1 DOM
+const elT1Stage = document.getElementById("t1-stage");
 const elT1Char = document.getElementById("t1-char");
 const elT1Romaji = document.getElementById("t1-romaji");
 const elT1Counter = document.getElementById("t1-counter");
 const btnT1Romaji = document.getElementById("btn-t1-romaji");
 const btnT1Speak = document.getElementById("btn-t1-speak");
+const btnT1Next = document.getElementById("btn-t1-next");
 
 // Test 2 DOM
 const elT2Char = document.getElementById("t2-char");
@@ -372,6 +374,7 @@ function switchView(name) {
   Object.entries(views).forEach(([key, el]) => {
     el.classList.toggle("active", key === name);
   });
+  window.scrollTo(0, 0);
 }
 
 function getMaxBoxCount() {
@@ -599,11 +602,12 @@ function startTest2() {
 
 function updateTest2ShortcutUI() {
   const canUseShortcuts = state.selectedRowIds.size === 1 && state.pool.length <= 5;
+  elT2ShortcutPanel.classList.toggle("hidden", !canUseShortcuts);
   elT2HintShortcuts.classList.toggle("hidden", !canUseShortcuts);
 
   if (!canUseShortcuts) return;
 
-  elT2ShortcutHint.textContent = "Shortcut aktif saat keluar dari kolom input (klik luar kotak / tekan Tab):";
+  elT2ShortcutHint.textContent = "Jawab cepat (ketuk tombol, atau tekan 1-5 di luar kolom input):";
   elT2ShortcutKeys.innerHTML = state.pool
     .map(
       (item, idx) => `
@@ -1104,6 +1108,17 @@ btnT1Romaji.addEventListener("click", () => {
 btnT1Speak.addEventListener("click", () => {
   speakKana(state.t1Current?.kana);
   btnT1Speak.blur();
+});
+
+// Tap stage atau tombol untuk lanjut di Test 1 (mobile-friendly)
+elT1Stage.addEventListener("click", (e) => {
+  if (e.target.closest("button")) return;
+  nextTest1Char();
+});
+
+btnT1Next.addEventListener("click", () => {
+  nextTest1Char();
+  btnT1Next.blur();
 });
 
 btnT3Play.addEventListener("click", () => {

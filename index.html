@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kana Trainer — Hiragana &amp; Katakana</title>
   <link id="theme-style" rel="stylesheet" href="styleH.css" />
   <script>
@@ -131,10 +131,13 @@
         </div>
       </header>
 
-      <div class="stage">
+      <div id="t1-stage" class="stage stage-tappable" title="Ketuk untuk huruf berikutnya">
         <div id="t1-char" class="kana-display">あ</div>
         <div id="t1-romaji" class="romaji-display">a</div>
         <div id="t1-counter" class="stage-meta">1</div>
+        <button type="button" id="btn-t1-next" class="btn-primary btn-next-mobile">
+          Huruf Berikutnya &rarr;
+        </button>
       </div>
 
       <footer class="key-hints">
@@ -155,23 +158,27 @@
             <button type="button" class="seg-btn btn-kana-mode" data-input-mode="hiragana">Hiragana</button>
           </div>
           <span class="live-count">Soal ke-<strong id="t2-count">1</strong></span>
-          <button type="button" id="btn-t2-finish" class="btn-chip btn-danger">Selesai &amp; Statistik (Esc)</button>
+          <button type="button" id="btn-t2-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
         </div>
       </header>
 
       <div class="stage">
         <div id="t2-char" class="kana-display">あ</div>
         <form id="t2-form" class="quiz-form" autocomplete="off">
-          <input
-            type="text"
-            id="t2-input"
-            class="quiz-input"
-            placeholder="Ketik romaji..."
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-          />
+          <div class="quiz-input-row">
+            <input
+              type="text"
+              id="t2-input"
+              class="quiz-input"
+              placeholder="Ketik romaji..."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <button type="submit" class="btn-primary btn-submit-mobile">Kirim</button>
+          </div>
         </form>
 
         <div id="t2-shortcut-panel" class="shortcut-panel hidden">
@@ -205,7 +212,7 @@
           <select id="test3-box-count" class="select-input hidden"></select>
 
           <span class="live-count">Soal ke-<strong id="t3-count">1</strong></span>
-          <button type="button" id="btn-t3-finish" class="btn-chip btn-danger">Selesai &amp; Statistik (Esc)</button>
+          <button type="button" id="btn-t3-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
         </div>
       </header>
 
@@ -217,16 +224,20 @@
 
         <!-- Mode 1: Ketik -->
         <form id="t3-form" class="quiz-form" autocomplete="off">
-          <input
-            type="text"
-            id="t3-input"
-            class="quiz-input"
-            placeholder="Ketik romaji..."
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-          />
+          <div class="quiz-input-row">
+            <input
+              type="text"
+              id="t3-input"
+              class="quiz-input"
+              placeholder="Ketik romaji..."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <button type="submit" class="btn-primary btn-submit-mobile">Kirim</button>
+          </div>
         </form>
 
         <!-- Mode 2: Pilihan Kotak -->
@@ -330,7 +341,7 @@
             <button type="button" class="seg-btn btn-kana-mode" data-input-mode="hiragana">Hiragana</button>
           </div>
           <span class="live-count">Soal ke-<strong id="t4-count">1</strong></span>
-          <button type="button" id="btn-t4-finish" class="btn-chip btn-danger">Selesai &amp; Statistik (Esc)</button>
+          <button type="button" id="btn-t4-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
         </div>
       </header>
 
@@ -348,16 +359,20 @@
         </button>
 
         <form id="t4-form" class="quiz-form quiz-form-wide" autocomplete="off">
-          <input
-            type="text"
-            id="t4-input"
-            class="quiz-input"
-            placeholder="Ketik romaji..."
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-          />
+          <div class="quiz-input-row">
+            <input
+              type="text"
+              id="t4-input"
+              class="quiz-input"
+              placeholder="Ketik romaji..."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <button type="submit" class="btn-primary btn-teal-solid btn-submit-mobile">Kirim</button>
+          </div>
         </form>
       </div>
 

@@ -26,7 +26,16 @@ body {
   background-color: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;
   line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+label,
+select {
+  touch-action: manipulation;
 }
 
 .container {
@@ -264,7 +273,7 @@ body {
   background: rgba(7, 11, 20, 0.92);
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
-  padding: 14px 20px;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -282,6 +291,7 @@ body {
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -363,6 +373,15 @@ body {
   padding: 20px 0;
 }
 
+.stage-tappable {
+  cursor: pointer;
+}
+
+.btn-next-mobile {
+  margin-top: 24px;
+  padding: 12px 28px;
+}
+
 .kana-display {
   font-size: clamp(6rem, 18vw, 11rem);
   font-weight: 500;
@@ -371,7 +390,7 @@ body {
 }
 
 .word-display {
-  font-size: clamp(3rem, 10vw, 5.5rem);
+  font-size: clamp(2.8rem, 10vw, 5.5rem);
   letter-spacing: 0.04em;
 }
 
@@ -420,28 +439,40 @@ body {
 .quiz-form {
   margin-top: 28px;
   width: 100%;
-  max-width: 280px;
+  max-width: 340px;
 }
 
 .quiz-form-wide {
-  max-width: 380px;
+  max-width: 440px;
+}
+
+.quiz-input-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
 }
 
 .quiz-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   text-align: center;
-  padding: 12px 16px;
+  padding: 12px 14px;
   outline: none;
 }
 
 .quiz-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.btn-submit-mobile {
+  padding: 12px 18px;
+  flex-shrink: 0;
 }
 
 /* Shortcut Panel (Test 2) */
@@ -627,6 +658,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
@@ -661,8 +694,8 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--text);
-  padding: 5px 10px;
-  font-size: 0.82rem;
+  padding: 7px 10px;
+  font-size: 1rem;
   outline: none;
 }
 
@@ -677,13 +710,14 @@ body {
   max-height: 280px;
   overflow-y: auto;
   padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .t4-word-item {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 7px;
+  padding: 6px 8px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 5px;
@@ -747,7 +781,7 @@ kbd {
 /* Stats View */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
   margin: 24px 0;
 }
@@ -827,6 +861,7 @@ kbd {
 
 .hist-detail {
   font-size: 0.9rem;
+  word-break: break-word;
 }
 
 .hist-answer {
@@ -843,6 +878,7 @@ kbd {
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .history-item.correct .hist-badge {
@@ -862,4 +898,228 @@ kbd {
   background: var(--surface);
   border-radius: var(--radius);
   border: 1px dashed var(--border);
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE (<= 640px)
+   ========================================== */
+@media (max-width: 640px) {
+  .container {
+    padding: 14px 12px 132px;
+  }
+
+  .header {
+    margin-bottom: 14px;
+  }
+
+  .header h1 {
+    font-size: 1.35rem;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+  }
+
+  .stats-pill {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .controls-bar {
+    padding: 12px;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .quick-select {
+    gap: 6px;
+  }
+
+  .btn-chip {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .settings-row {
+    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode-setting {
+    justify-content: space-between;
+  }
+
+  .select-input {
+    font-size: 1rem;
+    padding: 6px 10px;
+  }
+
+  .rows-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .row-card {
+    padding: 10px;
+  }
+
+  .row-name {
+    font-size: 0.85rem;
+  }
+
+  .row-preview {
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+  }
+
+  /* Sticky Action Bar jadi Grid 2x2 ringkas */
+  .action-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .action-bar .btn-primary,
+  .action-bar .btn-secondary {
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 8px;
+    font-size: 0.86rem;
+    line-height: 1.2;
+  }
+
+  .btn-sub {
+    font-size: 0.7rem;
+  }
+
+  /* Test Header & Controls */
+  .test-header {
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+
+  .test-badge {
+    font-size: 0.95rem;
+  }
+
+  .test-controls {
+    gap: 6px;
+    width: 100%;
+  }
+
+  .stage {
+    min-height: 52vh;
+    padding: 16px 0;
+  }
+
+  .kana-display {
+    font-size: clamp(5rem, 26vw, 7.5rem);
+  }
+
+  .word-display {
+    font-size: clamp(2.4rem, 12vw, 3.8rem);
+  }
+
+  .meaning-display {
+    font-size: 1.05rem;
+  }
+
+  .romaji-display {
+    font-size: 1.65rem;
+  }
+
+  .quiz-form,
+  .quiz-form-wide {
+    margin-top: 20px;
+    max-width: 100%;
+  }
+
+  /* Font >= 16px mencegah auto-zoom di iOS/Android */
+  .quiz-input {
+    font-size: 1.15rem;
+    padding: 12px 10px;
+  }
+
+  .btn-submit-mobile {
+    padding: 12px 16px;
+    font-size: 0.95rem;
+  }
+
+  .audio-btn {
+    padding: 14px 24px;
+    font-size: 1rem;
+  }
+
+  .choice-grid {
+    margin-top: 20px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .choice-card {
+    font-size: clamp(2.1rem, 10vw, 2.8rem);
+    padding: 16px 8px;
+  }
+
+  /* Test 4 Setup */
+  .t4-mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .t4-dense-list {
+    grid-template-columns: 1fr;
+    max-height: 240px;
+  }
+
+  .t4-setup-actions {
+    justify-content: stretch;
+  }
+
+  .t4-setup-actions .btn-primary {
+    width: 100%;
+  }
+
+  /* Stats & History */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+  }
+
+  .history-item {
+    grid-template-columns: 32px 1fr auto;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .hist-kana {
+    font-size: 1.3rem;
+  }
+
+  .hist-detail {
+    grid-column: 1 / -1;
+    order: 3;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.85rem;
+  }
+
+  .hist-expected {
+    margin-left: 4px;
+  }
+
+  /* Sembunyikan petunjuk keyboard di layar HP */
+  .key-hints {
+    display: none;
+  }
 }
