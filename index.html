@@ -9,16 +9,25 @@
     const _versions = {
       cssH: "0.0.0",
       cssK: "0.0.0",
+      cssM: "0.0.0",
       jsH:  "0.0.0",
       jsK:  "0.0.0",
+      jsM:  "0.0.0",
       tsvH: "0.0.0",
       tsvK: "0.0.0",
     };
 
     const _initMode = new URLSearchParams(window.location.search).get("mode");
-    const _isKanaK = _initMode === "katakana";
-    const _cssFile = _isKanaK ? "styleK.css" : "styleH.css";
-    const _cssVer = _isKanaK ? _versions.cssK : _versions.cssH;
+    const _cssFile = _initMode === "katakana"
+      ? "styleK.css"
+      : _initMode === "mix"
+      ? "styleM.css"
+      : "styleH.css";
+    const _cssVer = _initMode === "katakana"
+      ? _versions.cssK
+      : _initMode === "mix"
+      ? _versions.cssM
+      : _versions.cssH;
     document.getElementById("theme-style").href = `${_cssFile}?v=${_cssVer}`;
   </script>
 </head>
@@ -43,6 +52,12 @@
             <div class="landing-kana">ア</div>
             <div class="landing-title">Katakana</div>
             <div class="landing-desc">104 huruf &bull; Flashcard, Kuis Ketik, Suara &amp; Latihan Kata</div>
+          </a>
+
+          <a href="?mode=mix" class="landing-card landing-mix">
+            <div class="landing-kana">あア</div>
+            <div class="landing-title">Mix Test</div>
+            <div class="landing-desc">Gabung Hiragana &amp; Katakana &bull; Kuis Ketik &amp; Suara 1–6 huruf</div>
           </a>
         </div>
       </div>
@@ -392,6 +407,152 @@
       </footer>
     </main>
 
+    <!-- MIX TEST: SETUP -->
+    <main id="view-mix-setup" class="view">
+      <header class="header">
+        <div>
+          <div class="header-title-row">
+            <h1>Mix Test</h1>
+            <a href="index.html" class="btn-chip btn-switch-mode">&larr; Ganti Mode</a>
+          </div>
+          <p class="subtitle">Pilih minimal 1 baris Hiragana &amp; 1 baris Katakana untuk mulai.</p>
+        </div>
+        <div class="stats-pill">
+          H: <span id="mix-hira-rows-count">0</span> &bull;
+          K: <span id="mix-kata-rows-count">0</span> &bull;
+          <span id="mix-total-chars-count">0</span> huruf
+        </div>
+      </header>
+
+      <section class="controls-bar">
+        <div class="settings-row" style="border-top: none; padding-top: 0;">
+          <div class="mode-setting">
+            <span class="label">Input Ketik:</span>
+            <div class="segmented mix-input-toggle" id="mix-setup-input-toggle">
+              <button type="button" class="seg-btn active" data-mix-input="romaji">Romaji</button>
+              <button type="button" class="seg-btn" data-mix-input="kana">Kana</button>
+            </div>
+          </div>
+
+          <div class="mode-setting">
+            <span class="label">Tipe Soal:</span>
+            <div class="segmented mix-prompt-toggle" id="mix-prompt-toggle">
+              <button type="button" class="seg-btn active" data-mix-prompt="text">Teks</button>
+              <button type="button" class="seg-btn" data-mix-prompt="audio">Suara</button>
+              <button type="button" class="seg-btn" data-mix-prompt="both">Teks + Suara</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mix-length-bar">
+          <div class="mix-length-head">
+            <span class="label">Panjang Huruf per Soal (bebas pilih):</span>
+            <div class="mix-length-presets">
+              <button type="button" class="btn-chip" data-len-preset="1">1</button>
+              <button type="button" class="btn-chip" data-len-preset="1-3">1–3</button>
+              <button type="button" class="btn-chip" data-len-preset="2-4">2–4</button>
+              <button type="button" class="btn-chip" data-len-preset="1-6">1–6</button>
+            </div>
+          </div>
+          <div class="mix-length-grid" id="mix-length-grid">
+            <button type="button" class="mix-len-btn active" data-len="1">1</button>
+            <button type="button" class="mix-len-btn" data-len="2">2</button>
+            <button type="button" class="mix-len-btn" data-len="3">3</button>
+            <button type="button" class="mix-len-btn" data-len="4">4</button>
+            <button type="button" class="mix-len-btn" data-len="5">5</button>
+            <button type="button" class="mix-len-btn" data-len="6">6</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab Switch Pilih Baris Hiragana / Katakana -->
+      <div class="mix-script-tabs">
+        <button type="button" class="mix-tab-btn active" data-script-tab="hiragana">
+          Hiragana (<span id="mix-tab-h-count">0</span> baris)
+        </button>
+        <button type="button" class="mix-tab-btn" data-script-tab="katakana">
+          Katakana (<span id="mix-tab-k-count">0</span> baris)
+        </button>
+      </div>
+
+      <section id="mix-panel-hiragana" class="mix-script-panel active">
+        <div class="quick-select mix-quick-select">
+          <button type="button" class="btn-chip" data-script="hiragana" data-preset="all">Semua H (104)</button>
+          <button type="button" class="btn-chip" data-script="hiragana" data-preset="seion">Dasar (46)</button>
+          <button type="button" class="btn-chip" data-script="hiragana" data-preset="dakuten">Dakuten (25)</button>
+          <button type="button" class="btn-chip" data-script="hiragana" data-preset="yoon">Yoon (33)</button>
+          <button type="button" class="btn-chip btn-danger" data-script="hiragana" data-preset="clear">Reset H</button>
+        </div>
+        <div id="mix-hiragana-groups" class="groups-wrapper"></div>
+      </section>
+
+      <section id="mix-panel-katakana" class="mix-script-panel">
+        <div class="quick-select mix-quick-select">
+          <button type="button" class="btn-chip" data-script="katakana" data-preset="all">Semua K (104)</button>
+          <button type="button" class="btn-chip" data-script="katakana" data-preset="seion">Dasar (46)</button>
+          <button type="button" class="btn-chip" data-script="katakana" data-preset="dakuten">Dakuten (25)</button>
+          <button type="button" class="btn-chip" data-script="katakana" data-preset="yoon">Yoon (33)</button>
+          <button type="button" class="btn-chip btn-danger" data-script="katakana" data-preset="clear">Reset K</button>
+        </div>
+        <div id="mix-katakana-groups" class="groups-wrapper"></div>
+      </section>
+
+      <footer class="action-bar mix-action-bar">
+        <div id="mix-requirement-msg" class="mix-req-msg">Pilih minimal 1 baris Hiragana &amp; 1 baris Katakana.</div>
+        <button type="button" id="btn-start-mix" class="btn-primary btn-mix-solid" disabled>
+          Mulai Mix Test
+        </button>
+      </footer>
+    </main>
+
+    <!-- MIX TEST: QUIZ -->
+    <main id="view-mix-quiz" class="view">
+      <header class="test-header">
+        <div class="test-badge" id="mix-quiz-badge">Mix Test &mdash; Teks</div>
+        <div class="test-controls">
+          <div class="segmented mix-input-toggle" id="mix-quiz-input-toggle">
+            <button type="button" class="seg-btn active" data-mix-input="romaji">Romaji</button>
+            <button type="button" class="seg-btn" data-mix-input="kana">Kana</button>
+          </div>
+          <span class="live-count">Soal ke-<strong id="mix-count">1</strong></span>
+          <button type="button" id="btn-mix-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <div id="mix-display" class="kana-display mix-word-display">あア</div>
+        <div id="mix-length-pill" class="stage-meta mix-length-pill">2 huruf</div>
+
+        <button type="button" id="btn-mix-play" class="audio-btn audio-btn-mix hidden" title="Putar suara (2)">
+          <span class="audio-icon">&#128266;</span>
+          <span class="audio-label">Putar Suara (2)</span>
+        </button>
+
+        <form id="mix-form" class="quiz-form quiz-form-wide" autocomplete="off">
+          <div class="quiz-input-row">
+            <input
+              type="text"
+              id="mix-input"
+              class="quiz-input"
+              placeholder="Ketik romaji..."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <button type="submit" class="btn-primary btn-mix-solid btn-submit-mobile">Kirim</button>
+          </div>
+        </form>
+      </div>
+
+      <footer class="key-hints">
+        <span id="mix-hint-audio" class="hidden"><kbd>2</kbd> Putar ulang suara</span>
+        <span><kbd>Enter</kbd> Kirim &amp; lanjut</span>
+        <span><kbd>Esc</kbd> Selesai &amp; lihat statistik</span>
+      </footer>
+    </main>
+
     <!-- STATS VIEW (SETELAH TEST 2, 3, 4) -->
     <main id="view-stats" class="view">
       <header class="test-header">
@@ -452,9 +613,19 @@
   <script>
     (function () {
       const mode = new URLSearchParams(window.location.search).get("mode");
-      if (mode !== "hiragana" && mode !== "katakana") return;
+      if (mode !== "hiragana" && mode !== "katakana" && mode !== "mix") return;
 
       document.getElementById("view-landing").classList.remove("active");
+
+      if (mode === "mix") {
+        document.title = "Mix Test — Hiragana & Katakana";
+        document.getElementById("view-mix-setup").classList.add("active");
+        const script = document.createElement("script");
+        script.src = `scriptM.js?v=${_versions.jsM}`;
+        document.body.appendChild(script);
+        return;
+      }
+
       document.getElementById("view-home").classList.add("active");
 
       if (mode === "hiragana") {

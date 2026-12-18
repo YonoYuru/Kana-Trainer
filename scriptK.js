@@ -284,9 +284,10 @@ const state = {
   t4History: [],
   t4Pool: [],
 
+  // Boost soal salah (maks 10x muncul dengan rate tinggi)
+  boostMap: {},
   // Stats
-  statsSource: "Test 2",
-  activeHistory: [],
+  statsSource: "Test 2",  activeHistory: [],
   statsFilter: "all",
   questionStartTime: 0
 };
@@ -401,13 +402,60 @@ function buildPool() {
   return result;
 }
 
-function getRandomChar(pool, prevChar) {
+const BOOST_MAX_APPEAR = 10;
+const BOOST_WEIGHT = 5; // 5x lebih sering muncul dibanding soal normal
+
+function getBoostKey(item) {
+  return `${item.kana}__${item.romaji}`;
+}
+
+function recordBoostResult(item, isCorrect) {
+  if (!item) return;
+  const key = getBoostKey(item);
+  if (!isCorrect) {
+    state.boostMap[key] = BOOST_MAX_APPEAR;
+  }
+}
+
+function getRandomChar(pool, prevChar, useBoost = false) {
   if (pool.length === 1) return pool[0];
-  let next;
-  do {
-    next = pool[Math.floor(Math.random() * pool.length)];
-  } while (prevChar && next.kana === prevChar.kana);
-  return next;
+
+  const candidates = prevChar
+    ? pool.filter((item) => item.kana !== prevChar.kana)
+    : pool;
+  const list = candidates.length > 0 ? candidates : pool;
+
+  if (!useBoost) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  let totalWeight = 0;
+  const weights = list.map((item) => {
+    const key = getBoostKey(item);
+    const w = state.boostMap[key] > 0 ? BOOST_WEIGHT : 1;
+    totalWeight += w;
+    return w;
+  });
+
+  let rand = Math.random() * totalWeight;
+  let chosen = list[list.length - 1];
+  for (let i = 0; i < list.length; i++) {
+    rand -= weights[i];
+    if (rand <= 0) {
+      chosen = list[i];
+      break;
+    }
+  }
+
+  const chosenKey = getBoostKey(chosen);
+  if (state.boostMap[chosenKey] > 0) {
+    state.boostMap[chosenKey] -= 1;
+    if (state.boostMap[chosenKey] <= 0) {
+      delete state.boostMap[chosenKey];
+    }
+  }
+
+  return chosen;
 }
 
 function shuffleArray(arr) {
@@ -645,6 +693,7 @@ function startTest2() {
 
   state.t2History = [];
   state.t2Current = null;
+  state.boostMap = {};
 
   updateTest2ShortcutUI();
   switchView("test2");
@@ -680,7 +729,7 @@ function updateTest2ShortcutUI() {
 }
 
 function nextTest2Char() {
-  state.t2Current = getRandomChar(state.pool, state.t2Current);
+  state.t2Current = getRandomChar(state.pool, state.t2Current, true);
   elT2Char.textContent = state.t2Current.kana;
   elT2Count.textContent = state.t2History.length + 1;
   elT2Input.value = "";
@@ -699,6 +748,7 @@ function submitTest2Answer() {
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 
+  recordBoostResult(state.t2Current, isCorrect);
   state.t2History.push({
     kana: state.t2Current.kana,
     expected: expectedDisplay,
@@ -717,6 +767,7 @@ function submitTest2Shortcut(idx) {
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
   const isCorrect = chosen.kana === state.t2Current.kana;
+  recordBoostResult(state.t2Current, isCorrect);
   state.t2History.push({
     kana: state.t2Current.kana,
     expected: state.t2Current.romaji,
@@ -725,7 +776,7 @@ function submitTest2Shortcut(idx) {
     durationMs
   });
 
-  state.t2Current = getRandomChar(state.pool, state.t2Current);
+  state.t2Current = getRandomChar(state.pool, state.t2Current, true);
   elT2Char.textContent = state.t2Current.kana;
   elT2Count.textContent = state.t2History.length + 1;
   elT2Input.value = "";
@@ -746,6 +797,7 @@ function startTest3() {
 
   state.t3History = [];
   state.t3Current = null;
+  state.boostMap = {};
 
   syncBoxCountSelects();
   setT3Mode(state.t3Mode);
@@ -754,7 +806,7 @@ function startTest3() {
 }
 
 function nextTest3Char() {
-  state.t3Current = getRandomChar(state.pool, state.t3Current);
+  state.t3Current = getRandomChar(state.pool, state.t3Current, true);
   elT3Count.textContent = state.t3History.length + 1;
   elT3Input.value = "";
 
@@ -802,6 +854,7 @@ function submitTest3TypedAnswer() {
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 
+   recordBoostResult(state.t3Current, isCorrect);
   state.t3History.push({
     kana: state.t3Current.kana,
     expected: expectedDisplay,
@@ -817,6 +870,7 @@ function submitTest3BoxAnswer(chosenKana) {
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
   const isCorrect = chosenKana === state.t3Current.kana;
 
+  recordBoostResult(state.t3Current, isCorrect);
   state.t3History.push({
     kana: state.t3Current.kana,
     expected: `${state.t3Current.kana} (${state.t3Current.romaji})`,
@@ -1000,6 +1054,7 @@ function startTest4() {
 
   state.t4History = [];
   state.t4Current = null;
+  state.boostMap = {};
 
   const isMode1 = state.t4Mode === "mode1";
   const isMode2 = state.t4Mode === "mode2";
@@ -1034,7 +1089,7 @@ function startTest4() {
 }
 
 function nextTest4Word() {
-  state.t4Current = getRandomChar(state.t4Pool, state.t4Current);
+  state.t4Current = getRandomChar(state.t4Pool, state.t4Current, true);
   elT4Count.textContent = state.t4History.length + 1;
   elT4Input.value = "";
 
@@ -1084,6 +1139,7 @@ function submitTest4Answer() {
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 
+  recordBoostResult(w, isCorrect);
   state.t4History.push({
     kana: w.kana,
     expected: expectedDisplay,

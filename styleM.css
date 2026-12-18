@@ -1,0 +1,190 @@
+@import url("styleH.css");
+
+:root {
+  --accent: #a855f7;
+  --accent-alt: #f59e0b;
+  --accent-mix-2: #06b6d4;
+  --border-active: #a855f7;
+  --accent-glow: rgba(168, 85, 247, 0.25);
+}
+
+/* Landing Card Mix Test (aman dipakai meski file di-import dari styleH.css) */
+.landing-mix:hover {
+  border-color: #a855f7;
+}
+
+.landing-mix .landing-kana {
+  background: linear-gradient(135deg, #3b82f6, #a855f7, #06b6d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 3.6rem;
+}
+
+/* Pengaturan Panjang Huruf */
+.mix-length-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.mix-length-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mix-length-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mix-length-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.mix-len-btn {
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mix-len-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.mix-len-btn.active {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: #a855f7;
+  color: #fff;
+  box-shadow: 0 0 0 1px #a855f7;
+}
+
+/* Tab Pilih Baris Hiragana / Katakana */
+.mix-script-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mix-tab-btn {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mix-tab-btn.active[data-script-tab="hiragana"] {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.14);
+  color: #fff;
+}
+
+.mix-tab-btn.active[data-script-tab="katakana"] {
+  border-color: #06b6d4;
+  background: rgba(6, 182, 212, 0.14);
+  color: #fff;
+}
+
+.mix-script-panel {
+  display: none;
+}
+
+.mix-script-panel.active {
+  display: block;
+}
+
+.mix-quick-select {
+  margin-bottom: 16px;
+}
+
+#mix-hiragana-groups .row-card.selected {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
+  box-shadow: 0 0 0 1px #3b82f6;
+}
+
+#mix-katakana-groups .row-card.selected {
+  border-color: #06b6d4;
+  background: rgba(6, 182, 212, 0.12);
+  box-shadow: 0 0 0 1px #06b6d4;
+}
+
+/* Action Bar Mix */
+.mix-action-bar {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mix-req-msg {
+  font-size: 0.85rem;
+  color: var(--accent-alt);
+}
+
+.mix-req-msg.ready {
+  color: var(--green);
+}
+
+.btn-mix-solid {
+  background: linear-gradient(135deg, #3b82f6, #a855f7);
+  color: #fff;
+}
+
+/* Quiz Mix */
+.mix-word-display {
+  font-size: clamp(3rem, 12vw, 6.2rem);
+  letter-spacing: 0.08em;
+}
+
+.mix-length-pill {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.audio-btn-mix {
+  border-color: #a855f7;
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .mix-length-grid {
+    gap: 6px;
+  }
+
+  .mix-len-btn {
+    padding: 8px 0;
+    font-size: 0.92rem;
+  }
+
+  .mix-action-bar {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .mix-req-msg {
+    font-size: 0.78rem;
+  }
+}

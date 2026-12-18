@@ -1295,3 +1295,13 @@ kbd {
     display: none;
   }
 }
+
+.landing-mix:hover { border-color: #a855f7; }
+.landing-mix .landing-kana {
+  background: linear-gradient(135deg, #3b82f6, #a855f7, #06b6d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 3.6rem;
+}
+
