@@ -1,0 +1,31 @@
+kategori 	 jenis   	 kana        	 kanji   	 romaji   	 id             	 en
+keluarga 	 hiragana	 おかあさん  	 お母さん	 okaasan  	 ibu            	 mother
+keluarga 	 hiragana	 おとうさん  	 お父さん	 otousan  	 ayah           	 father
+keluarga 	 hiragana	 あに        	 兄      	 ani      	 kakak laki-laki	 older brother
+keluarga 	 hiragana	 あね        	 姉      	 ane      	 kakak perempuan	 older sister
+keluarga 	 hiragana	 おとうと    	 弟      	 otouto   	 adik laki-laki 	 younger brother
+keluarga 	 hiragana	 いもうと    	 妹      	 imouto   	 adik perempuan 	 younger sister
+kendaraan	 hiragana	 くるま      	 車      	 kuruma   	 mobil          	 car
+kendaraan	 hiragana	 でんしゃ    	 電車    	 densha   	 kereta listrik 	 train
+kendaraan	 hiragana	 じてんしゃ  	 自転車  	 jitensha 	 sepeda         	 bicycle
+kendaraan	 katakana	 バス        	 -       	 basu     	 bus            	 bus
+kendaraan	 katakana	 タクシー    	 -       	 takushii 	 taksi          	 taxi
+kendaraan	 katakana	 バイク      	 -       	 baiku    	 motor          	 motorcycle
+hewan    	 hiragana	 ねこ        	 猫      	 neko     	 kucing         	 cat
+hewan    	 hiragana	 いぬ        	 犬      	 inu      	 anjing         	 dog
+hewan    	 hiragana	 とり        	 鳥      	 tori     	 burung         	 bird
+hewan    	 hiragana	 さかな      	 魚      	 sakana   	 ikan           	 fish
+hewan    	 katakana	 ライオン    	 -       	 raion    	 singa          	 lion
+hewan    	 katakana	 パンダ      	 -       	 panda    	 panda          	 panda
+tumbuhan 	 hiragana	 はな        	 花      	 hana     	 bunga          	 flower
+tumbuhan 	 hiragana	 き          	 木      	 ki       	 pohon          	 tree
+tumbuhan 	 hiragana	 くさ        	 草      	 kusa     	 rumput         	 grass
+tumbuhan 	 hiragana	 は          	 葉      	 ha       	 daun           	 leaf
+tumbuhan 	 hiragana	 さくら      	 桜      	 sakura   	 bunga sakura   	 cherry blossom
+tumbuhan 	 katakana	 チューリップ	 -       	 chuurippu	 bunga tulip    	 tulip
+dasar    	 hiragana	 ありがとう  	 -       	 arigatou 	 terima kasih   	 thank you
+dasar    	 hiragana	 おはよう    	 -       	 ohayou   	 selamat pagi   	 good morning
+dasar    	 hiragana	 こんばんは  	 -       	 konbanwa 	 selamat malam  	 good evening
+dasar    	 hiragana	 みず        	 水      	 mizu     	 air            	 water
+dasar    	 hiragana	 ごはん      	 ご飯    	 gohan    	 nasi / makan   	 rice / meal
+dasar    	 katakana	 コーヒー    	 -       	 koohii   	 kopi           	 coffee             	         	          	                	 

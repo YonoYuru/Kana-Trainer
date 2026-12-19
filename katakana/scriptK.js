@@ -946,7 +946,7 @@ function refreshT4EligibleWords() {
 async function loadWordsTsv() {
   try {
     const tsvVer = (typeof _versions !== "undefined" && _versions.tsvK) ? _versions.tsvK : "0.0.0";
-    const res = await fetch(`wordsK.tsv?v=${tsvVer}`);
+    const res = await fetch(`katakana/wordsK.tsv?v=${tsvVer}`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
     const parsed = parseWordsTsv(text);

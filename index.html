@@ -10,23 +10,30 @@
       cssH: "0.0.0",
       cssK: "0.0.0",
       cssM: "0.0.0",
+      cssV: "0.0.0",
       jsH:  "0.0.0",
       jsK:  "0.0.0",
       jsM:  "0.0.0",
+      jsV:  "0.0.0",
       tsvH: "0.0.0",
       tsvK: "0.0.0",
+      tsvV: "0.0.0",
     };
 
     const _initMode = new URLSearchParams(window.location.search).get("mode");
     const _cssFile = _initMode === "katakana"
-      ? "styleK.css"
+      ? "katakana/styleK.css"
       : _initMode === "mix"
-      ? "styleM.css"
-      : "styleH.css";
+      ? "mix/styleM.css"
+      : _initMode === "vocab"
+      ? "vocab/styleV.css"
+      : "hiragana/styleH.css";
     const _cssVer = _initMode === "katakana"
       ? _versions.cssK
       : _initMode === "mix"
       ? _versions.cssM
+      : _initMode === "vocab"
+      ? _versions.cssV
       : _versions.cssH;
     document.getElementById("theme-style").href = `${_cssFile}?v=${_cssVer}`;
   </script>
@@ -58,6 +65,12 @@
             <div class="landing-kana">あア</div>
             <div class="landing-title">Mix Test</div>
             <div class="landing-desc">Gabung Hiragana &amp; Katakana &bull; Kuis Ketik &amp; Suara 1–6 huruf</div>
+          </a>
+
+          <a href="?mode=vocab" class="landing-card landing-vocab">
+            <div class="landing-kana">語</div>
+            <div class="landing-title">Vocab</div>
+            <div class="landing-desc">Kosakata bertema &bull; Falling Tiles &amp; Flashcard</div>
           </a>
         </div>
       </div>
@@ -553,6 +566,150 @@
       </footer>
     </main>
 
+    <!-- VOCAB: SETUP -->
+    <main id="view-vocab-setup" class="view">
+      <header class="header">
+        <div>
+          <div class="header-title-row">
+            <h1>Vocab Trainer</h1>
+            <a href="index.html" class="btn-chip btn-switch-mode">&larr; Ganti Mode</a>
+          </div>
+          <p class="subtitle">Pilih jenis huruf &amp; tema kosakata, lalu mainkan Falling Tiles atau Flashcard.</p>
+        </div>
+        <div class="stats-pill">
+          <span id="vocab-selected-cats-count">0</span> tema &bull;
+          <span id="vocab-filtered-count">0</span> kata
+        </div>
+      </header>
+
+      <section class="controls-bar">
+        <div class="settings-row" style="border-top: none; padding-top: 0;">
+          <div class="mode-setting">
+            <span class="label">Jenis Huruf:</span>
+            <div class="segmented" id="vocab-script-toggle">
+              <button type="button" class="seg-btn active" data-script="all">H + K</button>
+              <button type="button" class="seg-btn" data-script="hiragana">Hiragana</button>
+              <button type="button" class="seg-btn" data-script="katakana">Katakana</button>
+            </div>
+          </div>
+
+          <div class="mode-setting">
+            <span class="label">Input Ketik:</span>
+            <div class="segmented vocab-input-toggle" id="vocab-setup-input-toggle">
+              <button type="button" class="seg-btn active" data-vocab-input="romaji">Romaji</button>
+              <button type="button" class="seg-btn" data-vocab-input="kana">Kana</button>
+            </div>
+          </div>
+
+          <div class="mode-setting">
+            <span class="label">Tampilkan Kanji:</span>
+            <div class="segmented" id="vocab-kanji-toggle">
+              <button type="button" class="seg-btn active" data-kanji="on">ON</button>
+              <button type="button" class="seg-btn" data-kanji="off">OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vocab-cat-section">
+          <div class="vocab-cat-head">
+            <span class="label">Pilih Tema Kosakata:</span>
+            <div class="vocab-cat-actions">
+              <button type="button" class="btn-chip" id="btn-vocab-cat-all">Semua Tema</button>
+              <button type="button" class="btn-chip btn-danger" id="btn-vocab-cat-clear">Reset</button>
+            </div>
+          </div>
+          <div id="vocab-cat-grid" class="vocab-cat-grid"></div>
+        </div>
+      </section>
+
+      <footer class="action-bar vocab-action-bar">
+        <button type="button" id="btn-vocab-start-falling" class="btn-primary btn-vocab-solid" disabled>
+          Mulai Falling Tiles <span class="btn-sub">Tembak Kotak Jatuh &bull; HP 10</span>
+        </button>
+        <button type="button" id="btn-vocab-start-flash" class="btn-secondary" disabled>
+          Mulai Flashcard <span class="btn-sub">Latihan Santai per Tema</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- VOCAB: FALLING TILES -->
+    <main id="view-vocab-play" class="view">
+      <header class="test-header vocab-play-header">
+        <div class="test-badge">Vocab &mdash; Falling Tiles</div>
+        <div class="test-controls">
+          <div class="segmented vocab-input-toggle" id="vocab-play-input-toggle">
+            <button type="button" class="seg-btn active" data-vocab-input="romaji">Romaji</button>
+            <button type="button" class="seg-btn" data-vocab-input="kana">Kana</button>
+          </div>
+          <span class="vocab-hud-pill">Skor: <strong id="vocab-score">0</strong></span>
+          <span class="vocab-hud-pill vocab-hp-pill">HP: <strong id="vocab-hp">10</strong>/10</span>
+          <span class="vocab-hud-pill">Jalur: <strong id="vocab-active-count">0</strong>/6</span>
+          <button type="button" id="btn-vocab-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
+        </div>
+      </header>
+
+      <div id="vocab-arena" class="vocab-arena">
+        <svg id="vocab-laser-layer" class="vocab-laser-layer" aria-hidden="true"></svg>
+        <div id="vocab-tiles-layer" class="vocab-tiles-layer"></div>
+        <div class="vocab-danger-line"></div>
+      </div>
+
+      <form id="vocab-form" class="vocab-input-bar" autocomplete="off">
+        <input
+          type="text"
+          id="vocab-input"
+          class="quiz-input vocab-quiz-input"
+          placeholder="Ketik romaji..."
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+        />
+      </form>
+    </main>
+
+    <!-- VOCAB: FLASHCARD -->
+    <main id="view-vocab-flashcard" class="view">
+      <header class="test-header">
+        <div class="test-badge">Vocab &mdash; Flashcard</div>
+        <div class="test-controls">
+          <div class="segmented" id="vocab-flash-order-toggle">
+            <button type="button" class="seg-btn active" data-mode="random">Acak</button>
+            <button type="button" class="seg-btn" data-mode="sequential">Urutan</button>
+          </div>
+          <button type="button" id="btn-vf-meaning" class="btn-chip">Arti &amp; Romaji: ON (1)</button>
+          <button type="button" id="btn-vf-speak" class="btn-chip">Suara (2)</button>
+          <button type="button" id="btn-vf-exit" class="btn-chip btn-danger">Kembali (Esc)</button>
+        </div>
+      </header>
+
+      <div id="vf-stage" class="stage stage-tappable" title="Ketuk untuk kata berikutnya">
+        <div id="vf-cat" class="vf-cat-badge">keluarga</div>
+        <div id="vf-kanji" class="vf-kanji-display"></div>
+        <div id="vf-kana" class="kana-display vf-kana-display">おかあさん</div>
+        <div id="vf-detail" class="vf-detail">
+          <div id="vf-romaji" class="romaji-display">okaasan</div>
+          <div id="vf-meaning" class="meaning-display">
+            <span id="vf-id" class="meaning-id">ibu</span>
+            <span class="meaning-sep">&bull;</span>
+            <span id="vf-en" class="meaning-en">mother</span>
+          </div>
+        </div>
+        <div id="vf-counter" class="stage-meta">1 / 1</div>
+        <button type="button" id="btn-vf-next" class="btn-primary btn-vocab-solid btn-next-mobile">
+          Kata Berikutnya &rarr;
+        </button>
+      </div>
+
+      <footer class="key-hints">
+        <span><kbd>Enter</kbd> Kata berikutnya</span>
+        <span><kbd>1</kbd> Toggle Arti &amp; Romaji</span>
+        <span><kbd>2</kbd> Putar Suara</span>
+        <span><kbd>Esc</kbd> Kembali ke Setup</span>
+      </footer>
+    </main>
+
     <!-- STATS VIEW (SETELAH TEST 2, 3, 4) -->
     <main id="view-stats" class="view">
       <header class="test-header">
@@ -613,7 +770,7 @@
   <script>
     (function () {
       const mode = new URLSearchParams(window.location.search).get("mode");
-      if (mode !== "hiragana" && mode !== "katakana" && mode !== "mix") return;
+      if (mode !== "hiragana" && mode !== "katakana" && mode !== "mix" && mode !== "vocab") return;
 
       document.getElementById("view-landing").classList.remove("active");
 
@@ -621,7 +778,16 @@
         document.title = "Mix Test — Hiragana & Katakana";
         document.getElementById("view-mix-setup").classList.add("active");
         const script = document.createElement("script");
-        script.src = `scriptM.js?v=${_versions.jsM}`;
+        script.src = `mix/scriptM.js?v=${_versions.jsM}`;
+        document.body.appendChild(script);
+        return;
+      }
+
+      if (mode === "vocab") {
+        document.title = "Vocab Trainer — Falling Tiles & Flashcard";
+        document.getElementById("view-vocab-setup").classList.add("active");
+        const script = document.createElement("script");
+        script.src = `vocab/scriptV.js?v=${_versions.jsV}`;
         document.body.appendChild(script);
         return;
       }
@@ -651,7 +817,7 @@
       }
 
       const script = document.createElement("script");
-      const jsFile = mode === "katakana" ? "scriptK.js" : "scriptH.js";
+      const jsFile = mode === "katakana" ? "katakana/scriptK.js" : "hiragana/scriptH.js";
       const jsVer = mode === "katakana" ? _versions.jsK : _versions.jsH;
       script.src = `${jsFile}?v=${jsVer}`;
       document.body.appendChild(script);

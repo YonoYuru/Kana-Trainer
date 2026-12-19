@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🇯🇵 Kana Trainer — Hiragana & Katakana
+# 🇯🇵 Kana Trainer — Hiragana, Katakana, Mix & Vocab
 
-**Fast, Lightweight, Keyboard-First Web App for Mastering Hiragana & Katakana**\
-*Aplikasi Web Ringan, Cepat, dan Keyboard-First untuk Melatih Penguasaan Hiragana & Katakana*
+**Fast, Lightweight, Keyboard-First Web App for Mastering Hiragana, Katakana & Japanese Vocabulary**\
+*Aplikasi Web Ringan, Cepat, dan Keyboard-First untuk Melatih Hiragana, Katakana, & Kosakata Jepang*
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-06b6d4?style=for-the-badge&logo=github)](https://yonoyuru.github.io/Kana-Trainer/) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#) [![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-Zero%20Dependencies-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
 
@@ -17,25 +17,25 @@
 
 # 🇮🇩 Bahasa Indonesia
 
-*Latihan Hiragana dan Katakana tanpa ribet—tanpa login, tanpa iklan, tanpa framework berat, langsung buka dan latih kecepatan baca, ketik, serta pendengaranmu.*
+*Latihan Hiragana, Katakana, Mix Test, dan Kosakata bertema tanpa ribet—tanpa login, tanpa iklan, tanpa framework berat. Langsung buka dan latih kecepatan baca, ketik, serta pendengaranmu.*
 
 ## 📑 Daftar Isi (ID)
 
 1. [Tentang Proyek](#-tentang-proyek)
 2. [Akses Web (Live Demo)](#-akses-web-live-demo)
 3. [Fitur Utama](#-fitur-utama)
-4. [4 Mode Latihan](#-4-mode-latihan)
+4. [Mode Latihan](#-mode-latihan)
 5. [Daftar Shortcut Keyboard](#-daftar-shortcut-keyboard)
 6. [Struktur Repositori](#-struktur-repositori)
 7. [Cara Menjalankan Secara Lokal](#-cara-menjalankan-secara-lokal)
-8. [Format TSV Kustom (Test 4)](#-format-tsv-kustom-test-4)
+8. [Format TSV (Test 4 & Vocab)](#-format-tsv-test-4--vocab)
 9. [Troubleshooting](#-troubleshooting)
 
 ## 📖 Tentang Proyek
 
-**Kana Trainer** adalah aplikasi web statis yang dibangun menggunakan **HTML, CSS, dan Vanilla JavaScript murni** (tanpa dependensi eksternal). Dirancang khusus untuk latihan intensif dengan respons **0ms**, kontrol penuh via *keyboard*, serta pemisahan tema dan kamus antara **Hiragana** dan **Katakana**.
+**Kana Trainer** adalah aplikasi web statis yang dibangun menggunakan **HTML, CSS, dan Vanilla JavaScript murni** (tanpa dependensi eksternal). Dirancang khusus untuk latihan intensif dengan respons **0ms**, kontrol penuh via *keyboard*, serta pemisahan tema dan kamus untuk **Hiragana**, **Katakana**, **Mix Test**, dan **Vocab**.
 
-Saat halaman pertama kali dibuka, kamu akan disambut oleh layar pemilihan huruf (**Hiragana** atau **Katakana**). Setelah memilih, aplikasi otomatis memuat tema, skrip, dan daftar kosakata khusus untuk huruf yang dipilih.
+Saat halaman pertama kali dibuka, kamu akan disambut oleh layar pemilihan mode. Setelah memilih, aplikasi otomatis memuat tema, skrip, dan daftar kosakata khusus untuk mode tersebut.
 
 ## 🌐 Akses Web (Live Demo)
 
@@ -43,51 +43,77 @@ Tidak perlu instalasi apa pun! Kamu bisa langsung membuka dan berlatih melalui G
 
 👉 **<https://yonoyuru.github.io/Kana-Trainer/>**
 
-* **Mode Hiragana langsung:** `https://yonoyuru.github.io/Kana-Trainer/?mode=hiragana`
-* **Mode Katakana langsung:** `https://yonoyuru.github.io/Kana-Trainer/?mode=katakana`
+* **Mode Hiragana:** `https://yonoyuru.github.io/Kana-Trainer/?mode=hiragana`
+* **Mode Katakana:** `https://yonoyuru.github.io/Kana-Trainer/?mode=katakana`
+* **Mode Mix Test:** `https://yonoyuru.github.io/Kana-Trainer/?mode=mix`
+* **Mode Vocab:** `https://yonoyuru.github.io/Kana-Trainer/?mode=vocab`
 
 ## ✨ Fitur Utama
 
-* **🎯 Menu Pilih Huruf (Landing Page):** Pemisahan bersih antara mode **Hiragana** (tema Biru) dan **Katakana** (tema Cyan/Amber) dengan tombol ganti huruf kapan saja.
+* **🎯 4 Mode di Landing Page:** Pemisahan bersih antara **Hiragana**, **Katakana**, **Mix Test**, dan **Vocab** dengan tombol ganti mode kapan saja.
 * **📚 104 Huruf Lengkap per Aksara:**
   * **Dasar (Seion):** 46 huruf
   * **Dakuten & Handakuten:** 25 huruf
   * **Yoon (Kombinasi):** 33 huruf
   * Dilengkapi tombol *Quick Select* (`Pilih Semua`, `Dasar`, `Dakuten`, `Yoon`, `Reset`) dan seleksi bebas per baris.
-* **⚡ Konversi Ketik Langsung (Live IME):** Bisa menjawab pakai **Romaji** biasa atau mode **Hiragana / Katakana** otomatis saat mengetik (termasuk `-` → `ー` dan konsonan ganda → `ッ` pada Katakana).
-* **🔊 Audio Pelafalan Jepang:** Menggunakan Google TTS (`ja`) dengan *fallback* otomatis ke Web Speech API browser jika audio eksternal terblokir.
-* **📊 Statistik & Riwayat Detail:** Menampilkan total soal, jumlah benar/salah, persentase akurasi, dan filter riwayat jawaban (`Semua` / `Salah` / `Benar`).
+* **🎮 Vocab Falling Tiles & Flashcard:**
+  * Pilih jenis huruf (`H + K`, `Hiragana`, atau `Katakana`) serta tema kosakata (*Keluarga*, *Kendaraan*, *Hewan*, *Tumbuhan*, *Dasar*, dll.) secara multi-select.
+  * Mode **Falling Tiles**: kotak berisi **Kanji** (baris atas, bisa ON/OFF) dan **Kana** (baris bawah) jatuh dari posisi horizontal acak dengan **auto-clear + efek laser**, berubah menampilkan arti **ID/EN** sejenak sebelum memudar.
+  * Progresi kecepatan & jumlah gelombang bertahap (**maks. 3 spawn bersamaan**, **maks. 6 aktif di jalur**, **HP = 10**).
+* **⚡ Konversi Ketik Langsung (Live IME):** Bisa menjawab pakai **Romaji** biasa atau mode **Kana** otomatis saat mengetik (tanpa perlu ganti keyboard sistem).
+* **🔊 Audio Pelafalan Jepang:** Menggunakan Web Speech API (`ja-JP`) / Google TTS untuk latihan pendengaran dan pelafalan.
+* **📊 Statistik & Riwayat Detail:** Menampilkan total soal, jumlah benar/salah, persentase akurasi, rata-rata waktu per soal, nilai huruf (S–D), dan filter riwayat jawaban (`Semua` / `Salah` / `Benar`).
 
-## 🎮 4 Mode Latihan
+## 🎮 Mode Latihan
+
+### Hiragana & Katakana (Test 1–4)
 
 | Mode | Nama | Deskripsi Singkat |
 | :--- | :--- | :--- |
 | **Test 1** | **Flashcard Cepat (0ms)** | Latihan hafalan huruf instan (Acak / Urutan) dengan *toggle* Romaji dan tombol suara. |
 | **Test 2** | **Kuis Ketik** | Tebak huruf dengan mengetik Romaji atau Kana. Mendukung *shortcut* angka `1`–`5` saat 1 baris dipilih. |
 | **Test 3** | **Kuis Suara** | Dengarkan pelafalan huruf lalu jawab lewat mode **Ketik** atau **Pilihan Kotak** (2–10 kotak). |
-| **Test 4** | **Latihan Kata (TSV)** | Latihan kosakata lengkap dengan 3 sub-mode: **Teks → Ketik**, **Suara → Ketik**, dan **Tebak Arti (ID / EN)**. Wajib memilih minimal 1 baris huruf, dan kata yang muncul otomatis difilter hanya yang tersusun dari baris terpilih (plus fitur **Muat TSV** kustom). |
+| **Test 4** | **Latihan Kata (TSV)** | Latihan kosakata lengkap dengan 3 sub-mode: **Teks → Ketik**, **Suara → Ketik**, dan **Tebak Arti (ID / EN)** + fitur **Muat TSV** kustom. |
+
+### Mix Test & Vocab
+
+| Mode | Nama | Deskripsi Singkat |
+| :--- | :--- | :--- |
+| **Mix Test** | **Gabung Hiragana & Katakana** | Kombinasi acak 1–6 huruf dari baris Hiragana & Katakana terpilih (Teks, Suara, atau Teks + Suara). |
+| **Vocab (Falling Tiles)** | **Tembak Kotak Kosakata** | Kotak Kanji + Kana jatuh acak. Ketik Romaji/Kana langsung *auto-clear* dengan laser, menampilkan arti ID/EN sebelum *fade out*. |
+| **Vocab (Flashcard)** | **Flashcard Kosakata** | Latihan santai per tema pilihan dengan *toggle* Kanji, Romaji, Arti (ID/EN), urutan Acak/Urutan, dan suara. |
 
 ## ⌨️ Daftar Shortcut Keyboard
 
 | Tombol | Fungsi | Berlaku di |
 | :--- | :--- | :--- |
-| `Enter` | Ganti huruf (0ms) / Kirim jawaban & lanjut | Test 1, 2, 3, 4 |
-| `1` | *Toggle* tampilkan/sembunyikan Romaji | Test 1 |
-| `2` | Putar ulang suara (saat fokus di luar input) | Test 1, 3, 4 |
+| `Enter` | Ganti huruf/kata (0ms) / Kirim jawaban & lanjut | Test 1–4, Mix, Vocab Flashcard |
+| `1` | *Toggle* tampilkan/sembunyikan Romaji / Arti | Test 1, Vocab Flashcard |
+| `2` | Putar ulang suara | Test 1, 3, 4, Mix, Vocab Flashcard |
 | `1` – `5` | Jawab cepat (jika 1 baris dipilih & fokus di luar input) | Test 2 |
-| `Esc` | Kembali ke Home / Selesai & lihat statistik | Semua View |
+| `Esc` | Kembali ke Home/Setup atau selesai & lihat statistik | Semua View |
 
 ## 📁 Struktur Repositori
 
 ```text
 Kana-Trainer/
-├── index.html      # Halaman utama (landing page + seluruh view latihan + loader dinamis)
-├── styleH.css      # Stylesheet & tema Hiragana + tampilan Landing Page
-├── scriptH.js      # Data 104 Hiragana, konverter Romaji→Hiragana, & logika kuis
-├── wordsH.tsv      # Daftar kosakata Hiragana untuk Test 4 (format TSV)
-├── styleK.css      # Stylesheet & tema Katakana
-├── scriptK.js      # Data 104 Katakana, konverter Romaji→Katakana, & logika kuis
-└── wordsK.tsv      # Daftar kosakata Katakana untuk Test 4 (format TSV)
+├── index.html          # Halaman utama (landing page + seluruh view + loader dinamis)
+├── README.md           # Dokumentasi proyek
+├── hiragana/
+│   ├── styleH.css      # Stylesheet & tema Hiragana + Landing Page
+│   ├── scriptH.js      # Data 104 Hiragana & logika kuis
+│   └── wordsH.tsv      # Kosakata Hiragana (Test 4)
+├── katakana/
+│   ├── styleK.css      # Stylesheet & tema Katakana
+│   ├── scriptK.js      # Data 104 Katakana & logika kuis
+│   └── wordsK.tsv      # Kosakata Katakana (Test 4)
+├── mix/
+│   ├── styleM.css      # Stylesheet & tema Mix Test (import ../hiragana/styleH.css)
+│   └── scriptM.js      # Logika Mix Test 1–6 huruf
+└── vocab/
+    ├── styleV.css      # Stylesheet & tema Vocab (Falling Tiles & Flashcard)
+    ├── scriptV.js      # Parser TSV, live Romaji→Kana IME, game loop & Flashcard
+    └── vocab.tsv       # Master kosakata bertema (TSV)
 ```
 
 ## 🚀 Cara Menjalankan Secara Lokal
@@ -98,18 +124,20 @@ Kana-Trainer/
    git clone https://github.com/YonoYuru/Kana-Trainer.git
    cd Kana-Trainer
    ```
-2. Jalankan menggunakan *local server* agar file `wordsH.tsv` dan `wordsK.tsv` dapat dimuat otomatis (contoh pakai Python atau ekstensi VS Code **Live Server**):
+
+2. Jalankan menggunakan *local server* agar file `.tsv` dapat dimuat otomatis (contoh pakai Python atau ekstensi VS Code **Live Server**):
 
    ```bash
    python -m http.server 8000
    ```
+
 3. Buka `http://localhost:8000` di browser.
 
-> **Catatan:** Membuka `index.html` secara langsung (`file://`) tetap bisa berjalan karena aplikasi sudah memiliki daftar kata bawaan (*fallback*) serta tombol **Muat TSV** manual di Test 4.
+> **Catatan:** Membuka `index.html` secara langsung (`file://`) akan memblokir `fetch()` untuk file TSV. Selalu gunakan Live Server, Python HTTP Server, atau GitHub Pages.
 
-## 🧩 Format TSV Kustom (Test 4)
+## 🧩 Format TSV (Test 4 & Vocab)
 
-Kamu bisa membuat daftar kosakata sendiri yang jauh lebih ringkas dengan format **TSV** (kolom dipisahkan oleh karakter `Tab`), lalu memuatnya lewat tombol **Muat TSV** di halaman Setup Test 4:
+### Format Test 4 (`wordsH.tsv` / `wordsK.tsv`)
 
 ```tsv
 kana	romaji	id	en
@@ -117,14 +145,22 @@ kana	romaji	id	en
 コーヒー	koohii	kopi	coffee
 ```
 
-* Baris header (`kana	romaji	id	en`) bersifat opsional.
-* Baris kosong dan baris komentar yang diawali `#` akan otomatis diabaikan.
-* Pada Test 4, kata akan difilter berdasarkan baris huruf yang dipilih (misal jika hanya memilih **Baris A**, hanya kata seperti `あい` atau `いえ` yang masuk).
+### Format Vocab (`vocab/vocab.tsv`)
+
+Kolom dipisahkan oleh karakter **Tab**. Tema/kategori baru yang kamu tambahkan akan **otomatis muncul** sebagai tombol pilihan di layar Setup Vocab. Gunakan `-` jika kata tidak memiliki kanji.
+
+```tsv
+kategori	jenis	kana	kanji	romaji	id	en
+keluarga	hiragana	おかあさん	お母さん	okaasan	ibu	mother
+kendaraan	katakana	バス	-	basu	bus	bus
+hewan	hiragana	ねこ	猫	neko	kucing	cat
+```
 
 ## 🛠️ Troubleshooting
 
-* **Suara tidak keluar di Test 1 / 3 / 4:** Pastikan tab browser tidak di-*mute* dan kamu sudah melakukan minimal satu klik di halaman (aturan *autoplay* browser). Jika Google TTS sedang diblokir jaringan, browser akan otomatis memakai Web Speech API (pastikan paket suara Jepang terpasang di sistem jika offline).
-* **`wordsH.tsv` / `wordsK.tsv` tidak terbaca saat buka lokal:** Browser memblokir `fetch()` pada protokol `file://`. Gunakan *local server* atau langsung akses versi online di **[GitHub Pages](https://yonoyuru.github.io/Kana-Trainer/)**.
+* **Mix Test tampil polos tanpa CSS:** Pastikan di baris pertama `mix/styleM.css` tertulis `@import url("../hiragana/styleH.css");`.
+* **Suara tidak keluar:** Pastikan tab browser tidak di-*mute* dan kamu sudah melakukan minimal satu klik di halaman.
+* **File `.tsv` gagal dimuat:** Pastikan dijalankan lewat *local server* (`http://127.0.0.1` / `localhost`) atau GitHub Pages.
 
 ---
 
@@ -132,25 +168,23 @@ kana	romaji	id	en
 
 # 🇬🇧 English
 
-*Distraction-free Hiragana & Katakana practice—no login, no ads, zero heavy frameworks. Just open and drill your reading, typing, and listening speed.*
+*Distraction-free Hiragana, Katakana, Mix Test, and themed Vocabulary practice—no login, no ads, zero heavy frameworks. Just open and drill your reading, typing, and listening speed.*
 
 ## 📑 Table of Contents (EN)
 
 1. [About the Project](#-about-the-project)
 2. [Live Web App](#-live-web-app)
 3. [Key Features](#-key-features)
-4. [4 Practice Modes](#-4-practice-modes)
+4. [Practice Modes](#-practice-modes)
 5. [Keyboard Shortcuts](#-keyboard-shortcuts)
 6. [Repository Structure](#-repository-structure)
 7. [Running Locally](#-running-locally)
-8. [Custom TSV Format (Test 4)](#-custom-tsv-format-test-4)
+8. [TSV Formats (Test 4 & Vocab)](#-tsv-formats-test-4--vocab)
 9. [Troubleshooting](#-troubleshooting-1)
 
 ## 📖 About the Project
 
-**Kana Trainer** is a static web application built with pure **HTML, CSS, and Vanilla JavaScript** (zero external dependencies). Designed for high-speed **0ms** drilling, full keyboard navigation, and cleanly separated themes, logic, and word banks for **Hiragana** and **Katakana**.
-
-On launch, a dedicated landing screen lets you choose between **Hiragana** or **Katakana**, dynamically loading the corresponding stylesheet, script, and vocabulary file.
+**Kana Trainer** is a static web application built with pure **HTML, CSS, and Vanilla JavaScript** (zero external dependencies). Designed for high-speed **0ms** drilling, full keyboard navigation, and cleanly separated themes, logic, and word banks for **Hiragana**, **Katakana**, **Mix Test**, and **Vocab**.
 
 ## 🌐 Live Web App
 
@@ -158,73 +192,83 @@ No installation required! Try it directly in your browser via GitHub Pages:
 
 👉 **<https://yonoyuru.github.io/Kana-Trainer/>**
 
-* **Direct Hiragana mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=hiragana`
-* **Direct Katakana mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=katakana`
+* **Hiragana mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=hiragana`
+* **Katakana mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=katakana`
+* **Mix Test mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=mix`
+* **Vocab mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=vocab`
 
 ## ✨ Key Features
 
-* **🎯 Script Selector (Landing Page):** Clean separation between **Hiragana** (Blue theme) and **Katakana** (Cyan/Amber theme), with a quick switch button anytime.
-* **📚 Complete 104 Characters per Script:**
-  * **Basic (Seion):** 46 characters
-  * **Dakuten & Handakuten:** 25 characters
-  * **Yoon (Combinations):** 33 characters
-  * Includes quick presets (`All`, `Basic`, `Dakuten`, `Yoon`, `Reset`) and per-row selection.
-* **⚡ Live Romaji-to-Kana Input:** Type in standard **Romaji** or switch to live **Hiragana / Katakana** conversion (including `-` → `ー` and double consonants → `ッ` for Katakana).
-* **🔊 Japanese Audio Pronunciation:** Uses Google TTS (`ja`) with an automatic Web Speech API fallback.
-* **📊 Detailed Statistics & History:** Tracks total questions, correct/wrong counts, accuracy percentage, and filterable answer logs (`All` / `Wrong` / `Correct`).
+* **🎯 4 Landing Modes:** Clean separation between **Hiragana**, **Katakana**, **Mix Test**, and **Vocab**.
+* **📚 Complete 104 Characters per Script:** Basic (46), Dakuten & Handakuten (25), and Yoon (33) with quick-select presets and per-row toggles.
+* **🎮 Vocab Falling Tiles & Flashcard:**
+  * Filter by script (`H + K`, `Hiragana`, or `Katakana`) and multi-select categories (*Family*, *Vehicles*, *Animals*, *Plants*, *Daily Basics*, etc.).
+  * **Falling Tiles:** Kanji + Kana tiles drop at random horizontal positions. Typing the matching Romaji/Kana triggers **auto-clear + laser beam**, briefly revealing the ID/EN meaning before fading out.
+  * Smooth difficulty scaling (**max 3 spawned simultaneously**, **max 6 active tiles**, **10 HP**).
+* **⚡ Live Romaji-to-Kana Input:** Type in standard **Romaji** or switch to live **Kana** conversion without changing your OS keyboard layout.
+* **🔊 Japanese Audio Pronunciation:** Supports speech playback for flashcards and listening quizzes.
+* **📊 Detailed Statistics & History:** Tracks total questions, correct/wrong counts, accuracy percentage, average response time, letter grade (S–D), and filterable answer logs.
 
-## 🎮 4 Practice Modes
+## 🎮 Practice Modes
 
-| Mode | Name | Overview |
-| :--- | :--- | :--- |
-| **Test 1** | **Instant Flashcards (0ms)** | Rapid character drilling (Random / Sequential) with Romaji toggle and audio playback. |
-| **Test 2** | **Typing Quiz** | Type answers in Romaji or live Kana. Supports `1`–`5` quick shortcuts when a single row is selected. |
-| **Test 3** | **Audio Quiz** | Listen to Japanese pronunciation and answer via **Typing** or **Multiple-Choice Boxes** (2–10 boxes). |
-| **Test 4** | **Word Practice (TSV)** | Vocabulary drills with 3 sub-modes: **Text → Type**, **Audio → Type**, and **Guess Meaning (ID / EN)**. Requires selecting at least 1 character row, automatically filtering words to match the selected rows, plus custom `.tsv` upload. |
+* **Hiragana & Katakana (Test 1–4):** Flashcards (0ms), Typing Quiz, Audio Quiz (Type / Multiple-Choice Boxes), and TSV Word Practice.
+* **Mix Test:** Randomly combined 1–6 character sequences from selected Hiragana and Katakana rows (Text, Audio, or Both).
+* **Vocab Falling Tiles:** Fast-paced typing game with laser feedback, ID/EN reveal pause, and 10 HP survival.
+* **Vocab Flashcard:** Relaxed category-based flashcard review with Kanji, Romaji, meaning toggle, and audio playback.
 
 ## ⌨️ Keyboard Shortcuts
 
 | Key | Action | Applies To |
 | :--- | :--- | :--- |
-| `Enter` | Next character (0ms) / Submit answer & continue | Test 1, 2, 3, 4 |
-| `1` | Toggle Romaji visibility | Test 1 |
-| `2` | Replay audio (when input is unfocused) | Test 1, 3, 4 |
+| `Enter` | Next character/word (0ms) / Submit answer | Test 1–4, Mix, Vocab Flashcard |
+| `1` | Toggle Romaji / Meaning visibility | Test 1, Vocab Flashcard |
+| `2` | Replay audio | Test 1, 3, 4, Mix, Vocab Flashcard |
 | `1` – `5` | Quick answer (when 1 row is selected & input is unfocused) | Test 2 |
-| `Esc` | Return to Home / Finish & view statistics | All Views |
+| `Esc` | Return to Home/Setup or finish & view stats | All Views |
 
 ## 📁 Repository Structure
 
 ```text
 Kana-Trainer/
-├── index.html      # Main entry (landing page + all practice views + dynamic loader)
-├── styleH.css      # Hiragana theme & Landing Page stylesheet
-├── scriptH.js      # 104 Hiragana data, Romaji→Hiragana converter, & quiz logic
-├── wordsH.tsv      # Hiragana vocabulary list for Test 4 (TSV format)
-├── styleK.css      # Katakana theme stylesheet
-├── scriptK.js      # 104 Katakana data, Romaji→Katakana converter, & quiz logic
-└── wordsK.tsv      # Katakana vocabulary list for Test 4 (TSV format)
+├── index.html          # Main entry (landing page + all views + dynamic loader)
+├── README.md           # Project documentation
+├── hiragana/
+│   ├── styleH.css      # Hiragana theme & Landing Page stylesheet
+│   ├── scriptH.js      # 104 Hiragana data & quiz logic
+│   └── wordsH.tsv      # Hiragana vocabulary (Test 4)
+├── katakana/
+│   ├── styleK.css      # Katakana theme stylesheet
+│   ├── scriptK.js      # 104 Katakana data & quiz logic
+│   └── wordsK.tsv      # Katakana vocabulary (Test 4)
+├── mix/
+│   ├── styleM.css      # Mix Test stylesheet (imports ../hiragana/styleH.css)
+│   └── scriptM.js      # Mix Test logic (1–6 characters)
+└── vocab/
+    ├── styleV.css      # Vocab theme (Falling Tiles & Flashcard)
+    ├── scriptV.js      # TSV parser, live Romaji→Kana IME, game loop & Flashcard
+    └── vocab.tsv       # Master themed vocabulary list (TSV)
 ```
 
 ## 🚀 Running Locally
 
-1. Clone this repository:
+1. Clone the repository:
 
    ```bash
    git clone https://github.com/YonoYuru/Kana-Trainer.git
    cd Kana-Trainer
    ```
-2. Serve the folder using a local server so `wordsH.tsv` and `wordsK.tsv` load automatically (e.g., Python or VS Code **Live Server**):
+
+2. Run a local server so `.tsv` files can be fetched properly (e.g., Python or VS Code **Live Server**):
 
    ```bash
    python -m http.server 8000
    ```
+
 3. Open `http://localhost:8000` in your browser.
 
-> **Note:** Opening `index.html` directly (`file://`) also works using the built-in default word list as a fallback, or by loading a `.tsv` file manually in Test 4.
+## 🧩 TSV Formats (Test 4 & Vocab)
 
-## 🧩 Custom TSV Format (Test 4)
-
-You can create your own compact vocabulary list in **TSV** format (columns separated by a `Tab` character) and load it via the **Muat TSV** button in Test 4 Setup:
+### Test 4 Format (`wordsH.tsv` / `wordsK.tsv`)
 
 ```tsv
 kana	romaji	id	en
@@ -232,11 +276,19 @@ kana	romaji	id	en
 コーヒー	koohii	kopi	coffee
 ```
 
-* The header row (`kana	romaji	id	en`) is optional.
-* Blank lines and comment lines starting with `#` are automatically ignored.
-* Words in Test 4 are automatically filtered based on your selected character rows (e.g., selecting only the **A Row** will only include words like `あい` or `いえ`).
+### Vocab Format (`vocab/vocab.tsv`)
+
+Tab-separated columns. Any new `kategori` value added here automatically appears as a selectable button in Vocab Setup. Use `-` when a word has no kanji.
+
+```tsv
+kategori	jenis	kana	kanji	romaji	id	en
+keluarga	hiragana	おかあさん	お母さん	okaasan	ibu	mother
+kendaraan	katakana	バス	-	basu	bus	bus
+hewan	hiragana	ねこ	猫	neko	kucing	cat
+```
 
 ## 🛠️ Troubleshooting
 
-* **No audio in Test 1 / 3 / 4:** Make sure your browser tab is unmuted and you have interacted with the page at least once (browser autoplay policy). If Google TTS is blocked on your network, it automatically falls back to the browser's Web Speech API.
-* **`wordsH.tsv` / `wordsK.tsv` fails to load locally:** Browsers block `fetch()` over `file://`. Run a local server or use the live version on **[GitHub Pages](https://yonoyuru.github.io/Kana-Trainer/)**.
+* **Mix Test appears unstyled:** Ensure the first line of `mix/styleM.css` is `@import url("../hiragana/styleH.css");`.
+* **No audio:** Make sure the tab is unmuted and you have interacted with the page at least once.
+* **`.tsv` fails to load locally:** Always run via a local HTTP server or GitHub Pages instead of `file://`.

@@ -270,7 +270,7 @@ kana              	 romaji              	 id                               	 en
 あそぶ            	 asobu               	 bermain                          	 to play
 はたらく          	 hataraku            	 bekerja                          	 to work
 やすむ            	 yasumu              	 beristirahat                     	 to rest
-べんきょうする    	 benkyou suru        	 belajar                          	 to study
+べんきょうする    	 benkyousuru         	 belajar                          	 to study
 おしえる          	 oshieru             	 mengajar, memberi tahu           	 to teach, tell
 ならう            	 narau               	 belajar (dari orang)             	 to learn
 わかる            	 wakaru              	 mengerti                         	 to understand
@@ -288,7 +288,7 @@ kana              	 romaji              	 id                               	 en
 きる              	 kiru                	 memakai (baju), memotong         	 to wear, cut
 ぬぐ              	 nugu                	 melepas (baju/sepatu)            	 to take off
 あらう            	 arau                	 mencuci                          	 to wash
-そうじする        	 souji suru          	 membersihkan                     	 to clean
+そうじする        	 soujisuru           	 membersihkan                     	 to clean
 わらう            	 warau               	 tertawa, tersenyum               	 to laugh, smile
 なく              	 naku                	 menangis                         	 to cry
 おこる            	 okoru               	 marah                            	 to get angry
@@ -381,7 +381,7 @@ kana              	 romaji              	 id                               	 en
 おやすみなさい    	 oyasuminasai        	 selamat tidur                    	 good night
 ごめんなさい      	 gomennasai          	 maaf                             	 I am sorry
 いただきます      	 itadakimasu         	 selamat makan                    	 thank you for the meal
-ごちそうさまでした	 gochisousama deshita	 terima kasih atas makanannya     	 thank you for the feast
+ごちそうさまでした	 gochisousamadeshita 	 terima kasih atas makanannya     	 thank you for the feast
 いってきます      	 ittekimasu          	 saya berangkat                   	 I'm leaving
 ただいま          	 tadaima             	 saya pulang                      	 I'm home
 おかえり          	 okaeri              	 selamat datang kembali           	 welcome home
@@ -818,7 +818,7 @@ kana              	 romaji              	 id                               	 en
 こわれる          	 kowareru            	 rusak                            	 to break (intrans.)
 なおす            	 naosu               	 memperbaiki                      	 to fix, repair
 なおる            	 naoru               	 sembuh, membaik                  	 to heal, be fixed
-りょうりする      	 ryouri suru         	 memasak                          	 to cook
+りょうりする      	 ryourisuru          	 memasak                          	 to cook
 やく              	 yaku                	 memanggang                       	 to bake, grill
 にる              	 niru                	 merebus                          	 to simmer, boil
 わかす            	 wakasu              	 mendidihkan                      	 to boil water
@@ -834,8 +834,8 @@ kana              	 romaji              	 id                               	 en
 きめる            	 kimeru              	 memutuskan                       	 to decide
 しらべる          	 shiraberu           	 memeriksa, mencari tahu          	 to check, investigate
 ためす            	 tamesu              	 mencoba                          	 to try, test
-れんしゅうする    	 renshuu suru        	 berlatih                         	 to practice
-じゅんびする      	 junbi suru          	 mempersiapkan                    	 to prepare
+れんしゅうする    	 renshuusuru         	 berlatih                         	 to practice
+じゅんびする      	 junbisuru           	 mempersiapkan                    	 to prepare
 うごく            	 ugoku               	 bergerak                         	 to move
 うごかす          	 ugokasu             	 menggerakkan                     	 to move something
 てつだう          	 tetsudau            	 membantu                         	 to help
@@ -845,7 +845,7 @@ kana              	 romaji              	 id                               	 en
 いのる            	 inoru               	 berdoa                           	 to pray
 ねがう            	 negau               	 berharap, memohon                	 to wish
 あいする          	 aisuru              	 mencintai                        	 to love
-きにする          	 ki ni suru          	 memedulikan, khawatir            	 to mind, worry
+きにする          	 kinisuru            	 memedulikan, khawatir            	 to mind, worry
 よろこぶ          	 yorokobu            	 bergembira                       	 to be glad
 かなしむ          	 kanashimu           	 bersedih                         	 to be sad
 おどろく          	 odoroku             	 terkejut                         	 to be surprised
@@ -860,13 +860,13 @@ kana              	 romaji              	 id                               	 en
 うまれる          	 umareru             	 lahir                            	 to be born
 そだつ            	 sodatsu             	 tumbuh                           	 to grow up
 そだてる          	 sodateru            	 membesarkan, merawat             	 to raise
-けっこんする      	 kekkon suru         	 menikah                          	 to marry
+けっこんする      	 kekkonsuru          	 menikah                          	 to marry
 わかれる          	 wakareru            	 berpisah                         	 to part, separate
 ひっこす          	 hikkosu             	 pindah rumah                     	 to move house
-りょこうする      	 ryokou suru         	 berwisata                        	 to travel
-さんぽする        	 sanpo suru          	 jalan-jalan                      	 to take a walk
-うんてんする      	 unten suru          	 mengemudi                        	 to drive
-かいものする      	 kaimono suru        	 berbelanja                       	 to shop
+りょこうする      	 ryokousuru          	 berwisata                        	 to travel
+さんぽする        	 sanposuru           	 jalan-jalan                      	 to take a walk
+うんてんする      	 untensuru           	 mengemudi                        	 to drive
+かいものする      	 kaimonosuru         	 berbelanja                       	 to shop
 はらう            	 harau               	 membayar                         	 to pay
 ためる            	 tameru              	 menabung                         	 to save money
 けす              	 kesu                	 mematikan, menghapus             	 to turn off, erase
@@ -1007,7 +1007,7 @@ kana              	 romaji              	 id                               	 en
 たぶん            	 tabun               	 mungkin                          	 probably
 きっと            	 kitto               	 pasti                            	 surely
 ぜったい          	 zettai              	 mutlak, pasti                    	 definitely
-ほんとうに        	 hontou ni           	 sungguh, benar-benar             	 really
+ほんとうに        	 hontouni            	 sungguh, benar-benar             	 really
 いちばん          	 ichiban             	 paling, nomor satu               	 the most, number one
 もっとも          	 mottomo             	 paling                           	 most
 もう              	 mou                 	 sudah, lagi                      	 already, anymore
@@ -1023,11 +1023,11 @@ kana              	 romaji              	 id                               	 en
 ぜひ              	 zehi                	 tentu saja, pastikan             	 by all means
 やっぱり          	 yappari             	 memang benar, ternyata           	 as expected
 もちろん          	 mochiron            	 tentu saja                       	 of course
-じつは            	 jitsu wa            	 sebenarnya                       	 actually
+じつは            	 jitsuwa             	 sebenarnya                       	 actually
 たとえば          	 tatoeba             	 misalnya                         	 for example
-とくに            	 toku ni             	 terutama, khususnya              	 especially
-いっしょに        	 issho ni            	 bersama-sama                     	 together
-ひとりで          	 hitori de           	 sendirian                        	 alone
+とくに            	 tokuni              	 terutama, khususnya              	 especially
+いっしょに        	 isshoni             	 bersama-sama                     	 together
+ひとりで          	 hitoride            	 sendirian                        	 alone
 まっすぐ          	 massugu             	 lurus                            	 straight
 だんだん          	 dandan              	 lama-kelamaan                    	 gradually
 ますます          	 masumasu            	 semakin                          	 more and more
@@ -1035,38 +1035,38 @@ kana              	 romaji              	 id                               	 en
 なかなか          	 nakanaka            	 cukup, susah-susah               	 quite, not easily
 せっかく          	 sekkaku             	 mumpung, susah payah             	 with effort
 やっと            	 yatto               	 akhirnya                         	 finally
-ついに            	 tsui ni             	 pada akhirnya                    	 at last
+ついに            	 tsuini              	 pada akhirnya                    	 at last
 うっかり          	 ukkari              	 tidak sengaja, lalai             	 carelessly
 ちょうど          	 choudo              	 pas, tepat                       	 just, exactly
 すぐ              	 sugu                	 segera                           	 soon, right away
-さきに            	 saki ni             	 duluan                           	 ahead, first
-べつに            	 betsu ni            	 tidak terlalu, biasa saja        	 not particularly
+さきに            	 sakini              	 duluan                           	 ahead, first
+べつに            	 betsuni             	 tidak terlalu, biasa saja        	 not particularly
 かえって          	 kaette              	 malah, justru                    	 on the contrary
 むしろ            	 mushiro             	 lebih baik, melainkan            	 rather
 せめて            	 semete              	 setidaknya                       	 at least
 わざと            	 wazato              	 dengan sengaja                   	 on purpose
 おもわず          	 omowazu             	 tanpa sadar                      	 unintentionally
 あらかじめ        	 arakajime           	 sebelumnya                       	 in advance
-おねがいします    	 onegai shimasu      	 tolong, mohon                    	 please
+おねがいします    	 onegaishimasu       	 tolong, mohon                    	 please
 どういたしまして  	 douitashimashite    	 sama-sama                        	 you're welcome
-しつれいします    	 shitsurei shimasu   	 permisi                          	 excuse me
-おじゃまします    	 ojama shimasu       	 permisi (masuk rumah)            	 excuse me for intruding
+しつれいします    	 shitsureishimasu    	 permisi                          	 excuse me
+おじゃまします    	 ojamashimasu        	 permisi (masuk rumah)            	 excuse me for intruding
 おつかれさま      	 otsukaresama        	 terima kasih atas kerja kerasnya 	 good work
-おだいじに        	 odaiji ni           	 semoga cepat sembuh              	 get well soon
+おだいじに        	 odaijini            	 semoga cepat sembuh              	 get well soon
 おめでとう        	 omedetou            	 selamat                          	 congratulations
 がんばって        	 ganbatte            	 semangat                         	 good luck / do your best
-きをつけて        	 ki wo tsukete       	 hati-hati                        	 be careful
-またあした        	 mata ashita         	 sampai jumpa besok               	 see you tomorrow
-またね            	 mata ne             	 sampai nanti                     	 see you later
+きをつけて        	 kiwotsukete         	 hati-hati                        	 be careful
+またあした        	 mataashita          	 sampai jumpa besok               	 see you tomorrow
+またね            	 matane              	 sampai nanti                     	 see you later
 ひさしぶり        	 hisashiburi         	 lama tidak berjumpa              	 long time no see
 はじめまして      	 hajimemashite       	 salam kenal                      	 nice to meet you
-おげんきですか    	 ogenki desu ka      	 apa kabar?                       	 how are you?
+おげんきですか    	 ogenkidesuka        	 apa kabar?                       	 how are you?
 わかりました      	 wakarimashita       	 saya mengerti                    	 I understand
 わかりません      	 wakarimasen         	 saya tidak mengerti              	 I don't understand
 しりません        	 shirimasen          	 saya tidak tahu                  	 I don't know
-そうです          	 sou desu            	 benar begitu                     	 that's right
+そうです          	 soudesu             	 benar begitu                     	 that's right
 ちがいます        	 chigaimasu          	 bukan, salah                     	 that's wrong
-もちろんです      	 mochiron desu       	 tentu saja                       	 of course
+もちろんです      	 mochirondesu        	 tentu saja                       	 of course
 あいさつ          	 aisatsu             	 salam                            	 greeting
 あいつ            	 aitsu               	 orang itu (kasar)                	 that guy
 あきらか          	 akiraka             	 jelas, nyata                     	 clear, obvious
@@ -1112,7 +1112,7 @@ kana              	 romaji              	 id                               	 en
 おつり            	 otsuri              	 uang kembalian                   	 change (money)
 おとなしい        	 otonashii           	 pendiam, tenang                  	 gentle, quiet
 おなじみ          	 onajimi             	 akrab, biasa                     	 familiar
-おなかすいた      	 onaka suita         	 lapar                            	 hungry
+おなかすいた      	 onakasuita          	 lapar                            	 hungry
 おまつり          	 omatsuri            	 festival                         	 festival
 おみまい          	 omimai              	 menjenguk orang sakit            	 visiting the sick
 おもしろみ        	 omoshiromi          	 daya tarik                       	 interest, appeal
