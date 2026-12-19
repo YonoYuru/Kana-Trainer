@@ -203,26 +203,201 @@ body {
   box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
 }
 
+/* ==========================================
+   MOBILE RESPONSIVE (<= 640px)
+   ========================================== */
 @media (max-width: 640px) {
-  .mix-length-grid {
+  .container {
+    padding: 12px 10px 136px;
+  }
+
+  .header {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .header h1,
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .stats-pill {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+  }
+
+  .controls-bar {
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .settings-row {
+    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode-setting {
+    justify-content: space-between;
+  }
+
+  .vocab-cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .vocab-cat-card {
+    padding: 10px;
+  }
+
+  /* Falling Tiles di HP */
+  #view-vocab-play.active {
+    height: calc(100dvh - 24px);
+    min-height: 260px;
+    padding-bottom: 0;
+  }
+
+  .vocab-play-header {
+    gap: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+
+  .vocab-hud-pill {
+    padding: 4px 10px;
+    font-size: 0.76rem;
+  }
+
+  .test-controls {
     gap: 6px;
   }
 
-  .mix-len-btn {
-    padding: 8px 0;
-    font-size: 0.92rem;
-  }
-
-  .mix-action-bar {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-
-  .mix-action-bar .btn-mix-solid {
-    width: 100%;
-  }
-
-  .mix-req-msg {
+  .btn-chip {
+    padding: 5px 10px;
     font-size: 0.78rem;
+  }
+
+  .seg-btn {
+    padding: 4px 9px;
+    font-size: 0.76rem;
+  }
+
+  .vocab-tile {
+    min-width: 88px;
+    max-width: 155px;
+    padding: 6px 9px;
+  }
+
+  .vocab-tile-kana {
+    font-size: 1.15rem;
+  }
+
+  .vocab-tile-kanji {
+    font-size: 0.78rem;
+  }
+
+  .vocab-tile-meaning-id {
+    font-size: 0.88rem;
+  }
+
+  .vocab-tile-meaning-en {
+    font-size: 0.72rem;
+  }
+
+  .vocab-input-bar {
+    margin-top: 8px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .quiz-input {
+    font-size: 1rem; /* Minimal 16px agar iOS tidak auto-zoom */
+    padding: 10px 12px;
+  }
+
+  /* Sticky Action Bar ringkas di HP */
+  .action-bar,
+  .vocab-action-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .vocab-action-bar .btn-primary,
+  .vocab-action-bar .btn-secondary {
+    padding: 10px 8px;
+    font-size: 0.84rem;
+    line-height: 1.2;
+  }
+
+  .btn-sub {
+    font-size: 0.68rem;
+  }
+
+  /* Flashcard di HP */
+  .stage {
+    padding: 26px 14px;
+    min-height: 300px;
+  }
+
+  .vf-kanji-display {
+    font-size: 1.65rem;
+  }
+
+  .vf-kana-display {
+    font-size: 2.35rem;
+  }
+
+  .romaji-display {
+    font-size: 1.15rem;
+  }
+
+  .btn-next-mobile {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .stats-grid .stat-speed {
+    grid-column: 1 / -1;
+  }
+
+  .landing-stage {
+    min-height: 78dvh;
+    gap: 24px;
+  }
+
+  .landing-header h1 {
+    font-size: 1.95rem;
+  }
+
+  .landing-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .landing-card {
+    padding: 24px 18px;
+  }
+
+  .landing-kana {
+    font-size: 4rem;
+  }
+
+  .landing-mix .landing-kana {
+    font-size: 3.1rem;
+  }
+
+  .key-hints {
+    display: none;
   }
 }

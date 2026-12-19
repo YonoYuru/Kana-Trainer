@@ -35,9 +35,34 @@
   // DOM helpers
   const $ = (id) => document.getElementById(id);
 
+  function isMobileViewport() {
+    return window.innerWidth <= 640;
+  }
+
+  // Sesuaikan tinggi view bermain saat keyboard virtual HP muncul
+  function updateMobileViewportHeight() {
+    const playView = $("view-vocab-play");
+    if (!playView || !playView.classList.contains("active")) return;
+
+    const vv = window.visualViewport;
+    if (vv) {
+      const topOffset = 14; // padding atas container mobile
+      const availableHeight = Math.max(260, Math.floor(vv.height - topOffset));
+      playView.style.height = `${availableHeight}px`;
+    } else {
+      playView.style.height = "";
+    }
+  }
+
   function showView(viewId) {
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     $(viewId).classList.add("active");
+    if (viewId === "view-vocab-play") {
+      updateMobileViewportHeight();
+    } else {
+      const playView = $("view-vocab-play");
+      if (playView) playView.style.height = "";
+    }
   }
 
   function speakJa(text) {
@@ -99,18 +124,12 @@
       const ch = s[i];
       const next = s[i + 1] || "";
 
-      // Konsonan ganda (misal: kk -> っk, pp -> っp, tt -> っt)
-      if (
-        ch === next &&
-        /[bcdfghjklmpqrstvwxyz]/.test(ch) &&
-        ch !== "n"
-      ) {
+      if (ch === next && /[bcdfghjklmpqrstvwxyz]/.test(ch) && ch !== "n") {
         out += "っ";
         i += 1;
         continue;
       }
 
-      // Cek 3 huruf lalu 2 huruf lalu 1 huruf
       const s3 = s.slice(i, i + 3);
       if (ROMAJI_MAP[s3]) {
         out += ROMAJI_MAP[s3];
@@ -125,7 +144,6 @@
         continue;
       }
 
-      // 'n' sebelum konsonan (bukan y/vokal/n) langsung jadi ん
       if (ch === "n" && next && !/[aeiouyn']/.test(next)) {
         out += "ん";
         i += 1;
@@ -138,7 +156,6 @@
         continue;
       }
 
-      // Simpan sementara huruf yang belum lengkap (misal: 'k', 's', 'sh')
       out += ch;
       i += 1;
     }
@@ -157,7 +174,6 @@
       const cols = lines[i].split("\t");
       if (cols.length < 7) continue;
       const [kategori, jenis, kana, kanji, romaji, id, en] = cols.map((c) => c.trim());
-      // Lewati baris header meskipun ada spasi/BOM
       if (kategori.toLowerCase() === "kategori" || kana.toLowerCase() === "kana") continue;
       if (!kategori || !kana || !romaji) continue;
       parsed.push({
@@ -218,30 +234,38 @@
     });
   }
 
+  function setupMobileInputAttributes() {
+    const input = $("vocab-input");
+    if (!input) return;
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("autocorrect", "off");
+    input.setAttribute("autocapitalize", "none");
+    input.setAttribute("spellcheck", "false");
+    input.setAttribute("enterkeyhint", "send");
+  }
+
   function syncInputModeUI() {
     document.querySelectorAll(".vocab-input-toggle .seg-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.vocabInput === inputMode);
     });
     const input = $("vocab-input");
     if (input) {
-      input.placeholder = inputMode === "romaji" ? "Ketik romaji..." : "Ketik kana (hiragana/katakana)...";
+      input.placeholder = inputMode === "romaji" ? "Ketik romaji..." : "Ketik kana...";
     }
   }
 
-  // Progresi lambat berdasarkan skor
+  // Progresi lambat berdasarkan skor + penyesuaian tinggi arena mobile
   function getDifficultyParams(currentScore) {
-    // Kecepatan dalam px per detik (naik sangat bertahap)
-    const speed = Math.min(118, 30 + currentScore * 0.42);
-    // Jeda spawn antar gelombang dalam detik
-    const spawnInterval = Math.max(1.35, 3.6 - currentScore * 0.014);
+    const mobileFactor = isMobileViewport() ? 0.72 : 1;
+    const speed = Math.min(118, 30 + currentScore * 0.42) * mobileFactor;
+    const spawnInterval = Math.max(1.35, 3.6 - currentScore * 0.014) * (isMobileViewport() ? 1.1 : 1);
 
-    // Maksimal soal muncul bersamaan: 1 -> 2 -> 3
     let maxWave = 1;
     if (currentScore >= 25 && currentScore < 65) {
       maxWave = Math.random() < 0.45 ? 2 : 1;
     } else if (currentScore >= 65) {
       const r = Math.random();
-      if (r < 0.25) maxWave = 3;
+      if (r < 0.25) maxWave = isMobileViewport() ? 2 : 3;
       else if (r < 0.65) maxWave = 2;
       else maxWave = 1;
     }
@@ -271,7 +295,7 @@
   function spawnWave(pool, maxWave) {
     const arena = $("vocab-arena");
     const layer = $("vocab-tiles-layer");
-    const arenaW = arena.clientWidth || 340;
+    const arenaW = arena.clientWidth || 320;
 
     const currentFalling = activeTiles.filter((t) => t.status === "falling").length;
     const availableSlots = MAX_ACTIVE_TILES - currentFalling;
@@ -285,13 +309,12 @@
       const el = createTileElement(word);
       layer.appendChild(el);
 
-      const tileW = el.offsetWidth || 128;
-      const tileH = el.offsetHeight || 62;
-      const pad = 12;
+      const tileW = el.offsetWidth || (isMobileViewport() ? 104 : 128);
+      const tileH = el.offsetHeight || 58;
+      const pad = isMobileViewport() ? 8 : 12;
       const maxX = Math.max(pad, arenaW - tileW - pad);
 
       let x = pad + Math.random() * (maxX - pad);
-      // Usahakan tidak langsung numpuk di gelombang yang sama
       for (let attempt = 0; attempt < 8; attempt++) {
         const candidate = pad + Math.random() * (maxX - pad);
         if (usedXs.every((ux) => Math.abs(ux - candidate) > tileW * 0.72)) {
@@ -301,7 +324,7 @@
       }
       usedXs.push(x);
 
-      const y = -tileH - i * (tileH + 18) - Math.random() * 24;
+      const y = -tileH - i * (tileH + 14) - Math.random() * 20;
       const tile = {
         id: nextTileId++,
         word,
@@ -311,7 +334,7 @@
         w: tileW,
         h: tileH,
         speedFactor: 0.92 + Math.random() * 0.16,
-        status: "falling", // falling | cleared | missed
+        status: "falling",
         spawnedAt: performance.now(),
       };
       el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -443,7 +466,6 @@
       return;
     }
 
-    // Cari tile jatuh paling bawah yang cocok persis
     const matches = activeTiles
       .filter((t) => {
         if (t.status !== "falling") return false;
@@ -471,7 +493,7 @@
 
     const pool = getFilteredWords();
     const { speed, spawnInterval, maxWave } = getDifficultyParams(score);
-    const arenaH = $("vocab-arena").clientHeight || 420;
+    const arenaH = $("vocab-arena").clientHeight || 360;
 
     nextSpawnTimer -= dt;
     if (nextSpawnTimer <= 0) {
@@ -516,7 +538,10 @@
     syncInputModeUI();
 
     showView("view-vocab-play");
-    setTimeout(() => $("vocab-input").focus(), 60);
+    setTimeout(() => {
+      $("vocab-input").focus();
+      updateMobileViewportHeight();
+    }, 80);
     rafId = requestAnimationFrame(gameLoop);
   }
 
@@ -527,6 +552,7 @@
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    $("vocab-input").blur();
     renderStats();
     showView("view-stats");
   }
@@ -640,7 +666,14 @@
 
   // Event bindings
   function bindEvents() {
-    // Script toggle
+    setupMobileInputAttributes();
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", updateMobileViewportHeight);
+      window.visualViewport.addEventListener("scroll", updateMobileViewportHeight);
+    }
+    window.addEventListener("resize", updateMobileViewportHeight);
+
     $("vocab-script-toggle").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -651,7 +684,6 @@
       updateSetupSummary();
     });
 
-    // Input mode toggles (setup & play)
     document.querySelectorAll(".vocab-input-toggle").forEach((group) => {
       group.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn");
@@ -662,7 +694,6 @@
       });
     });
 
-    // Kanji toggle
     $("vocab-kanji-toggle").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -702,7 +733,6 @@
       checkAutoAnswer($("vocab-input").value);
     });
 
-    // Flashcard events
     $("vocab-flash-order-toggle").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -730,7 +760,6 @@
     });
     $("vf-stage").addEventListener("click", nextFlashcard);
 
-    // Stats view buttons
     $("btn-stats-home").addEventListener("click", () => showView("view-vocab-setup"));
     $("stats-filter").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
@@ -741,7 +770,6 @@
       renderHistoryList();
     });
 
-    // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (playing && e.key === "Escape") {
         finishGame();
