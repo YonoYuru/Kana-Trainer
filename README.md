@@ -5,7 +5,7 @@
 **Fast, Lightweight, Keyboard-First Web App for Mastering Hiragana, Katakana & Japanese Vocabulary**\
 *Aplikasi Web Ringan, Cepat, dan Keyboard-First untuk Melatih Hiragana, Katakana, & Kosakata Jepang*
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-06b6d4?style=for-the-badge&logo=github)](https://yonoyuru.github.io/Kana-Trainer/) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#) [![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-Zero%20Dependencies-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
+[![Live Demo](https://shields.io)](https://yonoyuru.github.io/Kana-Trainer/) [![License: CC BY-NC-SA 4.0](https://shields.io)](https://creativecommons.org) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#) [![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-Zero%20Dependencies-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
 
 🚀 **Coba Langsung di Browser / Try Live Now:** **<https://yonoyuru.github.io/Kana-Trainer/>**
 
@@ -30,6 +30,7 @@
 7. [Cara Menjalankan Secara Lokal](#-cara-menjalankan-secara-lokal)
 8. [Format TSV (Test 4 & Vocab)](#-format-tsv-test-4--vocab)
 9. [Troubleshooting](#-troubleshooting)
+10. [Lisensi](#-lisensi)
 
 ## 📖 Tentang Proyek
 
@@ -162,6 +163,15 @@ hewan	hiragana	ねこ	猫	neko	kucing	cat
 * **Suara tidak keluar:** Pastikan tab browser tidak di-*mute* dan kamu sudah melakukan minimal satu klik di halaman.
 * **File `.tsv` gagal dimuat:** Pastikan dijalankan lewat *local server* (`http://127.0.0.1` / `localhost`) atau GitHub Pages.
 
+## 📄 Lisensi
+
+**CC BY-NC-SA 4.0** — Copyright © 2026 **YonoYuru**.
+
+* ✅ **Diperbolehkan:** Membagikan, mempelajari, dan memodifikasi kode untuk tujuan **non-komersial**, wajib mencantumkan kredit kepada **YonoYuru**, dan wajib memakai lisensi **CC BY-NC-SA 4.0** yang sama.
+* ❌ **Dilarang:** Menyalin atau memakai kode ini untuk tujuan **komersial** atau mengklaimnya sebagai karya tertutup (*closed-source*).
+
+Lihat detail lengkap di file [LICENSE](LICENSE).
+
 ---
 
 ---
@@ -181,6 +191,7 @@ hewan	hiragana	ねこ	猫	neko	kucing	cat
 7. [Running Locally](#-running-locally)
 8. [TSV Formats (Test 4 & Vocab)](#-tsv-formats-test-4--vocab)
 9. [Troubleshooting](#-troubleshooting-1)
+10. [License](#-license)
 
 ## 📖 About the Project
 
@@ -292,3 +303,12 @@ hewan	hiragana	ねこ	猫	neko	kucing	cat
 * **Mix Test appears unstyled:** Ensure the first line of `mix/styleM.css` is `@import url("../hiragana/styleH.css");`.
 * **No audio:** Make sure the tab is unmuted and you have interacted with the page at least once.
 * **`.tsv` fails to load locally:** Always run via a local HTTP server or GitHub Pages instead of `file://`.
+
+## 📄 License
+
+**CC BY-NC-SA 4.0** — Copyright © 2026 **YonoYuru**.
+
+* ✅ **Allowed:** Share, study, and adapt for **non-commercial** purposes only, with proper credit to **YonoYuru** and under the same **CC BY-NC-SA 4.0** license.
+* ❌ **Prohibited:** Commercial use or redistributing as closed-source software is strictly prohibited.
+
+See the [LICENSE](LICENSE) file for full details.
