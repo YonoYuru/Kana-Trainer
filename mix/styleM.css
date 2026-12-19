@@ -400,4 +400,9 @@ body {
   .key-hints {
     display: none;
   }
+
+  #view-vocab-play.active {
+    min-height: 0;
+  }
+
 }

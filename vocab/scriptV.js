@@ -254,10 +254,10 @@
     }
   }
 
-  // Progresi lambat berdasarkan skor + penyesuaian tinggi arena mobile
-  function getDifficultyParams(currentScore) {
-    const mobileFactor = isMobileViewport() ? 0.72 : 1;
-    const speed = Math.min(118, 30 + currentScore * 0.42) * mobileFactor;
+  // Kecepatan otomatis mengikuti tinggi arena (jarak jalur) agar durasi jatuh selalu adil
+  function getDifficultyParams(currentScore, arenaH) {
+    const travelTime = Math.max(5.0, 18.0 - currentScore * 0.08); // detik dari atas ke bawah
+    const speed = arenaH / travelTime;
     const spawnInterval = Math.max(1.35, 3.6 - currentScore * 0.014) * (isMobileViewport() ? 1.1 : 1);
 
     let maxWave = 1;
@@ -437,10 +437,14 @@
     }
   }
 
+  function normalizeKanaInput(raw) {
+    return katakanaToHiragana(normalizeText(romajiToHiragana(raw)));
+  }
+
   function updateTargetHighlights(typed) {
     const clean =
       inputMode === "kana"
-        ? katakanaToHiragana(normalizeText(typed))
+        ? normalizeKanaInput(typed)
         : normalizeText(typed);
 
     activeTiles.forEach((tile) => {
@@ -458,7 +462,7 @@
     if (!playing) return;
     const clean =
       inputMode === "kana"
-        ? katakanaToHiragana(normalizeText(rawValue))
+        ? normalizeKanaInput(rawValue)
         : normalizeText(rawValue);
 
     if (!clean) {
@@ -492,8 +496,8 @@
     lastFrameTime = now;
 
     const pool = getFilteredWords();
-    const { speed, spawnInterval, maxWave } = getDifficultyParams(score);
     const arenaH = $("vocab-arena").clientHeight || 360;
+    const { speed, spawnInterval, maxWave } = getDifficultyParams(score, arenaH);
 
     nextSpawnTimer -= dt;
     if (nextSpawnTimer <= 0) {
@@ -718,8 +722,26 @@
     $("btn-vocab-start-flash").addEventListener("click", startFlashcard);
     $("btn-vocab-finish").addEventListener("click", finishGame);
 
-    $("vocab-input").addEventListener("input", (e) => {
-      if (inputMode === "kana" && !e.isComposing) {
+    const vocabInput = $("vocab-input");
+    let isComposing = false;
+
+    vocabInput.addEventListener("compositionstart", () => {
+      isComposing = true;
+    });
+
+    vocabInput.addEventListener("compositionend", (e) => {
+      isComposing = false;
+      if (inputMode === "kana") {
+        const converted = romajiToHiragana(e.target.value);
+        if (converted !== e.target.value) {
+          e.target.value = converted;
+        }
+      }
+      checkAutoAnswer(e.target.value);
+    });
+
+    vocabInput.addEventListener("input", (e) => {
+      if (inputMode === "kana" && !isComposing && !e.isComposing) {
         const converted = romajiToHiragana(e.target.value);
         if (converted !== e.target.value) {
           e.target.value = converted;
