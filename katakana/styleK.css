@@ -1,18 +1,20 @@
 :root {
-  --bg: #070b14;
-  --surface: #0f172a;
-  --surface-hover: #17233d;
-  --border: #1e293b;
+  --bg: #0b1020;
+  --surface: #141b30;
+  --surface-2: #1c2540;
+  --surface-hover: #1e2a4a;
+  --border: #2a3558;
   --border-active: #06b6d4;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
+  --text: #eef2ff;
+  --text-muted: #9aa7c7;
   --accent: #06b6d4;
   --accent-alt: #f59e0b;
   --accent-teal: #14b8a6;
-  --accent-glow: rgba(6, 182, 212, 0.22);
+  --accent-glow: rgba(6, 182, 212, 0.25);
+  --accent-gradient: linear-gradient(135deg, #0891b2, #06b6d4, #14b8a6);
   --green: #22c55e;
   --red: #ef4444;
-  --radius: 10px;
+  --radius: 14px;
 }
 
 * {
@@ -23,7 +25,8 @@
 
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg);
+  background: radial-gradient(circle at top, #122b45 0%, var(--bg) 62%);
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   min-height: 100dvh;
@@ -39,9 +42,9 @@ select {
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1020px;
   margin: 0 auto;
-  padding: 24px 20px 100px;
+  padding: 22px 20px 110px;
 }
 
 .view {
@@ -74,33 +77,39 @@ select {
 }
 
 .header h1 {
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-size: 1.7rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #22d3ee, #06b6d4, #2dd4bf);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .btn-switch-mode {
   text-decoration: none;
   font-size: 0.8rem;
-  padding: 4px 10px;
+  padding: 5px 12px;
 }
 
 .subtitle {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  margin-top: 2px;
 }
 
 .stats-pill {
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 8px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .stats-pill span {
-  color: var(--accent);
+  color: #22d3ee;
   font-weight: 700;
 }
 
@@ -109,11 +118,12 @@ select {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 14px;
-  background: var(--surface);
+  padding: 16px;
+  background: rgba(20, 27, 48, 0.88);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   margin-bottom: 24px;
+  backdrop-filter: blur(8px);
 }
 
 .quick-select {
@@ -132,13 +142,15 @@ select {
 }
 
 .btn-chip {
-  background: transparent;
+  background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: 0.15s ease;
 }
 
 .btn-chip:hover {
@@ -146,9 +158,15 @@ select {
   border-color: var(--accent);
 }
 
+.btn-chip.btn-danger {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
 .btn-chip.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.16);
   border-color: var(--red);
-  color: var(--red);
+  color: #fecaca;
 }
 
 .mode-setting {
@@ -158,16 +176,18 @@ select {
 }
 
 .mode-setting .label {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
+  font-weight: 600;
 }
 
 .segmented {
   display: inline-flex;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 2px;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
 }
 
 .seg-btn {
@@ -175,26 +195,34 @@ select {
   color: var(--text-muted);
   border: none;
   padding: 5px 12px;
-  border-radius: 6px;
-  font-size: 0.85rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text);
 }
 
 .seg-btn.active {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: #062126;
   font-weight: 700;
+  box-shadow: 0 2px 10px rgba(6, 182, 212, 0.3);
 }
 
 .select-input {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 6px 10px;
   font-size: 0.85rem;
   cursor: pointer;
   outline: none;
+  transition: border-color 0.15s ease;
 }
 
 .select-input:focus {
@@ -207,11 +235,12 @@ select {
 }
 
 .group-title {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
   margin-bottom: 10px;
+  font-weight: 700;
 }
 
 .rows-grid {
@@ -221,24 +250,27 @@ select {
 }
 
 .row-card {
-  background: var(--surface);
+  background: rgba(20, 27, 48, 0.88);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 12px;
   cursor: pointer;
   text-align: left;
   color: var(--text);
   user-select: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .row-card:hover {
   background: var(--surface-hover);
+  border-color: #3f4f7d;
+  transform: translateY(-1px);
 }
 
 .row-card.selected {
   border-color: var(--border-active);
-  background: rgba(6, 182, 212, 0.12);
-  box-shadow: 0 0 0 1px var(--border-active);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(20, 184, 166, 0.12));
+  box-shadow: 0 0 0 1px var(--border-active) inset, 0 4px 16px rgba(6, 182, 212, 0.15);
 }
 
 .row-card-top {
@@ -264,49 +296,64 @@ select {
   color: #cbd5e1;
 }
 
-/* Sticky Action Bar */
+/* Sticky Action Bar (sejajar container & space-between ala styleM) */
 .action-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(7, 11, 20, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(11, 16, 32, 0.88);
+  backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
-  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px max(20px, calc((100% - 980px) / 2)) calc(12px + env(safe-area-inset-bottom));
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
   z-index: 10;
 }
 
+.action-bar .btn-primary,
+.action-bar .btn-secondary {
+  flex: 1 1 180px;
+}
+
 .btn-primary,
 .btn-secondary {
   border: none;
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 12px 18px;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: #062126;
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.28);
 }
 
 .btn-teal-solid {
-  background: var(--accent-teal);
+  background: linear-gradient(135deg, #0d9488, #14b8a6, #06b6d4);
   color: #06211e;
+  box-shadow: 0 4px 16px rgba(20, 184, 166, 0.26);
 }
 
 .btn-secondary {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--accent);
 }
@@ -321,14 +368,15 @@ select {
 
 .btn-sub {
   font-size: 0.75rem;
-  font-weight: 400;
-  opacity: 0.85;
+  font-weight: 500;
+  opacity: 0.82;
 }
 
 .btn-primary:disabled,
 .btn-secondary:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 /* Test Views */
@@ -343,15 +391,19 @@ select {
 }
 
 .test-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 999px;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 0.96rem;
 }
 
 .test-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .live-count {
@@ -419,8 +471,8 @@ select {
 
 .romaji-display {
   font-size: 2rem;
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 700;
+  color: #22d3ee;
   margin-top: 12px;
   min-height: 2.6rem;
 }
@@ -457,12 +509,14 @@ select {
   min-width: 0;
   background: var(--surface);
   border: 2px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   color: var(--text);
   font-size: 1.35rem;
+  font-weight: 700;
   text-align: center;
   padding: 12px 14px;
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .quiz-input:focus {
@@ -502,7 +556,7 @@ select {
 .shortcut-key-btn {
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text);
   padding: 8px 14px;
   font-size: 0.9rem;
@@ -510,6 +564,7 @@ select {
   display: flex;
   align-items: center;
   gap: 6px;
+  transition: 0.15s ease;
 }
 
 .shortcut-key-btn:hover {
@@ -518,7 +573,7 @@ select {
 }
 
 .shortcut-key-btn .num-badge {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: #062126;
   font-weight: 700;
   font-size: 0.75rem;
@@ -540,7 +595,7 @@ select {
   font-weight: 700;
   cursor: pointer;
   margin-top: 14px;
-  transition: transform 0.08s ease, background 0.15s ease;
+  transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .audio-btn-teal {
@@ -551,6 +606,7 @@ select {
 
 .audio-btn:hover {
   background: var(--surface-hover);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
 }
 
 .audio-btn:active {
@@ -614,6 +670,7 @@ select {
   text-align: left;
   color: var(--text);
   cursor: pointer;
+  transition: 0.15s ease;
 }
 
 .t4-mode-card:hover {
@@ -622,7 +679,7 @@ select {
 
 .t4-mode-card.active {
   border-color: var(--accent-teal);
-  background: rgba(20, 184, 166, 0.1);
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(6, 182, 212, 0.08));
 }
 
 .t4-mode-title {
@@ -692,7 +749,7 @@ select {
   min-width: 180px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--text);
   padding: 7px 10px;
   font-size: 1rem;
@@ -720,7 +777,7 @@ select {
   padding: 6px 8px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 0.78rem;
   cursor: pointer;
   user-select: none;
@@ -768,9 +825,9 @@ select {
 }
 
 kbd {
-  background: var(--surface);
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 2px 7px;
   font-family: inherit;
   font-size: 0.8rem;
@@ -789,7 +846,7 @@ kbd {
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 16px;
   text-align: center;
 }
@@ -801,8 +858,8 @@ kbd {
 }
 
 .stat-value {
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: 1.9rem;
+  font-weight: 800;
 }
 
 .stat-correct .stat-value { color: var(--green); }
@@ -827,19 +884,19 @@ kbd {
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
-  font-weight: 800;
-  background: var(--bg);
+  font-size: 1.9rem;
+  font-weight: 900;
+  background: var(--surface-2);
   border: 2px solid var(--border);
 }
 
 .grade-label {
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 800;
   margin-bottom: 2px;
 }
 
@@ -894,7 +951,7 @@ kbd {
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 4px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 14px;
 }
 
@@ -962,7 +1019,7 @@ kbd {
    ========================================== */
 @media (max-width: 640px) {
   .container {
-    padding: 14px 12px 132px;
+    padding: 14px 12px 136px;
   }
 
   .header {
@@ -1058,7 +1115,7 @@ kbd {
   }
 
   .test-badge {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
   }
 
   .test-controls {
@@ -1093,7 +1150,6 @@ kbd {
     max-width: 100%;
   }
 
-  /* Font >= 16px mencegah auto-zoom di iOS/Android */
   .quiz-input {
     font-size: 1.15rem;
     padding: 12px 10px;
@@ -1120,7 +1176,6 @@ kbd {
     padding: 16px 8px;
   }
 
-  /* Test 4 Setup */
   .t4-mode-grid {
     grid-template-columns: 1fr;
   }
@@ -1190,18 +1245,7 @@ kbd {
     margin-left: 4px;
   }
 
-  /* Sembunyikan petunjuk keyboard di layar HP */
   .key-hints {
     display: none;
   }
 }
-
-.landing-mix:hover { border-color: #a855f7; }
-.landing-mix .landing-kana {
-  background: linear-gradient(135deg, #3b82f6, #a855f7, #06b6d4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-size: 3.6rem;
-}
-

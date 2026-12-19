@@ -5,7 +5,7 @@
 **Fast, Lightweight, Keyboard-First Web App for Mastering Hiragana, Katakana & Japanese Vocabulary**\
 *Aplikasi Web Ringan, Cepat, dan Keyboard-First untuk Melatih Hiragana, Katakana, & Kosakata Jepang*
 
-[![Live Demo](https://shields.io)](https://yonoyuru.github.io/Kana-Trainer/) [![License: CC BY-NC-SA 4.0](https://shields.io)](https://creativecommons.org) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#) [![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-Zero%20Dependencies-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
+[![Live Demo](https://shields.io)](https://github.io) [![License: CC BY-NC-SA 4.0](https://shields.io)](https://creativecommons.org) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#) [![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-Zero%20Dependencies-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
 
 🚀 **Coba Langsung di Browser / Try Live Now:** **<https://yonoyuru.github.io/Kana-Trainer/>**
 

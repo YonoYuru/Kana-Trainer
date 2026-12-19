@@ -4,7 +4,7 @@
   const MAX_HP = 10;
   const MAX_ACTIVE_TILES = 6;
   const MAX_WAVE_SPAWN = 3;
-  const CLEAR_PAUSE_MS = 1050;
+  const CLEAR_PAUSE_MS = 2050;
 
   let allWords = [];
   let categories = [];
