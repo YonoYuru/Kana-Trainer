@@ -1,0 +1,19 @@
+{
+  "name": "Kana Trainer — Hiragana & Katakana",
+  "short_name": "Kana Trainer",
+  "description": "Latihan Hiragana, Katakana, Mix Test, dan Vocab Jepang",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
