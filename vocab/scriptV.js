@@ -2,16 +2,21 @@
   "use strict";
 
   const MAX_HP = 10;
-  const MAX_ACTIVE_TILES = 6;
+  const MAX_ACTIVE_TILES = 5;
   const MAX_WAVE_SPAWN = 3;
   const CLEAR_PAUSE_MS = 2050;
 
   let allWords = [];
   let categories = [];
   let selectedCats = new Set();
-  let scriptFilter = "all"; // all | hiragana | katakana
+  let scriptFilter = "all"; // all | hiragana | katakana | h+k
   let inputMode = "romaji"; // romaji | kana
   let showKanji = true;
+  let includeSmallKana = false; // default false: filter huruf kecil / sokuon
+
+  // Preview modal state
+  let previewCategory = null;
+  let previewSearchQuery = "";
 
   // Game state (Falling Tiles)
   let playing = false;
@@ -39,6 +44,15 @@
     return window.innerWidth <= 640;
   }
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   // Sesuaikan tinggi view bermain saat keyboard virtual HP muncul
   function updateMobileViewportHeight() {
     const playView = $("view-vocab-play");
@@ -46,7 +60,7 @@
 
     const vv = window.visualViewport;
     if (vv) {
-      const topOffset = 14; // padding atas container mobile
+      const topOffset = 14;
       const availableHeight = Math.max(260, Math.floor(vv.height - topOffset));
       playView.style.height = `${availableHeight}px`;
     } else {
@@ -82,6 +96,41 @@
     return (str || "").replace(/[\u30a1-\u30f6]/g, (ch) =>
       String.fromCharCode(ch.charCodeAt(0) - 0x60)
     );
+  }
+
+  // Deteksi huruf kecil/sokuon (っ/ッ dan vokal kecil ぁぃぅぇぉ/ァィゥェォ).
+  // Kombinasi yoon (ゃゅょ / ャュョ) tidak difilter di sini, selaras dengan scriptH.js.
+  const SMALL_KANA_REGEX = /[っッぁぃぅぇぉァィゥェォ]/;
+
+  function hasSmallKana(kana) {
+    return SMALL_KANA_REGEX.test(kana || "");
+  }
+
+  // Deteksi jenis aksara otomatis: hiragana, katakana, atau h+k
+  function detectJenis(kana, rawJenis) {
+    const cleanRaw = (rawJenis || "").trim().toLowerCase();
+    const hasH = /[\u3041-\u3096\u309d-\u309f]/.test(kana || "");
+    const hasK = /[\u30a1-\u30f6\u30fd-\u30ff]/.test(kana || "");
+
+    if (cleanRaw === "h+k" || cleanRaw === "hk" || cleanRaw === "campuran" || (hasH && hasK)) {
+      return "h+k";
+    }
+    if (cleanRaw === "katakana" || (hasK && !hasH)) {
+      return "katakana";
+    }
+    return "hiragana";
+  }
+
+  function formatJenisLabel(jenis) {
+    if (jenis === "h+k") return "H+K";
+    if (jenis === "katakana") return "K";
+    return "H";
+  }
+
+  function jenisBadgeClass(jenis) {
+    if (jenis === "h+k") return "is-hk";
+    if (jenis === "katakana") return "is-katakana";
+    return "is-hiragana";
   }
 
   const ROMAJI_MAP = {
@@ -178,7 +227,7 @@
       if (!kategori || !kana || !romaji) continue;
       parsed.push({
         kategori: kategori.toLowerCase(),
-        jenis: (jenis || "hiragana").toLowerCase(),
+        jenis: detectJenis(kana, jenis),
         kana,
         kanji: kanji === "-" ? "" : kanji,
         romaji: romaji.toLowerCase(),
@@ -189,11 +238,14 @@
     return parsed;
   }
 
+  function matchesActiveFilters(word) {
+    if (scriptFilter !== "all" && word.jenis !== scriptFilter) return false;
+    if (!includeSmallKana && hasSmallKana(word.kana)) return false;
+    return true;
+  }
+
   function getFilteredWords() {
-    return allWords.filter((w) => {
-      if (scriptFilter !== "all" && w.jenis !== scriptFilter) return false;
-      return selectedCats.has(w.kategori);
-    });
+    return allWords.filter((w) => selectedCats.has(w.kategori) && matchesActiveFilters(w));
   }
 
   function updateSetupSummary() {
@@ -205,23 +257,168 @@
     $("btn-vocab-start-flash").disabled = !canStart;
   }
 
+  // Inject checkbox setting huruf kecil / sokuon (default false) tanpa ubah HTML
+  function ensureSmallKanaControls() {
+    const setupView = $("view-vocab-setup");
+    const controlsBar = setupView?.querySelector(".controls-bar");
+    const catSection = controlsBar?.querySelector(".vocab-cat-section");
+    if (!controlsBar || $("vocab-small-kana-box")) return;
+
+    const box = document.createElement("div");
+    box.id = "vocab-small-kana-box";
+    box.className = "vocab-small-kana-box";
+    box.innerHTML = `
+      <label class="vocab-small-kana-label">
+        <input type="checkbox" id="vocab-include-small-kana" ${includeSmallKana ? "checked" : ""} />
+        <span>Sertakan kata dengan huruf kecil / sokuon (っ ッ / ぁぃぅぇぉ ァィゥェォ)</span>
+      </label>
+      <div class="vocab-small-kana-note">
+        Huruf <strong>っ/ッ</strong> kecil (<em>sokuon</em>) menggandakan konsonan berikutnya (contoh: <strong>がっこう</strong> → <code>gakkou</code>).
+        Nonaktifkan untuk fokus ke kosakata kana dasar dulu.
+      </div>
+    `;
+
+    if (catSection) {
+      controlsBar.insertBefore(box, catSection);
+    } else {
+      controlsBar.appendChild(box);
+    }
+
+    const cb = box.querySelector("#vocab-include-small-kana");
+    cb.addEventListener("change", () => {
+      includeSmallKana = cb.checked;
+      renderCategoryGrid();
+      updateSetupSummary();
+      if (previewCategory) renderCategoryPreviewList();
+    });
+  }
+
+  // Inject modal daftar vocab kategori
+  function ensureCategoryPreviewModal() {
+    if ($("vocab-preview-modal")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "vocab-preview-modal";
+    overlay.className = "vocab-modal-overlay hidden";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.innerHTML = `
+      <div class="vocab-modal-dialog">
+        <div class="vocab-modal-header">
+          <div class="vocab-modal-title-wrap">
+            <div class="vocab-modal-title" id="vocab-modal-title">Daftar Kosakata</div>
+            <div class="vocab-modal-subtitle" id="vocab-modal-subtitle">0 kata</div>
+          </div>
+          <button type="button" class="vocab-modal-close" id="vocab-modal-close" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="vocab-modal-toolbar">
+          <input type="text" id="vocab-modal-search" class="vocab-modal-search" placeholder="Cari kana, romaji, kanji, atau arti..." autocomplete="off" />
+        </div>
+        <div class="vocab-modal-list" id="vocab-modal-list"></div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeCategoryPreview();
+    });
+    $("vocab-modal-close").addEventListener("click", closeCategoryPreview);
+    $("vocab-modal-search").addEventListener("input", (e) => {
+      previewSearchQuery = e.target.value;
+      renderCategoryPreviewList();
+    });
+  }
+
+  function openCategoryPreview(cat) {
+    ensureCategoryPreviewModal();
+    previewCategory = cat;
+    previewSearchQuery = "";
+    const searchInput = $("vocab-modal-search");
+    if (searchInput) searchInput.value = "";
+    $("vocab-preview-modal").classList.remove("hidden");
+    renderCategoryPreviewList();
+  }
+
+  function closeCategoryPreview() {
+    const modal = $("vocab-preview-modal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    previewCategory = null;
+    previewSearchQuery = "";
+  }
+
+  function renderCategoryPreviewList() {
+    if (!previewCategory) return;
+    const listEl = $("vocab-modal-list");
+    const titleEl = $("vocab-modal-title");
+    const subtitleEl = $("vocab-modal-subtitle");
+
+    const catWords = allWords.filter((w) => w.kategori === previewCategory && matchesActiveFilters(w));
+    const totalInCat = allWords.filter((w) => w.kategori === previewCategory).length;
+    const q = previewSearchQuery.trim().toLowerCase();
+
+    const filtered = !q
+      ? catWords
+      : catWords.filter((w) =>
+          w.kana.toLowerCase().includes(q) ||
+          (w.kanji && w.kanji.toLowerCase().includes(q)) ||
+          w.romaji.toLowerCase().includes(q) ||
+          w.id.toLowerCase().includes(q) ||
+          w.en.toLowerCase().includes(q)
+        );
+
+    titleEl.textContent = previewCategory;
+    const filterInfo = catWords.length !== totalInCat ? ` dari ${totalInCat} total` : "";
+    subtitleEl.textContent = `${filtered.length} kata ditampilkan (${catWords.length}${filterInfo})`;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1; padding: 18px;">Tidak ada kosakata yang cocok dengan filter saat ini.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((w) => {
+        const kanjiLine = w.kanji ? `<div class="vocab-preview-kanji">${escapeHtml(w.kanji)}</div>` : "";
+        return `
+          <div class="vocab-preview-item">
+            <div class="vocab-preview-head">
+              <div class="vocab-preview-kana">${escapeHtml(w.kana)}</div>
+              <span class="vocab-jenis-badge ${jenisBadgeClass(w.jenis)}">${formatJenisLabel(w.jenis)}</span>
+            </div>
+            ${kanjiLine}
+            <div class="vocab-preview-romaji">${escapeHtml(w.romaji)}</div>
+            <div class="vocab-preview-meaning">${escapeHtml(w.id)} • ${escapeHtml(w.en)}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function renderCategoryGrid() {
     const grid = $("vocab-cat-grid");
     grid.innerHTML = "";
 
     categories.forEach((cat) => {
-      const count = allWords.filter(
-        (w) => w.kategori === cat && (scriptFilter === "all" || w.jenis === scriptFilter)
-      ).length;
+      const count = allWords.filter((w) => w.kategori === cat && matchesActiveFilters(w)).length;
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "vocab-cat-card" + (selectedCats.has(cat) ? " selected" : "");
-      btn.innerHTML = `
-        <div class="vocab-cat-name">${cat}</div>
+      const card = document.createElement("div");
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.className = "vocab-cat-card" + (selectedCats.has(cat) ? " selected" : "");
+      card.innerHTML = `
+        <div class="vocab-cat-top">
+          <div class="vocab-cat-name">${escapeHtml(cat)}</div>
+          <button type="button" class="vocab-cat-preview-btn" title="Lihat daftar ${escapeHtml(cat)}" aria-label="Lihat daftar ${escapeHtml(cat)}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
         <div class="vocab-cat-meta">${count} kata</div>
       `;
-      btn.addEventListener("click", () => {
+
+      const toggleSelect = () => {
         if (selectedCats.has(cat)) {
           selectedCats.delete(cat);
         } else {
@@ -229,8 +426,23 @@
         }
         renderCategoryGrid();
         updateSetupSummary();
+      };
+
+      card.addEventListener("click", toggleSelect);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSelect();
+        }
       });
-      grid.appendChild(btn);
+
+      const previewBtn = card.querySelector(".vocab-cat-preview-btn");
+      previewBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCategoryPreview(cat);
+      });
+
+      grid.appendChild(card);
     });
   }
 
@@ -254,34 +466,50 @@
     }
   }
 
-  // Kecepatan otomatis mengikuti tinggi arena (jarak jalur) agar durasi jatuh selalu adil
+  // Kecepatan & ritme spawn disesuaikan agar lebih ramah dan naik bertahap
   function getDifficultyParams(currentScore, arenaH) {
-    const travelTime = Math.max(5.0, 18.0 - currentScore * 0.08); // detik dari atas ke bawah
+    const travelTime = Math.max(8.5, 24.0 - currentScore * 0.06); // detik dari atas ke bawah
     const speed = arenaH / travelTime;
-    const spawnInterval = Math.max(1.35, 3.6 - currentScore * 0.014) * (isMobileViewport() ? 1.1 : 1);
+    const spawnInterval = Math.max(1.8, 4.3 - currentScore * 0.012) * (isMobileViewport() ? 1.12 : 1);
 
     let maxWave = 1;
-    if (currentScore >= 25 && currentScore < 65) {
-      maxWave = Math.random() < 0.45 ? 2 : 1;
-    } else if (currentScore >= 65) {
+    if (currentScore >= 35 && currentScore < 85) {
+      maxWave = Math.random() < 0.35 ? 2 : 1;
+    } else if (currentScore >= 85) {
       const r = Math.random();
-      if (r < 0.25) maxWave = isMobileViewport() ? 2 : 3;
-      else if (r < 0.65) maxWave = 2;
+      if (r < 0.2) maxWave = isMobileViewport() ? 2 : 3;
+      else if (r < 0.55) maxWave = 2;
       else maxWave = 1;
     }
     return { speed, spawnInterval, maxWave: Math.min(MAX_WAVE_SPAWN, maxWave) };
   }
 
+  // Hindari kosakata kana panjang di skor awal
+  function getCandidatePoolForScore(pool, currentScore) {
+    if (currentScore < 12) {
+      const shortWords = pool.filter((w) => Array.from(w.kana).length <= 4 && !w.kana.includes("ー"));
+      if (shortWords.length > 0) return shortWords;
+
+      const shortFallback = pool.filter((w) => Array.from(w.kana).length <= 5);
+      if (shortFallback.length > 0) return shortFallback;
+    } else if (currentScore < 25) {
+      const mediumWords = pool.filter((w) => Array.from(w.kana).length <= 6);
+      if (mediumWords.length > 0) return mediumWords;
+    }
+    return pool;
+  }
+
   function pickRandomWord(pool) {
-    return pool[Math.floor(Math.random() * pool.length)];
+    const candidates = getCandidatePoolForScore(pool, score);
+    return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
   function createTileElement(word) {
     const el = document.createElement("div");
     el.className = "vocab-tile";
     const kanjiHtml =
-      showKanji && word.kanji ? `<div class="vocab-tile-kanji">${word.kanji}</div>` : "";
-    el.innerHTML = `${kanjiHtml}<div class="vocab-tile-kana">${word.kana}</div>`;
+      showKanji && word.kanji ? `<div class="vocab-tile-kanji">${escapeHtml(word.kanji)}</div>` : "";
+    el.innerHTML = `${kanjiHtml}<div class="vocab-tile-kana">${escapeHtml(word.kana)}</div>`;
     return el;
   }
 
@@ -333,7 +561,7 @@
         y,
         w: tileW,
         h: tileH,
-        speedFactor: 0.92 + Math.random() * 0.16,
+        speedFactor: 0.94 + Math.random() * 0.12,
         status: "falling",
         spawnedAt: performance.now(),
       };
@@ -394,8 +622,8 @@
     tile.el.classList.remove("targeted");
     tile.el.classList.add("cleared");
     tile.el.innerHTML = `
-      <div class="vocab-tile-meaning-id">${tile.word.id}</div>
-      <div class="vocab-tile-meaning-en">${tile.word.en}</div>
+      <div class="vocab-tile-meaning-id">${escapeHtml(tile.word.id)}</div>
+      <div class="vocab-tile-meaning-en">${escapeHtml(tile.word.en)}</div>
     `;
 
     updateHud();
@@ -525,13 +753,14 @@
     const pool = getFilteredWords();
     if (pool.length === 0) return;
 
+    closeCategoryPreview();
     playing = true;
     score = 0;
     hp = MAX_HP;
     activeTiles = [];
     history = [];
     nextTileId = 1;
-    nextSpawnTimer = 0.2;
+    nextSpawnTimer = 0.25;
     gameStartTime = performance.now();
     lastFrameTime = gameStartTime;
 
@@ -609,11 +838,11 @@
     filtered.forEach((h) => {
       const div = document.createElement("div");
       div.className = `history-item ${h.correct ? "correct" : "wrong"}`;
-      const kanjiPart = h.kanji ? `${h.kanji} · ` : "";
+      const kanjiPart = h.kanji ? `${escapeHtml(h.kanji)} · ` : "";
       div.innerHTML = `
         <div>
-          <div class="history-main">${kanjiPart}${h.kana} (${h.romaji})</div>
-          <div class="history-sub">${h.id} • ${h.en}</div>
+          <div class="history-main">${kanjiPart}${escapeHtml(h.kana)} (${escapeHtml(h.romaji)})</div>
+          <div class="history-sub">${escapeHtml(h.id)} • ${escapeHtml(h.en)}</div>
         </div>
         <div class="history-sub">${h.correct ? "Benar" : "Terlewat"} · ${h.time.toFixed(1)}d</div>
       `;
@@ -664,6 +893,7 @@
   function startFlashcard() {
     buildFlashPool();
     if (flashPool.length === 0) return;
+    closeCategoryPreview();
     renderFlashcard();
     showView("view-vocab-flashcard");
   }
@@ -671,6 +901,8 @@
   // Event bindings
   function bindEvents() {
     setupMobileInputAttributes();
+    ensureSmallKanaControls();
+    ensureCategoryPreviewModal();
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", updateMobileViewportHeight);
@@ -686,6 +918,7 @@
       btn.classList.add("active");
       renderCategoryGrid();
       updateSetupSummary();
+      if (previewCategory) renderCategoryPreviewList();
     });
 
     document.querySelectorAll(".vocab-input-toggle").forEach((group) => {
@@ -793,6 +1026,10 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && previewCategory) {
+        closeCategoryPreview();
+        return;
+      }
       if (playing && e.key === "Escape") {
         finishGame();
         return;

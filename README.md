@@ -5,13 +5,7 @@
 **Fast, Lightweight, Keyboard-First Web App for Mastering Hiragana, Katakana & Japanese Vocabulary**\
 *Aplikasi Web Ringan, Cepat, dan Keyboard-First untuk Melatih Hiragana, Katakana, & Kosakata Jepang*
 
-[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-GitHub_Pages-16A34A?style=for-the-badge)](https://yonoyuru.github.io/Kana-Trainer/)
-[![License](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-475569?style=for-the-badge)](LICENSE)
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#)
-[![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-Zero_Deps-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
-[![Kana](https://img.shields.io/badge/ひらがな_&_カタカナ-208_Chars-BC002D?style=for-the-badge)](#)
-[![Vocab](https://img.shields.io/badge/語彙_Vocab-Falling_Tiles-7C3AED?style=for-the-badge)](#)
+[![Live Demo](https://img.shields.io/badge/%E2%96%B6_Live_Demo-GitHub_Pages-16A34A?style=for-the-badge)](https://yonoyuru.github.io/Kana-Trainer/) [![License](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-475569?style=for-the-badge)](LICENSE) [![PWA Ready](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](#) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#) [![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-Zero_Deps-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#) [![Kana](https://img.shields.io/badge/%E3%81%B2%E3%82%89%E3%81%8C%E3%81%AA_&_%E3%82%AB%E3%82%BF%E3%82%AB%E3%83%8A-208_Chars-BC002D?style=for-the-badge)](#) [![Vocab](https://img.shields.io/badge/%E8%AA%9E%E5%BD%99_Vocab-Falling_Tiles-7C3AED?style=for-the-badge)](#)
 
 🚀 **Coba Langsung di Browser / Try Live Now:** **<https://yonoyuru.github.io/Kana-Trainer/>**
 
@@ -27,15 +21,15 @@
 
 ## 📑 Daftar Isi (ID)
 
-1. [Tentang Proyek](#-tentang-proyek)
-2. [Akses Web (Live Demo)](#-akses-web-live-demo)
-3. [Fitur Utama](#-fitur-utama)
-4. [Mode Latihan](#-mode-latihan)
-5. [Daftar Shortcut Keyboard](#-daftar-shortcut-keyboard)
-6. [Struktur Repositori](#-struktur-repositori)
-7. [Cara Menjalankan Secara Lokal](#-cara-menjalankan-secara-lokal)
-8. [Format TSV (Test 4 & Vocab)](#-format-tsv-test-4--vocab)
-9. [Troubleshooting](#-troubleshooting)
+ 1. [Tentang Proyek](#-tentang-proyek)
+ 2. [Akses Web (Live Demo)](#-akses-web-live-demo)
+ 3. [Fitur Utama](#-fitur-utama)
+ 4. [Mode Latihan](#-mode-latihan)
+ 5. [Daftar Shortcut Keyboard](#-daftar-shortcut-keyboard)
+ 6. [Struktur Repositori](#-struktur-repositori)
+ 7. [Cara Menjalankan Secara Lokal](#-cara-menjalankan-secara-lokal)
+ 8. [Format TSV (Test 4 & Vocab)](#-format-tsv-test-4--vocab)
+ 9. [Troubleshooting](#-troubleshooting)
 10. [Lisensi](#-lisensi)
 
 ## 📖 Tentang Proyek
@@ -55,8 +49,11 @@ Tidak perlu instalasi apa pun! Kamu bisa langsung membuka dan berlatih melalui G
 * **Mode Mix Test:** `https://yonoyuru.github.io/Kana-Trainer/?mode=mix`
 * **Mode Vocab:** `https://yonoyuru.github.io/Kana-Trainer/?mode=vocab`
 
+> **📱 Install sebagai Aplikasi (PWA):** Buka tautan di Chrome mobile, ketuk menu titik tiga (`⋮`), lalu pilih **Instal aplikasi** untuk memasukkannya ke layar utama layaknya aplikasi *native* (tanpa *address bar*).
+
 ## ✨ Fitur Utama
 
+* **📱 Progressive Web App (PWA):** Dilengkapi `manifest.json` dan `icon-512.png` sehingga bisa diinstal langsung ke layar utama HP/desktop.
 * **🎯 4 Mode di Landing Page:** Pemisahan bersih antara **Hiragana**, **Katakana**, **Mix Test**, dan **Vocab** dengan tombol ganti mode kapan saja.
 * **📚 104 Huruf Lengkap per Aksara:**
   * **Dasar (Seion):** 46 huruf
@@ -104,23 +101,26 @@ Tidak perlu instalasi apa pun! Kamu bisa langsung membuka dan berlatih melalui G
 
 ```text
 Kana-Trainer/
-├── index.html          # Halaman utama (landing page + seluruh view + loader dinamis)
-├── README.md           # Dokumentasi proyek
 ├── hiragana/
-│   ├── styleH.css      # Stylesheet & tema Hiragana + Landing Page
 │   ├── scriptH.js      # Data 104 Hiragana & logika kuis
+│   ├── styleH.css      # Stylesheet & tema Hiragana + Landing Page
 │   └── wordsH.tsv      # Kosakata Hiragana (Test 4)
 ├── katakana/
-│   ├── styleK.css      # Stylesheet & tema Katakana
 │   ├── scriptK.js      # Data 104 Katakana & logika kuis
+│   ├── styleK.css      # Stylesheet & tema Katakana
 │   └── wordsK.tsv      # Kosakata Katakana (Test 4)
 ├── mix/
-│   ├── styleM.css      # Stylesheet & tema Mix Test (import ../hiragana/styleH.css)
-│   └── scriptM.js      # Logika Mix Test 1–6 huruf
-└── vocab/
-    ├── styleV.css      # Stylesheet & tema Vocab (Falling Tiles & Flashcard)
-    ├── scriptV.js      # Parser TSV, live Romaji→Kana IME, game loop & Flashcard
-    └── vocab.tsv       # Master kosakata bertema (TSV)
+│   ├── scriptM.js      # Logika Mix Test 1–6 huruf
+│   └── styleM.css      # Stylesheet & tema Mix Test (import ../hiragana/styleH.css)
+├── vocab/
+│   ├── scriptV.js      # Parser TSV, live Romaji→Kana IME, game loop & Flashcard
+│   ├── styleV.css      # Stylesheet & tema Vocab (Falling Tiles & Flashcard)
+│   └── vocab.tsv       # Master kosakata bertema (TSV)
+├── icon-512.png        # Ikon aplikasi untuk PWA (512×512)
+├── index.html          # Halaman utama (landing page + seluruh view + loader dinamis)
+├── LICENSE             # Lisensi CC BY-NC-SA 4.0
+├── manifest.json       # Konfigurasi Web App Manifest (PWA)
+└── README.md           # Dokumentasi proyek
 ```
 
 ## 🚀 Cara Menjalankan Secara Lokal
@@ -168,6 +168,7 @@ hewan	hiragana	ねこ	猫	neko	kucing	cat
 * **Mix Test tampil polos tanpa CSS:** Pastikan di baris pertama `mix/styleM.css` tertulis `@import url("../hiragana/styleH.css");`.
 * **Suara tidak keluar:** Pastikan tab browser tidak di-*mute* dan kamu sudah melakukan minimal satu klik di halaman.
 * **File `.tsv` gagal dimuat:** Pastikan dijalankan lewat *local server* (`http://127.0.0.1` / `localhost`) atau GitHub Pages.
+* **Opsi "Instal aplikasi" belum muncul di mobile:** Pastikan `manifest.json` dan `icon-512.png` dapat diakses via HTTPS (GitHub Pages), lalu muat ulang halaman atau bersihkan *cache* browser.
 
 ## 📄 Lisensi
 
@@ -188,15 +189,15 @@ Lihat detail lengkap di file [LICENSE](LICENSE).
 
 ## 📑 Table of Contents (EN)
 
-1. [About the Project](#-about-the-project)
-2. [Live Web App](#-live-web-app)
-3. [Key Features](#-key-features)
-4. [Practice Modes](#-practice-modes)
-5. [Keyboard Shortcuts](#-keyboard-shortcuts)
-6. [Repository Structure](#-repository-structure)
-7. [Running Locally](#-running-locally)
-8. [TSV Formats (Test 4 & Vocab)](#-tsv-formats-test-4--vocab)
-9. [Troubleshooting](#-troubleshooting-1)
+ 1. [About the Project](#-about-the-project)
+ 2. [Live Web App](#-live-web-app)
+ 3. [Key Features](#-key-features)
+ 4. [Practice Modes](#-practice-modes)
+ 5. [Keyboard Shortcuts](#-keyboard-shortcuts)
+ 6. [Repository Structure](#-repository-structure)
+ 7. [Running Locally](#-running-locally)
+ 8. [TSV Formats (Test 4 & Vocab)](#-tsv-formats-test-4--vocab)
+ 9. [Troubleshooting](#-troubleshooting-1)
 10. [License](#-license)
 
 ## 📖 About the Project
@@ -214,8 +215,11 @@ No installation required! Try it directly in your browser via GitHub Pages:
 * **Mix Test mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=mix`
 * **Vocab mode:** `https://yonoyuru.github.io/Kana-Trainer/?mode=vocab`
 
+> **📱 Install as an App (PWA):** Open the link in mobile Chrome, tap the three-dot menu (`⋮`), and select **Install app** to add it to your home screen for a standalone app experience.
+
 ## ✨ Key Features
 
+* **📱 Progressive Web App (PWA):** Includes `manifest.json` and `icon-512.png` so you can install it directly to your mobile/desktop home screen.
 * **🎯 4 Landing Modes:** Clean separation between **Hiragana**, **Katakana**, **Mix Test**, and **Vocab**.
 * **📚 Complete 104 Characters per Script:** Basic (46), Dakuten & Handakuten (25), and Yoon (33) with quick-select presets and per-row toggles.
 * **🎮 Vocab Falling Tiles & Flashcard:**
@@ -247,23 +251,26 @@ No installation required! Try it directly in your browser via GitHub Pages:
 
 ```text
 Kana-Trainer/
-├── index.html          # Main entry (landing page + all views + dynamic loader)
-├── README.md           # Project documentation
 ├── hiragana/
-│   ├── styleH.css      # Hiragana theme & Landing Page stylesheet
 │   ├── scriptH.js      # 104 Hiragana data & quiz logic
+│   ├── styleH.css      # Hiragana theme & Landing Page stylesheet
 │   └── wordsH.tsv      # Hiragana vocabulary (Test 4)
 ├── katakana/
-│   ├── styleK.css      # Katakana theme stylesheet
 │   ├── scriptK.js      # 104 Katakana data & quiz logic
+│   ├── styleK.css      # Katakana theme stylesheet
 │   └── wordsK.tsv      # Katakana vocabulary (Test 4)
 ├── mix/
-│   ├── styleM.css      # Mix Test stylesheet (imports ../hiragana/styleH.css)
-│   └── scriptM.js      # Mix Test logic (1–6 characters)
-└── vocab/
-    ├── styleV.css      # Vocab theme (Falling Tiles & Flashcard)
-    ├── scriptV.js      # TSV parser, live Romaji→Kana IME, game loop & Flashcard
-    └── vocab.tsv       # Master themed vocabulary list (TSV)
+│   ├── scriptM.js      # Mix Test logic (1–6 characters)
+│   └── styleM.css      # Mix Test stylesheet (imports ../hiragana/styleH.css)
+├── vocab/
+│   ├── scriptV.js      # TSV parser, live Romaji→Kana IME, game loop & Flashcard
+│   ├── styleV.css      # Vocab theme (Falling Tiles & Flashcard)
+│   └── vocab.tsv       # Master themed vocabulary list (TSV)
+├── icon-512.png        # PWA app icon (512×512)
+├── index.html          # Main entry (landing page + all views + dynamic loader)
+├── LICENSE             # CC BY-NC-SA 4.0 License
+├── manifest.json       # Web App Manifest (PWA config)
+└── README.md           # Project documentation
 ```
 
 ## 🚀 Running Locally
@@ -309,6 +316,7 @@ hewan	hiragana	ねこ	猫	neko	kucing	cat
 * **Mix Test appears unstyled:** Ensure the first line of `mix/styleM.css` is `@import url("../hiragana/styleH.css");`.
 * **No audio:** Make sure the tab is unmuted and you have interacted with the page at least once.
 * **`.tsv` fails to load locally:** Always run via a local HTTP server or GitHub Pages instead of `file://`.
+* **"Install app" option doesn't show up on mobile:** Verify that `manifest.json` and `icon-512.png` are accessible over HTTPS (GitHub Pages), then reload the page or clear your browser cache.
 
 ## 📄 License
 
