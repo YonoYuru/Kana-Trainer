@@ -14,6 +14,10 @@
   <meta name="apple-mobile-web-app-title" content="Kana Trainer" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
 
+  <!-- Preconnect Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <link id="theme-style" rel="stylesheet" />
   <script>
     const _versions = {
@@ -47,6 +51,381 @@
       : _versions.cssH;
     document.getElementById("theme-style").href = `${_cssFile}?v=${_cssVer}`;
   </script>
+
+  <!-- Style Self-Contained: Penerapan Font Kana & Modal Pengaturan -->
+  <style id="kana-font-ui-style">
+    :root {
+      --kana-font-family: inherit;
+    }
+
+    /* Terapkan font kana ke seluruh tampilan karakter Jepang di semua mode */
+    .has-custom-kana-font .kana-display,
+    .has-custom-kana-font .word-display,
+    .has-custom-kana-font .row-preview,
+    .has-custom-kana-font .choice-card,
+    .has-custom-kana-font .t4-w-kana,
+    .has-custom-kana-font .hist-kana,
+    .has-custom-kana-font .landing-kana,
+    .has-custom-kana-font .mix-word-display,
+    .has-custom-kana-font .vf-kana-display,
+    .has-custom-kana-font .vf-kanji-display,
+    .has-custom-kana-font .vocab-tile-kana,
+    .has-custom-kana-font .vocab-tile-word {
+      font-family: var(--kana-font-family) !important;
+    }
+
+    /* Tombol Pengaturan Mengambang (Aman di PC & Mobile) */
+    .kf-fab {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 950;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(20, 27, 48, 0.88);
+      color: #eef2ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kf-fab:hover {
+      border-color: #3b82f6;
+      background: #1e2a4a;
+      transform: translateY(-1px);
+    }
+
+    .kf-fab:active {
+      transform: scale(0.95);
+    }
+
+    /* Overlay & Modal */
+    .kf-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 8, 20, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .kf-backdrop.open {
+      display: flex;
+    }
+
+    .kf-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: min(88dvh, 760px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #141b30;
+      border: 1px solid #2a3558;
+      border-radius: 18px;
+      padding: 18px;
+      color: #eef2ff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #2a3558;
+    }
+
+    .kf-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .kf-close {
+      background: #1c2540;
+      border: 1px solid #2a3558;
+      color: #eef2ff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kf-close:hover {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .kf-preview {
+      background: #0b1020;
+      border: 1px solid #2a3558;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .kf-preview-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9aa7c7;
+      margin-bottom: 6px;
+    }
+
+    .kf-preview-text {
+      font-family: var(--kana-font-family);
+      font-size: clamp(1.35rem, 5vw, 1.9rem);
+      line-height: 1.35;
+      letter-spacing: 0.08em;
+      color: #eef2ff;
+    }
+
+    .kf-preview-sub {
+      font-size: 0.75rem;
+      color: #60a5fa;
+      margin-top: 6px;
+    }
+
+    .kf-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #9aa7c7;
+      margin-bottom: 8px;
+    }
+
+    .kf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kf-card {
+      background: #0b1020;
+      border: 1.5px solid #2a3558;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      color: #eef2ff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kf-card:hover {
+      background: #1c2540;
+      border-color: #3f4f7d;
+    }
+
+    .kf-card.active {
+      border-color: #3b82f6;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(99, 102, 241, 0.12));
+    }
+
+    .kf-card-sample {
+      font-size: 1.2rem;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .kf-card-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .kf-card-desc {
+      font-size: 0.72rem;
+      color: #9aa7c7;
+      line-height: 1.3;
+    }
+
+    .kf-custom-box {
+      background: rgba(11, 16, 32, 0.75);
+      border: 1px solid #2a3558;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kf-tabs {
+      display: inline-flex;
+      background: #0b1020;
+      border: 1px solid #2a3558;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      align-self: flex-start;
+    }
+
+    .kf-tab {
+      border: none;
+      background: transparent;
+      color: #9aa7c7;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .kf-tab.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .kf-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kf-input {
+      flex: 1 1 160px;
+      min-width: 0;
+      background: #141b30;
+      border: 1px solid #2a3558;
+      border-radius: 10px;
+      color: #eef2ff;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .kf-input:focus {
+      border-color: #3b82f6;
+    }
+
+    .kf-btn {
+      background: #1c2540;
+      color: #eef2ff;
+      border: 1px solid #2a3558;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .kf-btn:hover {
+      border-color: #3b82f6;
+      background: #233054;
+    }
+
+    .kf-btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .kf-btn-danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .kf-btn-danger:hover {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+    }
+
+    .kf-note {
+      font-size: 0.74rem;
+      color: #9aa7c7;
+      line-height: 1.4;
+    }
+
+    .kf-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .kf-custom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kf-custom-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #141b30;
+      border: 1px solid #2a3558;
+      border-radius: 10px;
+    }
+
+    .kf-custom-item.active {
+      border-color: #3b82f6;
+    }
+
+    .kf-custom-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kf-custom-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kf-custom-type {
+      font-size: 0.7rem;
+      color: #9aa7c7;
+    }
+
+    .kf-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #2a3558;
+    }
+
+    @media (max-width: 520px) {
+      .kf-grid {
+        grid-template-columns: 1fr;
+      }
+      .kf-modal {
+        padding: 14px;
+        border-radius: 16px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -776,6 +1155,76 @@
     </main>
   </div>
 
+  <!-- TOMBOL PENGATURAN FONT KANA -->
+  <button type="button" id="kf-open-btn" class="kf-fab" title="Pengaturan Font Kana" aria-label="Pengaturan Font Kana">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+
+  <!-- MODAL PENGATURAN FONT KANA -->
+  <div id="kf-backdrop" class="kf-backdrop" role="dialog" aria-modal="true" aria-labelledby="kf-title">
+    <div class="kf-modal">
+      <div class="kf-header">
+        <h2 id="kf-title">Pengaturan Font Kana</h2>
+        <button type="button" id="kf-close-btn" class="kf-close" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="kf-preview">
+        <div class="kf-preview-label">Preview Karakter (Perhatikan き・さ・そ・り)</div>
+        <div class="kf-preview-text" lang="ja">あ い う き さ そ り<br />ア カ サ ソ リ ネ 語</div>
+        <div id="kf-active-label" class="kf-preview-sub">Aktif: Bawaan Perangkat</div>
+      </div>
+
+      <div>
+        <div class="kf-section-title">Pilih Font Jepang Populer</div>
+        <div id="kf-preset-grid" class="kf-grid"></div>
+      </div>
+
+      <div class="kf-custom-box">
+        <div class="kf-section-title" style="margin-bottom: 0;">Tambah Font Sendiri</div>
+        <div class="kf-tabs">
+          <button type="button" class="kf-tab active" data-kf-tab="file">Upload File</button>
+          <button type="button" class="kf-tab" data-kf-tab="name">Nama Font / Google</button>
+        </div>
+
+        <!-- Tab 1: Upload File Font -->
+        <div id="kf-panel-file">
+          <div class="kf-row">
+            <input type="text" id="kf-file-name-input" class="kf-input" placeholder="Nama tampilan (opsional)" maxlength="40" />
+            <label class="kf-btn kf-btn-primary" style="cursor: pointer;">
+              Pilih File Font
+              <input type="file" id="kf-file-input" accept=".ttf,.otf,.woff,.woff2" hidden />
+            </label>
+          </div>
+          <div class="kf-note" style="margin-top: 6px;">
+            Mendukung <strong>.ttf, .otf, .woff, .woff2</strong>. Disimpan lokal di browser (IndexedDB), jadi tetap aktif di HP/PC walau offline.
+          </div>
+        </div>
+
+        <!-- Tab 2: Nama Font Lokal / Google Fonts -->
+        <div id="kf-panel-name" style="display: none;">
+          <div class="kf-row">
+            <input type="text" id="kf-manual-name" class="kf-input" placeholder="Contoh: Yu Gothic, Shippori Mincho" maxlength="60" />
+            <button type="button" id="kf-add-manual-btn" class="kf-btn kf-btn-primary">Tambah</button>
+          </div>
+          <label class="kf-check" style="margin-top: 8px;">
+            <input type="checkbox" id="kf-is-gfont" checked />
+            <span>Muat dari Google Fonts (nonaktifkan jika font lokal OS)</span>
+          </label>
+        </div>
+
+        <div id="kf-custom-list" class="kf-custom-list"></div>
+      </div>
+
+      <div class="kf-footer">
+        <button type="button" id="kf-reset-btn" class="kf-btn kf-btn-danger">Reset ke Default</button>
+        <button type="button" id="kf-done-btn" class="kf-btn kf-btn-primary">Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LOADER DINAMIS HIRAGANA / KATAKANA -->
   <script>
     (function () {
@@ -831,6 +1280,351 @@
       const jsVer = mode === "katakana" ? _versions.jsK : _versions.jsH;
       script.src = `${jsFile}?v=${jsVer}`;
       document.body.appendChild(script);
+    })();
+  </script>
+
+  <!-- SCRIPT PENGATURAN FONT KANA (PRESET + GOOGLE FONT + UPLOAD LOKAL INDEXEDDB) -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "kana_trainer_font_v1";
+      const CUSTOM_META_KEY = "kana_trainer_custom_fonts_v1";
+      const DB_NAME = "KanaTrainerFontsDB";
+      const STORE_NAME = "fonts";
+
+      const PRESETS = [
+        {
+          id: "system",
+          name: "Bawaan Perangkat",
+          desc: "Default OS (HP/PC)",
+          family: "inherit",
+          gfont: null
+        },
+        {
+          id: "noto-sans-jp",
+          name: "Noto Sans JP",
+          desc: "Gothic • Web & HP Jepang",
+          family: '"Noto Sans JP", sans-serif',
+          gfont: "Noto+Sans+JP:wght@400;500;600;700"
+        },
+        {
+          id: "noto-serif-jp",
+          name: "Noto Serif JP",
+          desc: "Mincho • Buku & Koran",
+          family: '"Noto Serif JP", serif',
+          gfont: "Noto+Serif+JP:wght@400;500;600;700"
+        },
+        {
+          id: "klee-one",
+          name: "Klee One",
+          desc: "Kyōkashotai • Tulis Tangan",
+          family: '"Klee One", cursive',
+          gfont: "Klee+One:wght@400;600"
+        },
+        {
+          id: "zen-maru-gothic",
+          name: "Zen Maru Gothic",
+          desc: "Maru Gothic • Bulat Kasual",
+          family: '"Zen Maru Gothic", sans-serif',
+          gfont: "Zen+Maru+Gothic:wght@400;500;700"
+        },
+        {
+          id: "biz-udgothic",
+          name: "BIZ UDGothic",
+          desc: "UD Gothic • Mirip Windows",
+          family: '"BIZ UDGothic", sans-serif',
+          gfont: "BIZ+UDGothic:wght@400;700"
+        }
+      ];
+
+      const loadedGFonts = new Set();
+      const loadedCustomFaces = new Set();
+
+      const elOpenBtn = document.getElementById("kf-open-btn");
+      const elBackdrop = document.getElementById("kf-backdrop");
+      const elCloseBtn = document.getElementById("kf-close-btn");
+      const elDoneBtn = document.getElementById("kf-done-btn");
+      const elResetBtn = document.getElementById("kf-reset-btn");
+      const elPresetGrid = document.getElementById("kf-preset-grid");
+      const elActiveLabel = document.getElementById("kf-active-label");
+      const elCustomList = document.getElementById("kf-custom-list");
+      const elFileNameInput = document.getElementById("kf-file-name-input");
+      const elFileInput = document.getElementById("kf-file-input");
+      const elManualName = document.getElementById("kf-manual-name");
+      const elIsGFont = document.getElementById("kf-is-gfont");
+      const elAddManualBtn = document.getElementById("kf-add-manual-btn");
+
+      let activeId = localStorage.getItem(STORAGE_KEY) || "system";
+      let customFonts = loadCustomMeta();
+
+      function loadCustomMeta() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(CUSTOM_META_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCustomMeta() {
+        localStorage.setItem(CUSTOM_META_KEY, JSON.stringify(customFonts));
+      }
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("IndexedDB tidak didukung"));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbPut(key, val) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbGet(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbDelete(key) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function loadGoogleFont(spec) {
+        if (!spec || loadedGFonts.has(spec)) return;
+        loadedGFonts.add(spec);
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
+        document.head.appendChild(link);
+      }
+
+      async function ensureCustomFontLoaded(fontObj) {
+        if (!fontObj) return;
+        if (fontObj.type === "gfont") {
+          loadGoogleFont(fontObj.familyName.trim().replace(/\s+/g, "+"));
+        } else if (fontObj.type === "file") {
+          if (loadedCustomFaces.has(fontObj.id)) return;
+          try {
+            const buffer = await idbGet(fontObj.id);
+            if (!buffer) return;
+            const face = new FontFace(fontObj.familyName, buffer);
+            await face.load();
+            document.fonts.add(face);
+            loadedCustomFaces.add(fontObj.id);
+          } catch (err) {
+            console.warn("Gagal memuat font lokal:", err);
+          }
+        }
+      }
+
+      async function applyFont(id) {
+        activeId = id;
+        localStorage.setItem(STORAGE_KEY, id);
+
+        const preset = PRESETS.find((p) => p.id === id);
+        if (preset) {
+          if (preset.gfont) loadGoogleFont(preset.gfont);
+          if (preset.id === "system") {
+            document.documentElement.classList.remove("has-custom-kana-font");
+            document.documentElement.style.setProperty("--kana-font-family", "inherit");
+          } else {
+            document.documentElement.classList.add("has-custom-kana-font");
+            document.documentElement.style.setProperty("--kana-font-family", preset.family);
+          }
+          elActiveLabel.textContent = `Aktif: ${preset.name}`;
+        } else {
+          const custom = customFonts.find((c) => c.id === id);
+          if (custom) {
+            await ensureCustomFontLoaded(custom);
+            document.documentElement.classList.add("has-custom-kana-font");
+            document.documentElement.style.setProperty(
+              "--kana-font-family",
+              `"${custom.familyName.replace(/"/g, '\\"')}", sans-serif`
+            );
+            elActiveLabel.textContent = `Aktif: ${custom.label}`;
+          } else {
+            return applyFont("system");
+          }
+        }
+
+        renderPresets();
+        renderCustomList();
+      }
+
+      function renderPresets() {
+        elPresetGrid.innerHTML = PRESETS.map((p) => {
+          const sampleStyle = p.id === "system" ? "" : `style='font-family: ${p.family}'`;
+          return `
+            <button type="button" class="kf-card ${activeId === p.id ? "active" : ""}" data-preset-id="${p.id}">
+              <span class="kf-card-sample" lang="ja" ${sampleStyle}>あきさそり ア語</span>
+              <span class="kf-card-name">${p.name}</span>
+              <span class="kf-card-desc">${p.desc}</span>
+            </button>
+          `;
+        }).join("");
+
+        elPresetGrid.querySelectorAll(".kf-card").forEach((btn) => {
+          btn.addEventListener("click", () => applyFont(btn.dataset.presetId));
+        });
+      }
+
+      function renderCustomList() {
+        if (customFonts.length === 0) {
+          elCustomList.innerHTML = "";
+          return;
+        }
+        elCustomList.innerHTML = customFonts.map((c) => {
+          const typeLabel = c.type === "file" ? "File Lokal" : c.type === "gfont" ? "Google Fonts" : "Font Lokal OS";
+          const isAct = activeId === c.id;
+          return `
+            <div class="kf-custom-item ${isAct ? "active" : ""}">
+              <div class="kf-custom-meta">
+                <span class="kf-custom-name">${escapeHtml(c.label)}</span>
+                <span class="kf-custom-type">${typeLabel}</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="kf-btn ${isAct ? "kf-btn-primary" : ""}" data-use-custom="${c.id}">${isAct ? "Aktif" : "Pakai"}</button>
+                <button type="button" class="kf-btn kf-btn-danger" data-del-custom="${c.id}">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        elCustomList.querySelectorAll("[data-use-custom]").forEach((btn) => {
+          btn.addEventListener("click", () => applyFont(btn.dataset.useCustom));
+        });
+        elCustomList.querySelectorAll("[data-del-custom]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.delCustom;
+            const target = customFonts.find((c) => c.id === id);
+            if (target?.type === "file") {
+              try { await idbDelete(id); } catch {}
+            }
+            customFonts = customFonts.filter((c) => c.id !== id);
+            saveCustomMeta();
+            if (activeId === id) {
+              applyFont("system");
+            } else {
+              renderCustomList();
+            }
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function openModal() {
+        // Muat semua preset Google Font saat modal dibuka supaya preview tiap kartu langsung tampil sesuai
+        PRESETS.forEach((p) => { if (p.gfont) loadGoogleFont(p.gfont); });
+        renderPresets();
+        renderCustomList();
+        elBackdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        elBackdrop.classList.remove("open");
+      }
+
+      // Tabs modal
+      document.querySelectorAll("[data-kf-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.kfTab;
+          document.querySelectorAll("[data-kf-tab]").forEach((t) => t.classList.toggle("active", t === tab));
+          document.getElementById("kf-panel-file").style.display = target === "file" ? "block" : "none";
+          document.getElementById("kf-panel-name").style.display = target === "name" ? "block" : "none";
+        });
+      });
+
+      // Upload File Font
+      elFileInput.addEventListener("change", async () => {
+        const file = elFileInput.files?.[0];
+        if (!file) return;
+        const cleanBase = file.name.replace(/\.(ttf|otf|woff2?)$/i, "").trim() || "Custom Font";
+        const label = elFileNameInput.value.trim() || cleanBase;
+        const id = "cf_" + Date.now();
+        const familyName = "KanaUserFont_" + Date.now();
+
+        try {
+          const buffer = await file.arrayBuffer();
+          const face = new FontFace(familyName, buffer);
+          await face.load();
+          document.fonts.add(face);
+          loadedCustomFaces.add(id);
+
+          await idbPut(id, buffer);
+          customFonts.push({ id, label, familyName, type: "file" });
+          saveCustomMeta();
+
+          elFileNameInput.value = "";
+          elFileInput.value = "";
+          applyFont(id);
+        } catch (err) {
+          alert("File font tidak valid atau gagal dimuat. Pastikan formatnya .ttf, .otf, .woff, atau .woff2.");
+          elFileInput.value = "";
+        }
+      });
+
+      // Tambah Nama Font / Google Fonts
+      elAddManualBtn.addEventListener("click", () => {
+        const name = elManualName.value.trim();
+        if (!name) return;
+        const id = "cm_" + Date.now();
+        const type = elIsGFont.checked ? "gfont" : "local";
+        customFonts.push({ id, label: name, familyName: name, type });
+        saveCustomMeta();
+        elManualName.value = "";
+        applyFont(id);
+      });
+
+      elOpenBtn.addEventListener("click", openModal);
+      elCloseBtn.addEventListener("click", closeModal);
+      elDoneBtn.addEventListener("click", closeModal);
+      elResetBtn.addEventListener("click", () => applyFont("system"));
+      elBackdrop.addEventListener("click", (e) => {
+        if (e.target === elBackdrop) closeModal();
+      });
+
+      // Cegah shortcut keyboard global (1/2/Enter/Esc) di game ikut terpicu saat mengetik di modal
+      elBackdrop.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          closeModal();
+        } else {
+          e.stopPropagation();
+        }
+      });
+
+      // Terapkan font tersimpan saat halaman dibuka
+      applyFont(activeId);
     })();
   </script>
 </body>
