@@ -15,7 +15,7 @@ const HIRAGANA_GROUPS = [
       { id: "ma", label: "Baris Ma", chars: [["ま","ma"], ["み","mi"], ["む","mu"], ["め","me"], ["も","mo"]] },
       { id: "ya", label: "Baris Ya", chars: [["や","ya"], ["ゆ","yu"], ["よ","yo"]] },
       { id: "ra", label: "Baris Ra", chars: [["ら","ra"], ["り","ri"], ["る","ru"], ["れ","re"], ["ろ","ro"]] },
-      { id: "wa", label: "Baris Wa / N", chars: [["わ","wa"], ["を","wo",["o"]], ["ん","n",["nn"]]] }
+      { id: "wa", label: "Baris Wa / N", chars: [["わ","wa"], ["を","wo",["o"]], ["ん","n",["nn","n'","xn"]]] }
     ]
   },
   {
@@ -24,7 +24,7 @@ const HIRAGANA_GROUPS = [
     rows: [
       { id: "ga", label: "Baris Ga", chars: [["が","ga"], ["ぎ","gi"], ["ぐ","gu"], ["げ","ge"], ["ご","go"]] },
       { id: "za", label: "Baris Za", chars: [["ざ","za"], ["じ","ji",["zi"]], ["ず","zu"], ["ぜ","ze"], ["ぞ","zo"]] },
-      { id: "da", label: "Baris Da", chars: [["だ","da"], ["ぢ","ji",["di","zi"]], ["づ","zu",["du"]], ["で","de"], ["ど","do"]] },
+      { id: "da", label: "Baris Da", chars: [["だ","da"], ["ぢ","ji",["di","zi","dji"]], ["づ","zu",["du","dzu"]], ["で","de"], ["ど","do"]] },
       { id: "ba", label: "Baris Ba", chars: [["ば","ba"], ["び","bi"], ["ぶ","bu"], ["べ","be"], ["ぼ","bo"]] },
       { id: "pa", label: "Baris Pa", chars: [["ぱ","pa"], ["ぴ","pi"], ["ぷ","pu"], ["ぺ","pe"], ["ぽ","po"]] }
     ]
@@ -34,8 +34,8 @@ const HIRAGANA_GROUPS = [
     title: "Yoon / Kombinasi (33 Huruf)",
     rows: [
       { id: "kya", label: "Baris Kya", chars: [["きゃ","kya"], ["きゅ","kyu"], ["きょ","kyo"]] },
-      { id: "sha", label: "Baris Sha", chars: [["しゃ","sha",["sya"]], ["しゅ","shu",["syu"]], ["しょ","sho",["syo"]]] },
-      { id: "cha", label: "Baris Cha", chars: [["ちゃ","cha",["tya","cya"]], ["ちゅ","chu",["tyu","cyu"]], ["ちょ","cho",["tyo","cyo"]]] },
+      { id: "sha", label: "Baris Sha", chars: [["しゃ","sha",["sya","shya"]], ["しゅ","shu",["syu","shyu"]], ["しょ","sho",["syo","shyo"]]] },
+      { id: "cha", label: "Baris Cha", chars: [["ちゃ","cha",["tya","cya","chya"]], ["ちゅ","chu",["tyu","cyu","chyu"]], ["ちょ","cho",["tyo","cyo","chyo"]]] },
       { id: "nya", label: "Baris Nya", chars: [["にゃ","nya"], ["にゅ","nyu"], ["にょ","nyo"]] },
       { id: "hya", label: "Baris Hya", chars: [["ひゃ","hya"], ["ひゅ","hyu"], ["ひょ","hyo"]] },
       { id: "mya", label: "Baris Mya", chars: [["みゃ","mya"], ["みゅ","myu"], ["みょ","myo"]] },
@@ -62,7 +62,7 @@ const KATAKANA_GROUPS = [
       { id: "ma", label: "Baris Ma", chars: [["マ","ma"], ["ミ","mi"], ["ム","mu"], ["メ","me"], ["モ","mo"]] },
       { id: "ya", label: "Baris Ya", chars: [["ヤ","ya"], ["ユ","yu"], ["ヨ","yo"]] },
       { id: "ra", label: "Baris Ra", chars: [["ラ","ra"], ["リ","ri"], ["ル","ru"], ["レ","re"], ["ロ","ro"]] },
-      { id: "wa", label: "Baris Wa / N", chars: [["ワ","wa"], ["ヲ","wo",["o"]], ["ン","n",["nn"]]] }
+      { id: "wa", label: "Baris Wa / N", chars: [["ワ","wa"], ["ヲ","wo",["o"]], ["ン","n",["nn","n'","xn"]]] }
     ]
   },
   {
@@ -71,7 +71,7 @@ const KATAKANA_GROUPS = [
     rows: [
       { id: "ga", label: "Baris Ga", chars: [["ガ","ga"], ["ギ","gi"], ["グ","gu"], ["ゲ","ge"], ["ゴ","go"]] },
       { id: "za", label: "Baris Za", chars: [["ザ","za"], ["ジ","ji",["zi"]], ["ズ","zu"], ["ゼ","ze"], ["ゾ","zo"]] },
-      { id: "da", label: "Baris Da", chars: [["ダ","da"], ["ヂ","ji",["di","zi"]], ["ヅ","zu",["du"]], ["デ","de"], ["ド","do"]] },
+      { id: "da", label: "Baris Da", chars: [["ダ","da"], ["ヂ","ji",["di","zi","dji"]], ["ヅ","zu",["du","dzu"]], ["デ","de"], ["ド","do"]] },
       { id: "ba", label: "Baris Ba", chars: [["バ","ba"], ["ビ","bi"], ["ブ","bu"], ["ベ","be"], ["ボ","bo"]] },
       { id: "pa", label: "Baris Pa", chars: [["パ","pa"], ["ピ","pi"], ["プ","pu"], ["ペ","pe"], ["ポ","po"]] }
     ]
@@ -81,8 +81,8 @@ const KATAKANA_GROUPS = [
     title: "Yoon / Kombinasi (33 Huruf)",
     rows: [
       { id: "kya", label: "Baris Kya", chars: [["キャ","kya"], ["キュ","kyu"], ["キョ","kyo"]] },
-      { id: "sha", label: "Baris Sha", chars: [["シャ","sha",["sya"]], ["シュ","shu",["syu"]], ["ショ","sho",["syo"]]] },
-      { id: "cha", label: "Baris Cha", chars: [["チャ","cha",["tya","cya"]], ["チュ","chu",["tyu","cyu"]], ["チョ","cho",["tyo","cyo"]]] },
+      { id: "sha", label: "Baris Sha", chars: [["シャ","sha",["sya","shya"]], ["シュ","shu",["syu","shyu"]], ["ショ","sho",["syo","shyo"]]] },
+      { id: "cha", label: "Baris Cha", chars: [["チャ","cha",["tya","cya","chya"]], ["チュ","chu",["tyu","cyu","chyu"]], ["チョ","cho",["tyo","cyo","chyo"]]] },
       { id: "nya", label: "Baris Nya", chars: [["ニャ","nya"], ["ニュ","nyu"], ["ニョ","nyo"]] },
       { id: "hya", label: "Baris Hya", chars: [["ヒャ","hya"], ["ヒュ","hyu"], ["ヒョ","hyo"]] },
       { id: "mya", label: "Baris Mya", chars: [["ミャ","mya"], ["ミュ","myu"], ["ミョ","myo"]] },

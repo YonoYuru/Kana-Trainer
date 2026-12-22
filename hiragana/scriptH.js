@@ -15,7 +15,7 @@ const HIRAGANA_GROUPS = [
       { id: "ma", label: "Baris Ma", chars: [["ま","ma"], ["み","mi"], ["む","mu"], ["め","me"], ["も","mo"]] },
       { id: "ya", label: "Baris Ya", chars: [["や","ya"], ["ゆ","yu"], ["よ","yo"]] },
       { id: "ra", label: "Baris Ra", chars: [["ら","ra"], ["り","ri"], ["る","ru"], ["れ","re"], ["ろ","ro"]] },
-      { id: "wa", label: "Baris Wa / N", chars: [["わ","wa"], ["を","wo",["o"]], ["ん","n",["nn"]]] }
+      { id: "wa", label: "Baris Wa / N", chars: [["わ","wa"], ["を","wo",["o"]], ["ん","n",["nn","n'","xn"]]] }
     ]
   },
   {
@@ -24,7 +24,7 @@ const HIRAGANA_GROUPS = [
     rows: [
       { id: "ga", label: "Baris Ga", chars: [["が","ga"], ["ぎ","gi"], ["ぐ","gu"], ["げ","ge"], ["ご","go"]] },
       { id: "za", label: "Baris Za", chars: [["ざ","za"], ["じ","ji",["zi"]], ["ず","zu"], ["ぜ","ze"], ["ぞ","zo"]] },
-      { id: "da", label: "Baris Da", chars: [["だ","da"], ["ぢ","ji",["di","zi"]], ["づ","zu",["du"]], ["で","de"], ["ど","do"]] },
+      { id: "da", label: "Baris Da", chars: [["だ","da"], ["ぢ","ji",["di","zi","dji"]], ["づ","zu",["du","dzu"]], ["で","de"], ["ど","do"]] },
       { id: "ba", label: "Baris Ba", chars: [["ば","ba"], ["び","bi"], ["ぶ","bu"], ["べ","be"], ["ぼ","bo"]] },
       { id: "pa", label: "Baris Pa", chars: [["ぱ","pa"], ["ぴ","pi"], ["ぷ","pu"], ["ぺ","pe"], ["ぽ","po"]] }
     ]
@@ -34,8 +34,8 @@ const HIRAGANA_GROUPS = [
     title: "Yoon / Kombinasi (33 Huruf)",
     rows: [
       { id: "kya", label: "Baris Kya", chars: [["きゃ","kya"], ["きゅ","kyu"], ["きょ","kyo"]] },
-      { id: "sha", label: "Baris Sha", chars: [["しゃ","sha",["sya"]], ["しゅ","shu",["syu"]], ["しょ","sho",["syo"]]] },
-      { id: "cha", label: "Baris Cha", chars: [["ちゃ","cha",["tya","cya"]], ["ちゅ","chu",["tyu","cyu"]], ["ちょ","cho",["tyo","cyo"]]] },
+      { id: "sha", label: "Baris Sha", chars: [["しゃ","sha",["sya","shya"]], ["しゅ","shu",["syu","shyu"]], ["しょ","sho",["syo","shyo"]]] },
+      { id: "cha", label: "Baris Cha", chars: [["ちゃ","cha",["tya","cya","chya"]], ["ちゅ","chu",["tyu","cyu","chyu"]], ["ちょ","cho",["tyo","cyo","chyo"]]] },
       { id: "nya", label: "Baris Nya", chars: [["にゃ","nya"], ["にゅ","nyu"], ["にょ","nyo"]] },
       { id: "hya", label: "Baris Hya", chars: [["ひゃ","hya"], ["ひゅ","hyu"], ["ひょ","hyo"]] },
       { id: "mya", label: "Baris Mya", chars: [["みゃ","mya"], ["みゅ","myu"], ["みょ","myo"]] },
@@ -629,14 +629,55 @@ function setT3Mode(mode) {
   }
 }
 
-function evaluateTypedAnswer(typedRaw, target) {
+const HOMOPHONE_KANA_MAP = {
+  "じ": ["ぢ"],
+  "ぢ": ["じ"],
+  "ず": ["づ"],
+  "づ": ["ず"]
+};
+
+const IME_HINT_MAP = {
+  "ぢ": "di",
+  "づ": "du",
+  "を": "wo"
+};
+
+function getExpectedDisplay(target) {
+  if (state.inputMode === "hiragana") {
+    const imeHint = IME_HINT_MAP[target.kana];
+    return imeHint
+      ? `${target.kana} (ketik: ${imeHint})`
+      : `${target.kana} (${target.romaji})`;
+  }
+  return target.romaji;
+}
+
+function evaluateTypedAnswer(typedRaw, target, allowHomophone = false) {
   const typed = typedRaw.trim().toLowerCase();
+
   if (state.inputMode === "hiragana") {
     const normalized = convertRomajiToHiragana(typed);
-    return normalized === target.kana || typed === target.kana;
+    if (normalized === target.kana || typed === target.kana) return true;
+    if (allowHomophone && HOMOPHONE_KANA_MAP[target.kana]) {
+      return HOMOPHONE_KANA_MAP[target.kana].includes(normalized);
+    }
+    return false;
   }
+
+  // Mode romaji: cek romaji utama & alias eksplisit
   const accepted = [target.romaji, ...(target.aliases || [])];
-  return accepted.includes(typed);
+  if (accepted.includes(typed)) return true;
+
+  // Cek kesetaraan via konversi ke kana (sangat membantu untuk kata di Test 4)
+  if (target.kana) {
+    const typedAsKana = convertRomajiToHiragana(typed);
+    if (typedAsKana === target.kana) return true;
+    if (allowHomophone && HOMOPHONE_KANA_MAP[target.kana]) {
+      return HOMOPHONE_KANA_MAP[target.kana].includes(typedAsKana);
+    }
+  }
+
+  return false;
 }
 
 // ==========================================
@@ -668,7 +709,10 @@ function nextTest1Char() {
 
   state.t1StepCount++;
   elT1Char.textContent = state.t1Current.kana;
-  elT1Romaji.textContent = state.t1Current.romaji;
+  const aliases = state.t1Current.aliases || [];
+  elT1Romaji.textContent = aliases.length > 0
+    ? `${state.t1Current.romaji} (${aliases.join(" / ")})`
+    : state.t1Current.romaji;
   elT1Counter.textContent = `Huruf ke-${state.t1StepCount}`;
 }
 
@@ -740,9 +784,7 @@ function submitTest2Answer() {
   if (!typed) return;
 
   const isCorrect = evaluateTypedAnswer(typed, state.t2Current);
-  const expectedDisplay = state.inputMode === "hiragana"
-    ? `${state.t2Current.kana} (${state.t2Current.romaji})`
-    : state.t2Current.romaji;
+  const expectedDisplay = getExpectedDisplay(state.t2Current);
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 
@@ -845,10 +887,8 @@ function submitTest3TypedAnswer() {
   const typed = elT3Input.value.trim();
   if (!typed) return;
 
-  const isCorrect = evaluateTypedAnswer(typed, state.t3Current);
-  const expectedDisplay = state.inputMode === "hiragana"
-    ? `${state.t3Current.kana} (${state.t3Current.romaji})`
-    : state.t3Current.romaji;
+  const isCorrect = evaluateTypedAnswer(typed, state.t3Current, true);
+  const expectedDisplay = getExpectedDisplay(state.t3Current);
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 

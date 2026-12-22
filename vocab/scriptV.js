@@ -161,7 +161,11 @@
     ba:"ば", bi:"び", bu:"ぶ", be:"べ", bo:"ぼ",
     pa:"ぱ", pi:"ぴ", pu:"ぷ", pe:"ぺ", po:"ぽ",
     a:"あ", i:"い", u:"う", e:"え", o:"お",
-    nn:"ん", "n'":"ん", "-": "ー",
+    nn:"ん", "n'":"ん", xn:"ん", "-": "ー",
+    dji:"ぢ", dzu:"づ",
+    shya:"しゃ", shyu:"しゅ", shyo:"しょ",
+    chya:"ちゃ", chyu:"ちゅ", chyo:"ちょ",
+    zya:"じゃ", zyu:"じゅ", zyo:"じょ",
   };
 
   function romajiToHiragana(raw) {
@@ -667,6 +671,26 @@
 
   function normalizeKanaInput(raw) {
     return katakanaToHiragana(normalizeText(romajiToHiragana(raw)));
+  }
+
+  function isAnswerMatch(rawTyped, word, exactOnly = false) {
+    const cleanTyped = inputMode === "kana"
+      ? normalizeKanaInput(rawTyped)
+      : normalizeText(rawTyped);
+    if (!cleanTyped) return false;
+
+    const targetRomaji = normalizeText(word.romaji);
+    const targetKana = katakanaToHiragana(normalizeText(word.kana));
+
+    if (inputMode === "romaji") {
+      if (exactOnly) {
+        if (cleanTyped === targetRomaji) return true;
+        return normalizeKanaInput(rawTyped) === targetKana;
+      }
+      return targetRomaji.startsWith(cleanTyped) || targetKana.startsWith(normalizeKanaInput(rawTyped));
+    }
+
+    return exactOnly ? targetKana === cleanTyped : targetKana.startsWith(cleanTyped);
   }
 
   function updateTargetHighlights(typed) {

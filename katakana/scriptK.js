@@ -15,7 +15,7 @@ const KATAKANA_GROUPS = [
       { id: "ma", label: "Baris Ma", chars: [["マ","ma"], ["ミ","mi"], ["ム","mu"], ["メ","me"], ["モ","mo"]] },
       { id: "ya", label: "Baris Ya", chars: [["ヤ","ya"], ["ユ","yu"], ["ヨ","yo"]] },
       { id: "ra", label: "Baris Ra", chars: [["ラ","ra"], ["リ","ri"], ["ル","ru"], ["レ","re"], ["ロ","ro"]] },
-      { id: "wa", label: "Baris Wa / N", chars: [["ワ","wa"], ["ヲ","wo",["o"]], ["ン","n",["nn"]]] }
+      { id: "wa", label: "Baris Wa / N", chars: [["ワ","wa"], ["ヲ","wo",["o"]], ["ン","n",["nn","n'","xn"]]] }
     ]
   },
   {
@@ -24,7 +24,7 @@ const KATAKANA_GROUPS = [
     rows: [
       { id: "ga", label: "Baris Ga", chars: [["ガ","ga"], ["ギ","gi"], ["グ","gu"], ["ゲ","ge"], ["ゴ","go"]] },
       { id: "za", label: "Baris Za", chars: [["ザ","za"], ["ジ","ji",["zi"]], ["ズ","zu"], ["ゼ","ze"], ["ゾ","zo"]] },
-      { id: "da", label: "Baris Da", chars: [["ダ","da"], ["ヂ","ji",["di","zi"]], ["ヅ","zu",["du"]], ["デ","de"], ["ド","do"]] },
+      { id: "da", label: "Baris Da", chars: [["ダ","da"], ["ヂ","ji",["di","zi","dji"]], ["ヅ","zu",["du","dzu"]], ["デ","de"], ["ド","do"]] },
       { id: "ba", label: "Baris Ba", chars: [["バ","ba"], ["ビ","bi"], ["ブ","bu"], ["ベ","be"], ["ボ","bo"]] },
       { id: "pa", label: "Baris Pa", chars: [["パ","pa"], ["ピ","pi"], ["プ","pu"], ["ペ","pe"], ["ポ","po"]] }
     ]
@@ -34,8 +34,8 @@ const KATAKANA_GROUPS = [
     title: "Yoon / Kombinasi (33 Huruf)",
     rows: [
       { id: "kya", label: "Baris Kya", chars: [["キャ","kya"], ["キュ","kyu"], ["キョ","kyo"]] },
-      { id: "sha", label: "Baris Sha", chars: [["シャ","sha",["sya"]], ["シュ","shu",["syu"]], ["ショ","sho",["syo"]]] },
-      { id: "cha", label: "Baris Cha", chars: [["チャ","cha",["tya","cya"]], ["チュ","chu",["tyu","cyu"]], ["チョ","cho",["tyo","cyo"]]] },
+      { id: "sha", label: "Baris Sha", chars: [["シャ","sha",["sya","shya"]], ["シュ","shu",["syu","shyu"]], ["ショ","sho",["syo","shyo"]]] },
+      { id: "cha", label: "Baris Cha", chars: [["チャ","cha",["tya","cya","chya"]], ["チュ","chu",["tyu","cyu","chyu"]], ["チョ","cho",["tyo","cyo","chyo"]]] },
       { id: "nya", label: "Baris Nya", chars: [["ニャ","nya"], ["ニュ","nyu"], ["ニョ","nyo"]] },
       { id: "hya", label: "Baris Hya", chars: [["ヒャ","hya"], ["ヒュ","hyu"], ["ヒョ","hyo"]] },
       { id: "mya", label: "Baris Mya", chars: [["ミャ","mya"], ["ミュ","myu"], ["ミョ","myo"]] },
@@ -631,14 +631,53 @@ function setT3Mode(mode) {
   }
 }
 
-function evaluateTypedAnswer(typedRaw, target) {
+const HOMOPHONE_KANA_MAP = {
+  "ジ": ["ヂ"],
+  "ヂ": ["ジ"],
+  "ズ": ["ヅ"],
+  "ヅ": ["ズ"]
+};
+
+const IME_HINT_MAP = {
+  "ヂ": "di",
+  "ヅ": "du",
+  "ヲ": "wo"
+};
+
+function getExpectedDisplay(target) {
+  if (state.inputMode === "katakana") {
+    const imeHint = IME_HINT_MAP[target.kana];
+    return imeHint
+      ? `${target.kana} (ketik: ${imeHint})`
+      : `${target.kana} (${target.romaji})`;
+  }
+  return target.romaji;
+}
+
+function evaluateTypedAnswer(typedRaw, target, allowHomophone = false) {
   const typed = typedRaw.trim().toLowerCase();
+
   if (state.inputMode === "katakana") {
     const normalized = convertRomajiToKatakana(typed);
-    return normalized === target.kana || typed === target.kana;
+    if (normalized === target.kana || typed === target.kana) return true;
+    if (allowHomophone && HOMOPHONE_KANA_MAP[target.kana]) {
+      return HOMOPHONE_KANA_MAP[target.kana].includes(normalized);
+    }
+    return false;
   }
+
   const accepted = [target.romaji, ...(target.aliases || [])];
-  return accepted.includes(typed);
+  if (accepted.includes(typed)) return true;
+
+  if (target.kana) {
+    const typedAsKana = convertRomajiToKatakana(typed);
+    if (typedAsKana === target.kana) return true;
+    if (allowHomophone && HOMOPHONE_KANA_MAP[target.kana]) {
+      return HOMOPHONE_KANA_MAP[target.kana].includes(typedAsKana);
+    }
+  }
+
+  return false;
 }
 
 // ==========================================
@@ -670,7 +709,10 @@ function nextTest1Char() {
 
   state.t1StepCount++;
   elT1Char.textContent = state.t1Current.kana;
-  elT1Romaji.textContent = state.t1Current.romaji;
+  const aliases = state.t1Current.aliases || [];
+  elT1Romaji.textContent = aliases.length > 0
+    ? `${state.t1Current.romaji} (${aliases.join(" / ")})`
+    : state.t1Current.romaji;
   elT1Counter.textContent = `Huruf ke-${state.t1StepCount}`;
 }
 
@@ -742,9 +784,7 @@ function submitTest2Answer() {
   if (!typed) return;
 
   const isCorrect = evaluateTypedAnswer(typed, state.t2Current);
-  const expectedDisplay = state.inputMode === "katakana"
-    ? `${state.t2Current.kana} (${state.t2Current.romaji})`
-    : state.t2Current.romaji;
+  const expectedDisplay = getExpectedDisplay(state.t2Current);
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 
@@ -847,10 +887,8 @@ function submitTest3TypedAnswer() {
   const typed = elT3Input.value.trim();
   if (!typed) return;
 
-  const isCorrect = evaluateTypedAnswer(typed, state.t3Current);
-  const expectedDisplay = state.inputMode === "katakana"
-    ? `${state.t3Current.kana} (${state.t3Current.romaji})`
-    : state.t3Current.romaji;
+  const isCorrect = evaluateTypedAnswer(typed, state.t3Current, true);
+  const expectedDisplay = getExpectedDisplay(state.t3Current);
 
   const durationMs = state.questionStartTime > 0 ? Math.max(0, performance.now() - state.questionStartTime) : 0;
 
