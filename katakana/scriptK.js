@@ -286,6 +286,8 @@ const state = {
 
   // Boost soal salah (maks 10x muncul dengan rate tinggi)
   boostMap: {},
+  recentQueue: [],
+  lastPickWasBoost: false,
   // Stats
   statsSource: "Test 2",  activeHistory: [],
   statsFilter: "all",
@@ -404,6 +406,7 @@ function buildPool() {
 
 const BOOST_MAX_APPEAR = 10;
 const BOOST_WEIGHT = 5; // 5x lebih sering muncul dibanding soal normal
+const COOLDOWN_STEPS = 10; // Jarak minimal sebelum huruf yang sama boleh muncul lagi
 
 function getBoostKey(item) {
   return `${item.kana}__${item.romaji}`;
@@ -417,42 +420,93 @@ function recordBoostResult(item, isCorrect) {
   }
 }
 
+function getEffectiveCooldown(poolLength) {
+  if (poolLength <= 1) return 0;
+  return Math.min(COOLDOWN_STEPS, poolLength - 1);
+}
+
+function updateBoostBadge(targetEl, isBoost, remaining = 0) {
+  if (!targetEl || !targetEl.parentNode) return;
+  const badgeId = `${targetEl.id}-boost-badge`;
+  let badge = document.getElementById(badgeId);
+
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.id = badgeId;
+    badge.style.cssText =
+      "display:inline-flex; align-items:center; gap:4px; margin-left:8px; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; letter-spacing:0.2px; background:rgba(249,115,22,0.16); color:#f97316; border:1px solid rgba(249,115,22,0.4); vertical-align:middle;";
+    targetEl.insertAdjacentElement("afterend", badge);
+  }
+
+  if (isBoost) {
+    badge.textContent = `Ulang (${remaining}x)`;
+    badge.style.display = "inline-flex";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
 function getRandomChar(pool, prevChar, useBoost = false) {
+  state.lastPickWasBoost = false;
   if (pool.length === 1) return pool[0];
 
-  const candidates = prevChar
-    ? pool.filter((item) => item.kana !== prevChar.kana)
-    : pool;
-  const list = candidates.length > 0 ? candidates : pool;
+  const cooldownLen = getEffectiveCooldown(pool.length);
+  const recentSet = new Set(state.recentQueue.slice(-cooldownLen));
 
-  if (!useBoost) {
-    return list[Math.floor(Math.random() * list.length)];
-  }
-
-  let totalWeight = 0;
-  const weights = list.map((item) => {
+  const list = pool.filter((item) => {
     const key = getBoostKey(item);
-    const w = state.boostMap[key] > 0 ? BOOST_WEIGHT : 1;
-    totalWeight += w;
-    return w;
+    // Tidak boleh persis sama dengan soal sebelumnya
+    if (prevChar && item.kana === prevChar.kana) return false;
+    // Pengecualian cooldown untuk soal boost
+    if (useBoost && state.boostMap[key] > 0) return true;
+    // Nonaktifkan peluang jika masih dalam masa cooldown 10 soal
+    return !recentSet.has(key);
   });
 
-  let rand = Math.random() * totalWeight;
-  let chosen = list[list.length - 1];
-  for (let i = 0; i < list.length; i++) {
-    rand -= weights[i];
-    if (rand <= 0) {
-      chosen = list[i];
-      break;
+  const candidates =
+    list.length > 0
+      ? list
+      : prevChar
+      ? pool.filter((item) => item.kana !== prevChar.kana)
+      : pool;
+
+  let chosen;
+  if (!useBoost) {
+    chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  } else {
+    let totalWeight = 0;
+    const weights = candidates.map((item) => {
+      const key = getBoostKey(item);
+      const w = state.boostMap[key] > 0 ? BOOST_WEIGHT : 1;
+      totalWeight += w;
+      return w;
+    });
+
+    let rand = Math.random() * totalWeight;
+    chosen = candidates[candidates.length - 1];
+    for (let i = 0; i < candidates.length; i++) {
+      rand -= weights[i];
+      if (rand <= 0) {
+        chosen = candidates[i];
+        break;
+      }
+    }
+
+    const chosenKey = getBoostKey(chosen);
+    if (state.boostMap[chosenKey] > 0) {
+      state.lastPickWasBoost = true;
+      state.boostMap[chosenKey] -= 1;
+      if (state.boostMap[chosenKey] <= 0) {
+        delete state.boostMap[chosenKey];
+      }
     }
   }
 
+  // Simpan ke antrean cooldown
   const chosenKey = getBoostKey(chosen);
-  if (state.boostMap[chosenKey] > 0) {
-    state.boostMap[chosenKey] -= 1;
-    if (state.boostMap[chosenKey] <= 0) {
-      delete state.boostMap[chosenKey];
-    }
+  state.recentQueue.push(chosenKey);
+  if (state.recentQueue.length > COOLDOWN_STEPS) {
+    state.recentQueue.shift();
   }
 
   return chosen;
@@ -691,6 +745,7 @@ function startTest1() {
   state.t1Current = null;
   state.t1ShowRomaji = true;
   state.t1StepCount = 0;
+  state.recentQueue = [];
 
   updateRomajiUI();
   switchView("test1");
@@ -736,6 +791,7 @@ function startTest2() {
   state.t2History = [];
   state.t2Current = null;
   state.boostMap = {};
+  state.recentQueue = [];
 
   updateTest2ShortcutUI();
   switchView("test2");
@@ -774,6 +830,7 @@ function nextTest2Char() {
   state.t2Current = getRandomChar(state.pool, state.t2Current, true);
   elT2Char.textContent = state.t2Current.kana;
   elT2Count.textContent = state.t2History.length + 1;
+  updateBoostBadge(elT2Count, state.lastPickWasBoost, state.boostMap[getBoostKey(state.t2Current)] || 0);
   elT2Input.value = "";
   elT2Input.focus();
   state.questionStartTime = performance.now();
@@ -819,6 +876,7 @@ function submitTest2Shortcut(idx) {
   state.t2Current = getRandomChar(state.pool, state.t2Current, true);
   elT2Char.textContent = state.t2Current.kana;
   elT2Count.textContent = state.t2History.length + 1;
+  updateBoostBadge(elT2Count, state.lastPickWasBoost, state.boostMap[getBoostKey(state.t2Current)] || 0);
   elT2Input.value = "";
   elT2Input.blur();
   state.questionStartTime = performance.now();
@@ -838,6 +896,7 @@ function startTest3() {
   state.t3History = [];
   state.t3Current = null;
   state.boostMap = {};
+  state.recentQueue = [];
 
   syncBoxCountSelects();
   setT3Mode(state.t3Mode);
@@ -848,6 +907,7 @@ function startTest3() {
 function nextTest3Char() {
   state.t3Current = getRandomChar(state.pool, state.t3Current, true);
   elT3Count.textContent = state.t3History.length + 1;
+  updateBoostBadge(elT3Count, state.lastPickWasBoost, state.boostMap[getBoostKey(state.t3Current)] || 0);
   elT3Input.value = "";
 
   if (state.t3Mode === "boxes") {
@@ -1093,6 +1153,7 @@ function startTest4() {
   state.t4History = [];
   state.t4Current = null;
   state.boostMap = {};
+  state.recentQueue = [];
 
   const isMode1 = state.t4Mode === "mode1";
   const isMode2 = state.t4Mode === "mode2";
@@ -1129,6 +1190,7 @@ function startTest4() {
 function nextTest4Word() {
   state.t4Current = getRandomChar(state.t4Pool, state.t4Current, true);
   elT4Count.textContent = state.t4History.length + 1;
+  updateBoostBadge(elT4Count, state.lastPickWasBoost, state.boostMap[getBoostKey(state.t4Current)] || 0);
   elT4Input.value = "";
 
   elT4WordDisplay.textContent = state.t4Current.kana;

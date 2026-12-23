@@ -263,6 +263,8 @@ function speakKana(kana) {
 const BOOST_MAX_APPEAR = 10;
 const BOOST_WEIGHT = 5;
 
+const COOLDOWN_STEPS = 10;
+
 const state = {
   view: "mix-setup",
   selectedHiraRows: new Set(["a"]),
@@ -277,6 +279,8 @@ const state = {
   history: [],
   boostMap: {},          // key -> sisa muncul dengan bobot tinggi
   boostPool: [],         // cache item yang sedang di-boost (untuk soal gabungan)
+  recentQueue: [],       // antrean cooldown per huruf/token
+  lastPickWasBoost: false,
 
   statsFilter: "all",
   questionStartTime: 0
@@ -479,6 +483,57 @@ function syncLengthButtons() {
 // ==========================================
 // GENERATOR SOAL (1–6 HURUF ACAK + BOOST 10x)
 // ==========================================
+function getEffectiveCooldown(poolLength) {
+  if (poolLength <= 1) return 0;
+  return Math.min(COOLDOWN_STEPS, poolLength - 1);
+}
+
+function updateBoostBadge(targetEl, isBoost, remaining = 0) {
+  if (!targetEl || !targetEl.parentNode) return;
+  const badgeId = `${targetEl.id}-boost-badge`;
+  let badge = document.getElementById(badgeId);
+
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.id = badgeId;
+    badge.style.cssText =
+      "display:inline-flex; align-items:center; gap:4px; margin-left:8px; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; letter-spacing:0.2px; background:rgba(249,115,22,0.16); color:#f97316; border:1px solid rgba(249,115,22,0.4); vertical-align:middle;";
+    targetEl.insertAdjacentElement("afterend", badge);
+  }
+
+  if (isBoost) {
+    badge.textContent = `Ulang (${remaining}x)`;
+    badge.style.display = "inline-flex";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+function pickRandomTokenWithCooldown(usedInCurrent = new Set()) {
+  const cooldownLen = getEffectiveCooldown(state.pool.length);
+  const recentSet = new Set(state.recentQueue.slice(-cooldownLen));
+
+  let candidates = state.pool.filter(
+    (item) => !recentSet.has(item.kana) && !usedInCurrent.has(item.kana)
+  );
+  if (candidates.length === 0) {
+    candidates = state.pool.filter((item) => !recentSet.has(item.kana));
+  }
+  if (candidates.length === 0) {
+    candidates = state.pool.filter((item) => !usedInCurrent.has(item.kana));
+  }
+  if (candidates.length === 0) {
+    candidates = state.pool;
+  }
+
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  state.recentQueue.push(pick.kana);
+  if (state.recentQueue.length > COOLDOWN_STEPS) {
+    state.recentQueue.shift();
+  }
+  return pick;
+}
+
 function generateRandomQuestion(prevKana) {
   const lengths = Array.from(state.selectedLengths);
   const len = lengths[Math.floor(Math.random() * lengths.length)];
@@ -489,8 +544,10 @@ function generateRandomQuestion(prevKana) {
 
   do {
     tokens = [];
+    const usedInCurrent = new Set();
     for (let i = 0; i < len; i++) {
-      const pick = state.pool[Math.floor(Math.random() * state.pool.length)];
+      const pick = pickRandomTokenWithCooldown(usedInCurrent);
+      usedInCurrent.add(pick.kana);
       tokens.push(pick);
     }
     kana = tokens.map((t) => t.kana).join("");
@@ -516,6 +573,8 @@ function recordBoostResult(question, isCorrect) {
 }
 
 function pickNextQuestion(prevKana) {
+  state.lastPickWasBoost = false;
+
   // Bersihkan item boost yang sudah habis
   state.boostPool = state.boostPool.filter((q) => (state.boostMap[q.kana] || 0) > 0);
   const activeBoosts = prevKana
@@ -523,13 +582,14 @@ function pickNextQuestion(prevKana) {
     : state.boostPool;
 
   if (activeBoosts.length > 0) {
-    // Peluang muncul soal boost tinggi dibanding generate acak baru
+    // Peluang muncul soal boost tinggi dibanding generate acak baru (pengecualian cooldown)
     const boostWeightTotal = activeBoosts.length * BOOST_WEIGHT;
     const randomWeight = Math.max(activeBoosts.length, 3);
     const roll = Math.random() * (boostWeightTotal + randomWeight);
 
     if (roll < boostWeightTotal) {
       const chosen = activeBoosts[Math.floor(Math.random() * activeBoosts.length)];
+      state.lastPickWasBoost = true;
       state.boostMap[chosen.kana] -= 1;
       if (state.boostMap[chosen.kana] <= 0) {
         delete state.boostMap[chosen.kana];
@@ -554,6 +614,7 @@ function startMixTest() {
   state.current = null;
   state.boostMap = {};
   state.boostPool = [];
+  state.recentQueue = [];
 
   const labelMap = {
     text: "Teks",
@@ -579,6 +640,7 @@ function nextMixQuestion() {
   state.current = pickNextQuestion(prevKana);
 
   elMixCount.textContent = state.history.length + 1;
+  updateBoostBadge(elMixCount, state.lastPickWasBoost, state.boostMap[state.current.kana] || 0);
   elMixDisplay.textContent = state.current.kana;
   elMixLengthPill.textContent = `${state.current.tokens.length} huruf`;
   elMixInput.value = "";
