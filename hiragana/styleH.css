@@ -935,23 +935,76 @@ kbd {
   font-size: 1.05rem;
 }
 
-.history-list {
+/* Ringkasan Baris di Statistik */
+.stats-rows-summary {
+  margin: 10px 0 18px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.45);
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+
+.srs-row {
+  display: flex;
+  align-items: baseline;
   gap: 8px;
+  line-height: 1.35;
+}
+
+.srs-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.srs-hira {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.srs-kata {
+  background: rgba(6, 182, 212, 0.2);
+  color: #67e8f9;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+}
+
+.srs-list {
+  color: var(--text);
+  word-break: break-word;
+}
+
+.srs-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 5px;
+}
+
+/* Riwayat Jawaban Grid Multi-Kolom Compact */
+.history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
   margin-bottom: 24px;
 }
 
 .history-item {
-  display: grid;
-  grid-template-columns: 44px minmax(70px, auto) 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 4px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  min-height: 0;
 }
 
 .history-item.correct {
@@ -963,34 +1016,46 @@ kbd {
 }
 
 .hist-num {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  min-width: 22px;
   color: var(--text-muted);
+  opacity: 0.75;
 }
 
 .hist-kana {
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .hist-detail {
-  font-size: 0.9rem;
-  word-break: break-word;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 5px;
+  font-size: 0.78rem;
+  line-height: 1.2;
 }
 
 .hist-answer {
   font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hist-expected {
-  color: var(--text-muted);
-  margin-left: 8px;
+  font-size: 0.74rem;
+  color: #fca5a5;
 }
 
 .hist-badge {
-  font-size: 0.78rem;
+  flex: 0 0 auto;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
+  padding: 1px 6px;
+  border-radius: 6px;
   white-space: nowrap;
 }
 
@@ -1327,26 +1392,41 @@ kbd {
     font-size: 1.6rem;
   }
 
+  .stats-rows-summary {
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+
+  .history-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
   .history-item {
-    grid-template-columns: 32px 1fr auto;
-    gap: 8px;
-    padding: 10px;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+
+  .hist-num {
+    font-size: 0.66rem;
+    min-width: 18px;
   }
 
   .hist-kana {
-    font-size: 1.3rem;
+    font-size: 0.92rem;
   }
 
   .hist-detail {
-    grid-column: 1 / -1;
-    order: 3;
-    padding-top: 4px;
-    border-top: 1px dashed var(--border);
-    font-size: 0.85rem;
+    font-size: 0.72rem;
   }
 
   .hist-expected {
-    margin-left: 4px;
+    font-size: 0.68rem;
+  }
+
+  .hist-badge {
+    padding: 1px 5px;
+    font-size: 0.66rem;
   }
 
   /* Landing */

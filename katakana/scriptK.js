@@ -1344,6 +1344,42 @@ function getGradeInfo(accuracy, total, avgSec = null, sourceLabel = "") {
   return { grade, label, cls, motivation, finalScore, speedScore };
 }
 
+function getSelectedRowNames(groups, selectedSet) {
+  const names = [];
+  for (const group of groups) {
+    for (const row of group.rows) {
+      if (selectedSet.has(row.id)) {
+        names.push(row.label.replace(/^Baris\s+/i, ""));
+      }
+    }
+  }
+  return names;
+}
+
+function renderStatsRowsSummary() {
+  let box = document.getElementById("stats-rows-summary");
+  if (!box && elStatGradeCard && elStatGradeCard.parentNode) {
+    box = document.createElement("div");
+    box.id = "stats-rows-summary";
+    box.className = "stats-rows-summary";
+    elStatGradeCard.insertAdjacentElement("afterend", box);
+  }
+  if (!box) return;
+
+  const rowNames = getSelectedRowNames(KATAKANA_GROUPS, state.selectedRowIds);
+  const isTest4 = state.statsSource === "Test 4";
+  const totalLabel = isTest4 ? "Total kata" : "Total huruf";
+  const totalCount = isTest4 ? state.t4Pool.length : state.pool.length;
+
+  box.innerHTML = `
+    <div class="srs-row">
+      <span class="srs-tag srs-kata">Katakana (${rowNames.length})</span>
+      <span class="srs-list">${rowNames.length ? rowNames.join(", ") : "-"}</span>
+    </div>
+    <div class="srs-meta">${totalLabel}: <strong>${totalCount}</strong></div>
+  `;
+}
+
 function renderStats() {
   const total = state.activeHistory.length;
   const correct = state.activeHistory.filter((h) => h.isCorrect).length;
@@ -1368,8 +1404,10 @@ function renderStats() {
   elStatGradeLabel.textContent = total > 0 ? `${info.label} (Skor ${info.finalScore})` : info.label;
   elStatMotivation.textContent = info.motivation;
 
+  renderStatsRowsSummary();
   renderHistoryList();
 }
+
 
 function renderHistoryList() {
   const filtered = state.activeHistory
@@ -1386,20 +1424,22 @@ function renderHistoryList() {
   }
 
   elHistoryList.innerHTML = filtered
-    .map(
-      (item) => `
+    .map((item) => {
+      const shortExpected = String(item.expected || "").replace(/.*\((?:ketik:\s*)?([^)]+)\).*/i, "$1");
+      return `
       <div class="history-item ${item.isCorrect ? "correct" : "wrong"}">
         <span class="hist-num">#${item.num}</span>
         <span class="hist-kana">${item.kana}</span>
         <div class="hist-detail">
           <span class="hist-answer">${item.typed}</span>
-          ${!item.isCorrect ? `<span class="hist-expected">&rarr; seharusnya <strong>${item.expected}</strong></span>` : ""}
+          ${!item.isCorrect ? `<span class="hist-expected">&rarr; <strong>${shortExpected}</strong></span>` : ""}
         </div>
-        <span class="hist-badge">${item.isCorrect ? "Benar" : "Salah"}</span>
+        <span class="hist-badge">${item.isCorrect ? "✓" : "✕"}</span>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
+
 }
 
 // ==========================================

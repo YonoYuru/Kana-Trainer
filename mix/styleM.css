@@ -203,34 +203,180 @@ body {
   box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
 }
 
-/* Penjelasan aturan huruf kecil / KAPITAL pada mode input Kana */
-.mix-case-hint {
+/* Toggle Aksara Hiragana / Katakana di mode Kana */
+.mix-kana-script-bar {
   margin-top: 10px;
-  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mix-kana-script-bar.hidden {
+  display: none;
+}
+
+.mix-kana-script-btns {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: min(100%, 300px);
+}
+
+.mix-script-btn {
+  padding: 9px 12px;
   border-radius: 10px;
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  border: 1px solid var(--border);
+  background: var(--bg);
   color: var(--text-muted);
-  font-size: 0.82rem;
-  line-height: 1.4;
-  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.mix-case-hint strong {
-  color: #e9d5ff;
+.mix-script-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
-.mix-case-hint code {
-  padding: 1px 5px;
+.mix-script-btn.active[data-kana-script="hira"] {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.22);
+  color: #fff;
+  box-shadow: 0 0 0 1px #3b82f6 inset;
+}
+
+.mix-script-btn.active[data-kana-script="kata"] {
+  border-color: #06b6d4;
+  background: rgba(6, 182, 212, 0.22);
+  color: #fff;
+  box-shadow: 0 0 0 1px #06b6d4 inset;
+}
+
+.mix-script-kbd {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.mix-script-kbd kbd {
+  padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(15, 23, 42, 0.65);
-  color: #c084fc;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.7);
+  color: #e9d5ff;
+  font-size: 0.72rem;
+}
+
+/* Ringkasan Baris yang Masuk di Statistik */
+.stats-rows-summary {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   font-size: 0.8rem;
 }
 
-.mix-case-hint.hidden {
-  display: none;
+.srs-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.srs-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.srs-hira {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.srs-kata {
+  background: rgba(6, 182, 212, 0.2);
+  color: #67e8f9;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+}
+
+.srs-list {
+  color: var(--text);
+  word-break: break-word;
+}
+
+.srs-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 5px;
+}
+
+/* Riwayat Jawaban Grid Multi-Kolom Compact (PC & Mobile) */
+#history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+
+#history-list .history-item {
+  padding: 6px 8px;
+  gap: 6px;
+  border-radius: 8px;
+  min-height: 0;
+  align-items: center;
+  display: flex;
+}
+
+#history-list .hist-num {
+  font-size: 0.7rem;
+  min-width: 22px;
+  opacity: 0.75;
+}
+
+#history-list .hist-kana {
+  font-size: 1.05rem;
+  min-width: auto;
+  font-weight: 700;
+}
+
+#history-list .hist-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 5px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+#history-list .hist-answer {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#history-list .hist-expected {
+  font-size: 0.74rem;
+  color: #fca5a5;
+}
+
+#history-list .hist-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 6px;
 }
 
 
@@ -435,5 +581,56 @@ body {
   #view-vocab-play.active {
     min-height: 0;
   }
+
+    .mix-script-kbd {
+    display: none;
+  }
+
+  .mix-kana-script-btns {
+    width: 100%;
+  }
+
+  .mix-script-btn {
+    padding: 11px 10px;
+    font-size: 0.92rem;
+  }
+
+  .stats-rows-summary {
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+
+  #history-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  #history-list .history-item {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+
+  #history-list .hist-num {
+    font-size: 0.66rem;
+    min-width: 18px;
+  }
+
+  #history-list .hist-kana {
+    font-size: 0.92rem;
+  }
+
+  #history-list .hist-detail {
+    font-size: 0.72rem;
+  }
+
+  #history-list .hist-expected {
+    font-size: 0.68rem;
+  }
+
+  #history-list .hist-badge {
+    padding: 1px 5px;
+    font-size: 0.66rem;
+  }
+
 
 }

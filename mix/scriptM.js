@@ -169,7 +169,7 @@ function convertRomajiToKana(raw) {
     const nextLower = next ? next.toLowerCase() : "";
 
     if (next && chLower === nextLower && /[bcdfghjklmpqrstvwxz]/.test(chLower)) {
-      const useKata = ch === ch.toUpperCase();
+      const useKata = ch === ch.toUpperCase() || state.kanaScript === "kata";
       out += useKata ? "ッ" : "っ";
       i += 1;
       continue;
@@ -181,7 +181,8 @@ function convertRomajiToKana(raw) {
     for (const [romaji, kana] of ROMAJI_TO_HIRA_ENTRIES) {
       if (restLower.startsWith(romaji)) {
         const rawSlice = raw.slice(i, i + romaji.length);
-        out += isUpperRomaji(rawSlice) ? hiraganaToKatakana(kana) : kana;
+        const useKata = isUpperRomaji(rawSlice) || state.kanaScript === "kata";
+        out += useKata ? hiraganaToKatakana(kana) : kana;
         i += romaji.length;
         matched = true;
         break;
@@ -190,7 +191,8 @@ function convertRomajiToKana(raw) {
 
     if (!matched) {
       if (chLower === "n" && next && !/[aeiouyn]/.test(nextLower)) {
-        out += ch === ch.toUpperCase() ? "ン" : "ん";
+        const useKata = ch === ch.toUpperCase() || state.kanaScript === "kata";
+        out += useKata ? "ン" : "ん";
       } else {
         out += ch;
       }
@@ -295,6 +297,7 @@ const state = {
   selectedKataRows: new Set(["a"]),
   selectedLengths: new Set([1]),
   inputMode: "romaji",   // "romaji" | "kana"
+  kanaScript: "hira",    // "hira" | "kata" (toggle aktif untuk mode Kana)
   promptMode: "text",    // "text" | "audio" | "both"
   activeScriptTab: "hiragana",
 
@@ -478,31 +481,58 @@ function switchView(name) {
   window.scrollTo(0, 0);
 }
 
+function ensureKanaScriptToggle() {
+  let wrap = document.getElementById("mix-kana-script-bar");
+  if (!wrap && elMixForm && elMixForm.parentNode) {
+    wrap = document.createElement("div");
+    wrap.id = "mix-kana-script-bar";
+    wrap.className = "mix-kana-script-bar";
+    wrap.innerHTML = `
+      <div class="mix-kana-script-btns" role="group" aria-label="Pilih aksara input">
+        <button type="button" class="mix-script-btn" data-kana-script="hira">あ Hiragana</button>
+        <button type="button" class="mix-script-btn" data-kana-script="kata">ア Katakana</button>
+      </div>
+      <span class="mix-script-kbd">PC: tekan <kbd>Tab</kbd> untuk ganti</span>
+    `;
+    elMixForm.insertAdjacentElement("afterend", wrap);
+
+    wrap.querySelectorAll(".mix-script-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setKanaScript(btn.dataset.kanaScript);
+        if (state.view === "mix-quiz") elMixInput.focus();
+      });
+    });
+  }
+  return wrap;
+}
+
+function setKanaScript(script) {
+  state.kanaScript = script === "kata" ? "kata" : "hira";
+  document.querySelectorAll(".mix-script-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.kanaScript === state.kanaScript);
+  });
+  if (state.inputMode === "kana") {
+    elMixInput.placeholder =
+      state.kanaScript === "kata"
+        ? "Mode Katakana (ア) — ketik romaji..."
+        : "Mode Hiragana (あ) — ketik romaji...";
+  }
+}
+
 function setInputMode(mode) {
   state.inputMode = mode;
   document.querySelectorAll(".mix-input-toggle .seg-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.mixInput === mode);
   });
 
-  elMixInput.placeholder =
-    mode === "kana"
-      ? "kecil = ひらがな, BESAR = カタカナ..."
-      : "Ketik romaji...";
-
-  let hintEl = document.getElementById("mix-kana-case-hint");
-  if (!hintEl && elMixForm && elMixForm.parentNode) {
-    hintEl = document.createElement("div");
-    hintEl.id = "mix-kana-case-hint";
-    hintEl.className = "mix-case-hint";
-    hintEl.innerHTML = `Mode Kana: <strong>huruf kecil</strong> = ひらがな (<code>hyo</code> → ひょ) &bull; <strong>HURUF BESAR</strong> = カタカナ (<code>HYO</code> → ヒョ)`;
-    elMixForm.insertAdjacentElement("afterend", hintEl);
-  }
-  if (hintEl) {
-    hintEl.classList.toggle("hidden", mode !== "kana");
-  }
+  const bar = ensureKanaScriptToggle();
+  if (bar) bar.classList.toggle("hidden", mode !== "kana");
 
   if (mode === "kana") {
+    setKanaScript(state.kanaScript);
     handleLiveMixInput();
+  } else {
+    elMixInput.placeholder = "Ketik romaji...";
   }
 }
 
@@ -667,6 +697,7 @@ function startMixTest() {
   state.boostPool = [];
   state.lastSeenAt = {};
   state.questionIndex = 0;
+  state.kanaScript = "hira";
 
   const labelMap = {
     text: "Teks",
@@ -771,6 +802,45 @@ function getGradeInfo(accuracy, total, avgSec, avgLen) {
   return { grade: "F", label: "Ayo Mulai Pelan-pelan", cls: "grade-f", motivation: "Fokus dulu ke baris dasar Hiragana & Katakana di mode terpisah.", finalScore };
 }
 
+function getSelectedRowNames(groups, selectedSet) {
+  const names = [];
+  for (const group of groups) {
+    for (const row of group.rows) {
+      if (selectedSet.has(row.id)) {
+        names.push(row.label.replace(/^Baris\s+/i, ""));
+      }
+    }
+  }
+  return names;
+}
+
+function renderStatsRowsSummary() {
+  let box = document.getElementById("stats-rows-summary");
+  if (!box && elStatGradeCard && elStatGradeCard.parentNode) {
+    box = document.createElement("div");
+    box.id = "stats-rows-summary";
+    box.className = "stats-rows-summary";
+    elStatGradeCard.insertAdjacentElement("afterend", box);
+  }
+  if (!box) return;
+
+  const hiraNames = getSelectedRowNames(HIRAGANA_GROUPS, state.selectedHiraRows);
+  const kataNames = getSelectedRowNames(KATAKANA_GROUPS, state.selectedKataRows);
+  const lengths = Array.from(state.selectedLengths).sort((a, b) => a - b);
+
+  box.innerHTML = `
+    <div class="srs-row">
+      <span class="srs-tag srs-hira">Hiragana (${hiraNames.length})</span>
+      <span class="srs-list">${hiraNames.length ? hiraNames.join(", ") : "-"}</span>
+    </div>
+    <div class="srs-row">
+      <span class="srs-tag srs-kata">Katakana (${kataNames.length})</span>
+      <span class="srs-list">${kataNames.length ? kataNames.join(", ") : "-"}</span>
+    </div>
+    <div class="srs-meta">Panjang: <strong>${lengths.join(", ")} huruf</strong> &bull; Total huruf: <strong>${state.pool.length}</strong></div>
+  `;
+}
+
 function renderStats() {
   const total = state.history.length;
   const correct = state.history.filter((h) => h.isCorrect).length;
@@ -796,6 +866,7 @@ function renderStats() {
   elStatGradeLabel.textContent = total > 0 ? `${info.label} (Skor ${info.finalScore})` : info.label;
   elStatMotivation.textContent = info.motivation;
 
+  renderStatsRowsSummary();
   renderHistoryList();
 }
 
@@ -814,19 +885,20 @@ function renderHistoryList() {
   }
 
   elHistoryList.innerHTML = filtered
-    .map(
-      (item) => `
+    .map((item) => {
+      const shortExpected = item.expected.replace(/.*\(([^)]+)\).*/, "$1");
+      return `
       <div class="history-item ${item.isCorrect ? "correct" : "wrong"}">
         <span class="hist-num">#${item.num}</span>
         <span class="hist-kana">${item.kana}</span>
         <div class="hist-detail">
           <span class="hist-answer">${item.typed}</span>
-          ${!item.isCorrect ? `<span class="hist-expected">&rarr; seharusnya <strong>${item.expected}</strong></span>` : ""}
+          ${!item.isCorrect ? `<span class="hist-expected">&rarr; <strong>${shortExpected}</strong></span>` : ""}
         </div>
-        <span class="hist-badge">${item.isCorrect ? "Benar" : "Salah"}</span>
+        <span class="hist-badge">${item.isCorrect ? "✓" : "✕"}</span>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
@@ -909,6 +981,12 @@ document.querySelectorAll("#stats-filter .seg-btn").forEach((btn) => {
 
 window.addEventListener("keydown", (e) => {
   if (state.view === "mix-quiz") {
+    if (e.key === "Tab" && state.inputMode === "kana") {
+      e.preventDefault();
+      setKanaScript(state.kanaScript === "hira" ? "kata" : "hira");
+      elMixInput.focus();
+      return;
+    }
     if (e.key === "Escape") {
       e.preventDefault();
       finishMixTest();
