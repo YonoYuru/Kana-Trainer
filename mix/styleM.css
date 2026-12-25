@@ -203,6 +203,37 @@ body {
   box-shadow: 0 0 18px rgba(168, 85, 247, 0.3);
 }
 
+/* Penjelasan aturan huruf kecil / KAPITAL pada mode input Kana */
+.mix-case-hint {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.mix-case-hint strong {
+  color: #e9d5ff;
+}
+
+.mix-case-hint code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #c084fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+.mix-case-hint.hidden {
+  display: none;
+}
+
+
 /* ==========================================
    MOBILE RESPONSIVE (<= 640px)
    ========================================== */

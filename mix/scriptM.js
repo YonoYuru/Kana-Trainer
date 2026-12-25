@@ -141,27 +141,47 @@ const YOON_ALL_SET = (() => {
   return s;
 })();
 
-function convertRomajiToHiragana(raw) {
-  const s = raw.toLowerCase();
+function hiraganaToKatakana(str) {
+  return str.replace(/[\u3041-\u3096]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) + 0x60)
+  );
+}
+
+function isUpperRomaji(str) {
+  return /[A-Z]/.test(str) && str === str.toUpperCase();
+}
+
+function convertRomajiToKana(raw) {
   let out = "";
   let i = 0;
 
-  while (i < s.length) {
-    const ch = s[i];
-    const next = s[i + 1];
+  while (i < raw.length) {
+    const ch = raw[i];
+    const next = raw[i + 1];
 
-    if (next && ch === next && /[bcdfghjklmpqrstvwxz]/.test(ch)) {
-      out += "っ";
+    if (!/[a-zA-Z]/.test(ch)) {
+      out += ch;
       i += 1;
       continue;
     }
 
-    const rest = s.slice(i);
+    const chLower = ch.toLowerCase();
+    const nextLower = next ? next.toLowerCase() : "";
+
+    if (next && chLower === nextLower && /[bcdfghjklmpqrstvwxz]/.test(chLower)) {
+      const useKata = ch === ch.toUpperCase();
+      out += useKata ? "ッ" : "っ";
+      i += 1;
+      continue;
+    }
+
+    const restLower = raw.slice(i).toLowerCase();
     let matched = false;
 
     for (const [romaji, kana] of ROMAJI_TO_HIRA_ENTRIES) {
-      if (rest.startsWith(romaji)) {
-        out += kana;
+      if (restLower.startsWith(romaji)) {
+        const rawSlice = raw.slice(i, i + romaji.length);
+        out += isUpperRomaji(rawSlice) ? hiraganaToKatakana(kana) : kana;
         i += romaji.length;
         matched = true;
         break;
@@ -169,8 +189,8 @@ function convertRomajiToHiragana(raw) {
     }
 
     if (!matched) {
-      if (ch === "n" && next && !/[aeiouyn]/.test(next)) {
-        out += "ん";
+      if (chLower === "n" && next && !/[aeiouyn]/.test(nextLower)) {
+        out += ch === ch.toUpperCase() ? "ン" : "ん";
       } else {
         out += ch;
       }
@@ -180,7 +200,7 @@ function convertRomajiToHiragana(raw) {
   return out;
 }
 
-// Konversi teks katakana ke hiragana untuk komparasi bunyi seragam
+// Konversi teks katakana ke hiragana untuk komparasi bunyi seragam (jika dibutuhkan)
 function katakanaToHiragana(str) {
   return str.replace(/[\u30a1-\u30f6]/g, (ch) =>
     String.fromCharCode(ch.charCodeAt(0) - 0x60)
@@ -189,7 +209,7 @@ function katakanaToHiragana(str) {
 
 function handleLiveMixInput() {
   if (state.inputMode !== "kana") return;
-  const converted = convertRomajiToHiragana(elMixInput.value);
+  const converted = convertRomajiToKana(elMixInput.value);
   if (converted !== elMixInput.value) {
     elMixInput.value = converted;
   }
@@ -212,20 +232,24 @@ function matchRomajiTokens(typed, tokens, tIdx = 0, sIdx = 0) {
 }
 
 function evaluateMixAnswer(typedRaw, target) {
-  const typed = typedRaw.trim().toLowerCase();
+  const typed = typedRaw.trim();
   if (!typed) return false;
 
   if (state.inputMode === "kana") {
-    const normalizedInput = katakanaToHiragana(convertRomajiToHiragana(typed));
-    const normalizedTarget = katakanaToHiragana(target.kana);
+    const normalizedInput = convertRomajiToKana(typed);
+    const normalizedTarget = target.kana;
+
+    // Strict match: Hiragana != Katakana
     if (normalizedInput === normalizedTarget) return true;
 
-    // Fallback: jika user masih punya trailing 'n' tunggal yang belum jadi 'ん'
-    const fallbackHira = katakanaToHiragana(convertRomajiToHiragana(typed.replace(/n$/, "nn")));
-    return fallbackHira === normalizedTarget;
+    // Fallback: jika masih ada trailing 'n'/'N' tunggal di akhir
+    const fallbackKana = convertRomajiToKana(
+      typed.replace(/n$/, "nn").replace(/N$/, "NN")
+    );
+    return fallbackKana === normalizedTarget;
   }
 
-  return matchRomajiTokens(typed, target.tokens);
+  return matchRomajiTokens(typed.toLowerCase(), target.tokens);
 }
 
 // ==========================================
@@ -279,7 +303,8 @@ const state = {
   history: [],
   boostMap: {},          // key -> sisa muncul dengan bobot tinggi
   boostPool: [],         // cache item yang sedang di-boost (untuk soal gabungan)
-  recentQueue: [],       // antrean cooldown per huruf/token
+  lastSeenAt: {},        // kana -> nomor soal terakhir kali huruf ini muncul
+  questionIndex: 0,      // penghitung nomor soal berjalan
   lastPickWasBoost: false,
 
   statsFilter: "all",
@@ -459,7 +484,23 @@ function setInputMode(mode) {
     btn.classList.toggle("active", btn.dataset.mixInput === mode);
   });
 
-  elMixInput.placeholder = mode === "kana" ? "Ketik romaji -> kana..." : "Ketik romaji...";
+  elMixInput.placeholder =
+    mode === "kana"
+      ? "kecil = ひらがな, BESAR = カタカナ..."
+      : "Ketik romaji...";
+
+  let hintEl = document.getElementById("mix-kana-case-hint");
+  if (!hintEl && elMixForm && elMixForm.parentNode) {
+    hintEl = document.createElement("div");
+    hintEl.id = "mix-kana-case-hint";
+    hintEl.className = "mix-case-hint";
+    hintEl.innerHTML = `Mode Kana: <strong>huruf kecil</strong> = ひらがな (<code>hyo</code> → ひょ) &bull; <strong>HURUF BESAR</strong> = カタカナ (<code>HYO</code> → ヒョ)`;
+    elMixForm.insertAdjacentElement("afterend", hintEl);
+  }
+  if (hintEl) {
+    hintEl.classList.toggle("hidden", mode !== "kana");
+  }
+
   if (mode === "kana") {
     handleLiveMixInput();
   }
@@ -485,7 +526,8 @@ function syncLengthButtons() {
 // ==========================================
 function getEffectiveCooldown(poolLength) {
   if (poolLength <= 1) return 0;
-  return Math.min(COOLDOWN_STEPS, poolLength - 1);
+  // Hitung berapa soal penuh sebelum huruf boleh muncul lagi
+  return COOLDOWN_STEPS;
 }
 
 function updateBoostBadge(targetEl, isBoost, remaining = 0) {
@@ -509,34 +551,36 @@ function updateBoostBadge(targetEl, isBoost, remaining = 0) {
   }
 }
 
-function pickRandomTokenWithCooldown(usedInCurrent = new Set()) {
-  const cooldownLen = getEffectiveCooldown(state.pool.length);
-  const recentSet = new Set(state.recentQueue.slice(-cooldownLen));
+function pickRandomTokenWithCooldown(usedInCurrent = new Set(), currentQIndex = state.questionIndex) {
+  const cooldownQuestions = getEffectiveCooldown(state.pool.length);
 
-  let candidates = state.pool.filter(
-    (item) => !recentSet.has(item.kana) && !usedInCurrent.has(item.kana)
-  );
+  // Prioritas 1: belum muncul dalam 10 soal terakhir & belum dipakai di soal ini
+  let candidates = state.pool.filter((item) => {
+    if (usedInCurrent.has(item.kana)) return false;
+    const last = state.lastSeenAt[item.kana];
+    return last === undefined || currentQIndex - last > cooldownQuestions;
+  });
+
+  // Fallback jika pool huruf terlalu sedikit untuk cooldown 10 soal:
+  // ambil huruf yang paling lama tidak muncul (paling jauh jarak soalnya)
   if (candidates.length === 0) {
-    candidates = state.pool.filter((item) => !recentSet.has(item.kana));
-  }
-  if (candidates.length === 0) {
-    candidates = state.pool.filter((item) => !usedInCurrent.has(item.kana));
-  }
-  if (candidates.length === 0) {
-    candidates = state.pool;
+    const unusedInCurrent = state.pool.filter((item) => !usedInCurrent.has(item.kana));
+    const source = unusedInCurrent.length > 0 ? unusedInCurrent : state.pool;
+    let oldestLast = Infinity;
+    for (const item of source) {
+      const last = state.lastSeenAt[item.kana] ?? -Infinity;
+      if (last < oldestLast) oldestLast = last;
+    }
+    candidates = source.filter((item) => (state.lastSeenAt[item.kana] ?? -Infinity) === oldestLast);
   }
 
-  const pick = candidates[Math.floor(Math.random() * candidates.length)];
-  state.recentQueue.push(pick.kana);
-  if (state.recentQueue.length > COOLDOWN_STEPS) {
-    state.recentQueue.shift();
-  }
-  return pick;
+  return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
 function generateRandomQuestion(prevKana) {
   const lengths = Array.from(state.selectedLengths);
   const len = lengths[Math.floor(Math.random() * lengths.length)];
+  const currentQIndex = state.questionIndex + 1;
 
   let tokens = [];
   let kana = "";
@@ -546,7 +590,7 @@ function generateRandomQuestion(prevKana) {
     tokens = [];
     const usedInCurrent = new Set();
     for (let i = 0; i < len; i++) {
-      const pick = pickRandomTokenWithCooldown(usedInCurrent);
+      const pick = pickRandomTokenWithCooldown(usedInCurrent, currentQIndex);
       usedInCurrent.add(pick.kana);
       tokens.push(pick);
     }
@@ -554,12 +598,19 @@ function generateRandomQuestion(prevKana) {
     tries++;
   } while (prevKana && kana === prevKana && state.pool.length > 1 && tries < 5);
 
+  // Catat nomor soal untuk semua huruf yang terpilih sekaligus
+  state.questionIndex = currentQIndex;
+  for (const t of tokens) {
+    state.lastSeenAt[t.kana] = currentQIndex;
+  }
+
   return {
     kana,
     romaji: tokens.map((t) => t.romaji).join(""),
     tokens
   };
 }
+
 
 function recordBoostResult(question, isCorrect) {
   if (!question) return;
@@ -614,7 +665,8 @@ function startMixTest() {
   state.current = null;
   state.boostMap = {};
   state.boostPool = [];
-  state.recentQueue = [];
+  state.lastSeenAt = {};
+  state.questionIndex = 0;
 
   const labelMap = {
     text: "Teks",
