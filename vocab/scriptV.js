@@ -22,6 +22,12 @@
   let showKanji = true;
   let includeSmallKana = false; // default false: filter huruf kecil / sokuon
   let includeParticles = false; // default false: sembunyikan partikel / konjungsi
+  let includeLongVowels = true; // sertakan chōonpu / vokal panjang (ー)
+  const VOCAB_LIST_STORAGE_KEY = "kana_vocab_wl_bl_v1";
+  let whitelistKeys = new Set();
+  let blacklistKeys = new Set();
+  let activeSetupTab = "themes"; // "themes" | "lists"
+  let listSearchQuery = "";
 
   // Preview modal state
   let previewCategory = null;
@@ -166,9 +172,12 @@
   }
 
   const SMALL_KANA_REGEX = /[っッぁぃぅぇぉァィゥェォ]/;
-
   function hasSmallKana(kana) {
     return SMALL_KANA_REGEX.test(kana || "");
+  }
+
+  function hasLongVowel(kana) {
+    return (kana || "").includes("ー");
   }
 
   function detectParticle({ kategori, kana, romaji, id, en }) {
@@ -505,15 +514,46 @@
     return parsed;
   }
 
+  function getWordKey(w) {
+    return `${w.kategori}|${w.kana}|${w.romaji}|${w.id}`;
+  }
+
+  function loadWordLists() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VOCAB_LIST_STORAGE_KEY) || "{}");
+      whitelistKeys = new Set(Array.isArray(raw.whitelist) ? raw.whitelist : []);
+      blacklistKeys = new Set(Array.isArray(raw.blacklist) ? raw.blacklist : []);
+    } catch {
+      whitelistKeys = new Set();
+      blacklistKeys = new Set();
+    }
+  }
+
+  function saveWordLists() {
+    localStorage.setItem(
+      VOCAB_LIST_STORAGE_KEY,
+      JSON.stringify({
+        whitelist: [...whitelistKeys],
+        blacklist: [...blacklistKeys],
+      })
+    );
+  }
+
   function matchesActiveFilters(word) {
     if (scriptFilter !== "all" && word.jenis !== scriptFilter) return false;
     if (!includeSmallKana && hasSmallKana(word.kana)) return false;
+    if (!includeLongVowels && hasLongVowel(word.kana)) return false;
     if (!includeParticles && word.isParticle) return false;
     return true;
   }
 
   function getFilteredWords() {
-    return allWords.filter((w) => selectedCats.has(w.kategori) && matchesActiveFilters(w));
+    return allWords.filter((w) => {
+      const key = getWordKey(w);
+      if (blacklistKeys.has(key)) return false;
+      if (whitelistKeys.has(key)) return true;
+      return selectedCats.has(w.kategori) && matchesActiveFilters(w);
+    });
   }
 
   function updateSetupSummary() {
@@ -526,11 +566,107 @@
     $("btn-vocab-start-flash").disabled = !canStart;
   }
 
-  // Inject checkbox setting huruf kecil / sokuon & partikel (keduanya default false)
+  function syncSetupTabUI() {
+    document.querySelectorAll("#vocab-setup-tabs .vocab-tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.vocabTab === activeSetupTab);
+    });
+    $("vocab-tab-themes")?.classList.toggle("active", activeSetupTab === "themes");
+    $("vocab-tab-lists")?.classList.toggle("active", activeSetupTab === "lists");
+  }
+
+  function setWordListMode(key, mode) {
+    whitelistKeys.delete(key);
+    blacklistKeys.delete(key);
+    if (mode === "whitelist") whitelistKeys.add(key);
+    if (mode === "blacklist") blacklistKeys.add(key);
+    saveWordLists();
+    renderWordListTab();
+    renderCategoryGrid();
+    updateSetupSummary();
+    updateVqSetupSummary();
+  }
+
+  function renderWordListTab() {
+    const badge = $("vocab-list-badge");
+    if (badge) badge.textContent = `${whitelistKeys.size}/${blacklistKeys.size}`;
+    if ($("vocab-wl-count")) $("vocab-wl-count").textContent = whitelistKeys.size;
+    if ($("vocab-bl-count")) $("vocab-bl-count").textContent = blacklistKeys.size;
+
+    const q = listSearchQuery.trim().toLowerCase();
+    const resultsEl = $("vocab-list-search-results");
+    if (resultsEl) {
+      if (!q) {
+        resultsEl.innerHTML = `<div class="vocab-list-empty">Ketik kata untuk menambah ke Whitelist atau Blacklist.</div>`;
+      } else {
+        const matches = allWords
+          .filter((w) => {
+            const key = getWordKey(w);
+            if (whitelistKeys.has(key) || blacklistKeys.has(key)) return false;
+            return (
+              w.kana.toLowerCase().includes(q) ||
+              (w.kanji && w.kanji.toLowerCase().includes(q)) ||
+              w.romaji.toLowerCase().includes(q) ||
+              w.id.toLowerCase().includes(q) ||
+              w.en.toLowerCase().includes(q) ||
+              w.kategori.toLowerCase().includes(q)
+            );
+          })
+          .slice(0, 30);
+
+        resultsEl.innerHTML = matches.length
+          ? matches
+              .map((w) => {
+                const key = getWordKey(w);
+                const isWl = whitelistKeys.has(key);
+                const isBl = blacklistKeys.has(key);
+                return `
+                  <div class="vocab-list-row" data-key="${escapeHtml(key)}">
+                    <div class="vocab-list-meta">
+                      <strong>${escapeHtml(w.kana)}</strong>${w.kanji ? ` (${escapeHtml(w.kanji)})` : ""} · ${escapeHtml(w.romaji)}
+                      <div class="vocab-list-sub">${escapeHtml(w.kategori)} • ${escapeHtml(w.id)}</div>
+                    </div>
+                    <div class="vocab-list-btns">
+                      <button type="button" class="btn-chip ${isWl ? "is-wl active" : ""}" data-list-action="whitelist">WL</button>
+                      <button type="button" class="btn-chip ${isBl ? "is-bl active" : ""}" data-list-action="blacklist">BL</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="vocab-list-empty">Tidak ada kata yang cocok.</div>`;
+      }
+    }
+
+    const byKey = new Map(allWords.map((w) => [getWordKey(w), w]));
+    const renderChips = (keysSet, targetId, mode) => {
+      const el = $(targetId);
+      if (!el) return;
+      if (keysSet.size === 0) {
+        el.innerHTML = `<span class="vocab-list-empty">Kosong</span>`;
+        return;
+      }
+      el.innerHTML = [...keysSet]
+        .map((key) => {
+          const w = byKey.get(key);
+          const label = w ? `${w.kana} (${w.romaji})` : key;
+          return `
+            <span class="vocab-chip ${mode === "whitelist" ? "is-wl" : "is-bl"}" data-key="${escapeHtml(key)}">
+              ${escapeHtml(label)}
+              <button type="button" data-remove-list="1" aria-label="Hapus">&times;</button>
+            </span>
+          `;
+        })
+        .join("");
+    };
+
+    renderChips(whitelistKeys, "vocab-wl-items", "whitelist");
+    renderChips(blacklistKeys, "vocab-bl-items", "blacklist");
+  }
+
   function ensureSmallKanaControls() {
     const setupView = $("view-vocab-setup");
     const controlsBar = setupView?.querySelector(".controls-bar");
-    const catSection = controlsBar?.querySelector(".vocab-cat-section");
+    const catSection = controlsBar?.querySelector(".vocab-tabs") || controlsBar?.querySelector(".vocab-cat-section");
     if (!controlsBar || $("vocab-small-kana-box")) return;
 
     const box = document.createElement("div");
@@ -544,6 +680,10 @@
       <label class="vocab-small-kana-label" style="margin-top: 6px;">
         <input type="checkbox" id="vocab-include-particles" ${includeParticles ? "checked" : ""} />
         <span>Sertakan partikel &amp; konjungsi (か, と, も, だけ, しか, まで, から, frasa partikel)</span>
+      </label>
+      <label class="vocab-small-kana-label" style="margin-top: 6px;">
+        <input type="checkbox" id="vocab-include-long-vowels" ${includeLongVowels ? "checked" : ""} />
+        <span>Sertakan kata dengan vokal panjang / chōonpu (ー, mis. コーヒー)</span>
       </label>
       <div class="vocab-small-kana-note">
         Huruf <strong>っ/ッ</strong> kecil menggandakan konsonan berikutnya. Homonim pendek (seperti <strong>は</strong> 葉/歯, <strong>ね</strong>, <strong>や</strong>, <strong>に</strong>) otomatis diberi konteks kategori/kanji agar tidak tertukar dengan partikel.
@@ -571,9 +711,16 @@
       updateSetupSummary();
       if (previewCategory) renderCategoryPreviewList();
     });
+
+    const cbLongVowel = box.querySelector("#vocab-include-long-vowels");
+    cbLongVowel.addEventListener("change", () => {
+      includeLongVowels = cbLongVowel.checked;
+      renderCategoryGrid();
+      updateSetupSummary();
+      if (previewCategory) renderCategoryPreviewList();
+    });
   }
 
-  // Inject modal daftar vocab kategori
   function ensureCategoryPreviewModal() {
     if ($("vocab-preview-modal")) return;
 
@@ -665,12 +812,16 @@
         const particleBadge = w.isParticle
           ? `<span class="vocab-particle-badge">Partikel</span>`
           : "";
+        const longVowelBadge = hasLongVowel(w.kana)
+          ? `<span class="vocab-particle-badge">ー</span>`
+          : "";
         return `
           <div class="vocab-preview-item">
             <div class="vocab-preview-head">
               <div class="vocab-preview-kana">${escapeHtml(w.kana)}</div>
               <div style="display:flex;gap:4px;align-items:center;">
                 ${particleBadge}
+                ${longVowelBadge}
                 ${homonymBadge}
                 <span class="vocab-jenis-badge ${jenisBadgeClass(w.jenis)}">${formatJenisLabel(w.jenis)}</span>
               </div>
@@ -686,6 +837,7 @@
 
   function renderCategoryGrid() {
     const grid = $("vocab-cat-grid");
+    if (!grid) return;
     grid.innerHTML = "";
 
     categories.forEach((cat) => {
@@ -1316,12 +1468,18 @@
 
     const rawTarget = vq.meanLang === "id" ? word.id : word.en;
     const cleanTyped = normalizeMeaning(typed);
-    const alternatives = rawTarget
-      .split(/[\/,;]+/)
-      .map((s) => normalizeMeaning(s))
-      .filter(Boolean);
+    const strippedTarget = rawTarget.replace(/\s*\([^)]*\)/g, "");
 
-    return alternatives.includes(cleanTyped);
+    const alternatives = new Set();
+    [rawTarget, strippedTarget].forEach((source) => {
+      source
+        .split(/[\/,;]+/)
+        .map((s) => normalizeMeaning(s))
+        .filter(Boolean)
+        .forEach((alt) => alternatives.add(alt));
+    });
+
+    return alternatives.has(cleanTyped);
   }
 
   function submitVqAnswer() {
@@ -1347,27 +1505,8 @@
       time: durationSec,
     });
 
-    const feedback = $("vq-feedback");
-    feedback.classList.remove("hidden");
-    const expectedText =
-      vq.mode === "echo"
-        ? `${word.kana} (${word.romaji})`
-        : vq.meanLang === "id"
-        ? word.id
-        : word.en;
-
-    if (isCorrect) {
-      feedback.className = "vq-feedback is-correct";
-      feedback.textContent = `Benar! ${word.kana}${word.kanji ? ` (${word.kanji})` : ""} • ${word.id} / ${word.en}`;
-    } else {
-      feedback.className = "vq-feedback is-wrong";
-      feedback.textContent = `Salah. Jawaban: ${expectedText}`;
-    }
-
-    vq.locked = true;
-    setTimeout(() => {
-      if (vq.active) nextVqQuestion();
-    }, isCorrect ? 850 : 1400);
+    $("vq-feedback")?.classList.add("hidden");
+    nextVqQuestion();
   }
 
   function finishVqQuiz() {
@@ -1464,6 +1603,19 @@
     $("stat-grade").textContent = grade;
     $("stat-grade-label").textContent = label;
     $("stat-motivation").textContent = motivation;
+    const gradeCard = $("stat-grade-card");
+    if (gradeCard) {
+      const gradeClassMap = {
+        S: "grade-a",
+        A: "grade-a",
+        B: "grade-b",
+        C: "grade-c",
+        D: "grade-d",
+        "-": "grade-none",
+      };
+      gradeCard.className = `stats-grade-card ${gradeClassMap[grade] || "grade-none"}`;
+    }
+
 
     renderHistoryList();
   }
@@ -1605,6 +1757,47 @@
       updateSetupSummary();
     });
 
+    $("vocab-setup-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".vocab-tab-btn");
+      if (!btn) return;
+      activeSetupTab = btn.dataset.vocabTab;
+      syncSetupTabUI();
+    });
+
+    $("vocab-list-search")?.addEventListener("input", (e) => {
+      listSearchQuery = e.target.value;
+      renderWordListTab();
+    });
+
+    $("vocab-tab-lists")?.addEventListener("click", (e) => {
+      const actBtn = e.target.closest("[data-list-action]");
+      if (actBtn) {
+        const key = actBtn.closest("[data-key]")?.dataset.key;
+        const mode = actBtn.dataset.listAction;
+        if (!key) return;
+        const already =
+          (mode === "whitelist" && whitelistKeys.has(key)) ||
+          (mode === "blacklist" && blacklistKeys.has(key));
+        setWordListMode(key, already ? null : mode);
+        return;
+      }
+      const remBtn = e.target.closest("[data-remove-list]");
+      if (remBtn) {
+        const key = remBtn.closest("[data-key]")?.dataset.key;
+        if (key) setWordListMode(key, null);
+      }
+    });
+
+    $("btn-vocab-clear-lists")?.addEventListener("click", () => {
+      whitelistKeys.clear();
+      blacklistKeys.clear();
+      saveWordLists();
+      renderWordListTab();
+      renderCategoryGrid();
+      updateSetupSummary();
+      updateVqSetupSummary();
+    });
+
     $("btn-vocab-start-falling").addEventListener("click", startGame);
     $("btn-vocab-start-quiz")?.addEventListener("click", openVqSetup);
     $("btn-vocab-start-flash").addEventListener("click", startFlashcard);
@@ -1695,7 +1888,18 @@
       setVqKanaScript(btn.dataset.vqScript);
       $("vq-input")?.focus();
     });
-    $("vq-input")?.addEventListener("input", handleLiveVqInput);
+    let isVqComposing = false;
+    const vqInputEl = $("vq-input");
+    if (vqInputEl) {
+      vqInputEl.addEventListener("compositionstart", () => { isVqComposing = true; });
+      vqInputEl.addEventListener("compositionend", () => {
+        isVqComposing = false;
+        handleLiveVqInput();
+      });
+      vqInputEl.addEventListener("input", (e) => {
+        if (!isVqComposing && !e.isComposing) handleLiveVqInput();
+      });
+    }
     $("vq-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       submitVqAnswer();
@@ -1760,6 +1964,11 @@
             hideVqPicker();
             return;
           }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            applyVqPickerChoice(0);
+            return;
+          }
         }
         if (e.key === "Tab" && vq.mode === "echo" && vq.echoInput === "kana") {
           e.preventDefault();
@@ -1810,10 +2019,13 @@
       return;
     }
 
+    loadWordLists();
     categories = [...new Set(allWords.map((w) => w.kategori))];
     categories.forEach((c) => selectedCats.add(c));
     renderCategoryGrid();
     updateSetupSummary();
+    renderWordListTab();
+    syncSetupTabUI();
     syncInputModeUI();
   }
 

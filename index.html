@@ -66,7 +66,8 @@
     .has-custom-kana-font .vf-kana-display,
     .has-custom-kana-font .vf-kanji-display,
     .has-custom-kana-font .vocab-tile-kana,
-    .has-custom-kana-font .vocab-tile-word {
+    .has-custom-kana-font .vocab-tile-word,
+    .has-custom-kana-font .kana-picker-btn {
       font-family: var(--kana-font-family) !important;
     }
 
@@ -960,15 +961,58 @@
           </div>
         </div>
 
-        <div class="vocab-cat-section">
-          <div class="vocab-cat-head">
-            <span class="label">Pilih Tema Kosakata:</span>
-            <div class="vocab-cat-actions">
-              <button type="button" class="btn-chip" id="btn-vocab-cat-all">Semua Tema</button>
-              <button type="button" class="btn-chip btn-danger" id="btn-vocab-cat-clear">Reset</button>
+        <div class="vocab-tabs" id="vocab-setup-tabs">
+          <button type="button" class="vocab-tab-btn active" data-vocab-tab="themes">Tema</button>
+          <button type="button" class="vocab-tab-btn" data-vocab-tab="lists">
+            Whitelist / Blacklist (<span id="vocab-list-badge">0/0</span>)
+          </button>
+        </div>
+
+        <div id="vocab-tab-themes" class="vocab-tab-panel active">
+          <div class="vocab-cat-section" style="margin-top: 0; padding-top: 0; border-top: none;">
+            <div class="vocab-cat-head">
+              <span class="label">Pilih Tema Kosakata:</span>
+              <div class="vocab-cat-actions">
+                <button type="button" class="btn-chip" id="btn-vocab-cat-all">Semua Tema</button>
+                <button type="button" class="btn-chip btn-danger" id="btn-vocab-cat-clear">Reset</button>
+              </div>
+            </div>
+            <div id="vocab-cat-grid" class="vocab-cat-grid"></div>
+          </div>
+        </div>
+
+        <div id="vocab-tab-lists" class="vocab-tab-panel">
+          <div class="vocab-list-toolbar">
+            <input
+              type="text"
+              id="vocab-list-search"
+              class="vocab-modal-search"
+              placeholder="Cari kana, kanji, romaji, arti, atau tema..."
+              autocomplete="off"
+            />
+            <div class="vocab-list-actions">
+              <button type="button" class="btn-chip btn-danger" id="btn-vocab-clear-lists">Reset List</button>
             </div>
           </div>
-          <div id="vocab-cat-grid" class="vocab-cat-grid"></div>
+          <div id="vocab-list-search-results" class="vocab-list-results"></div>
+
+          <div class="vocab-list-columns">
+            <div class="vocab-list-box">
+              <div class="vocab-list-box-head">
+                <span>Whitelist (<strong id="vocab-wl-count">0</strong>)</span>
+                <span class="vocab-list-hint">Selalu masuk walau tema off</span>
+              </div>
+              <div id="vocab-wl-items" class="vocab-list-chips"></div>
+            </div>
+
+            <div class="vocab-list-box">
+              <div class="vocab-list-box-head">
+                <span>Blacklist (<strong id="vocab-bl-count">0</strong>)</span>
+                <span class="vocab-list-hint">Selalu keluar walau tema on</span>
+              </div>
+              <div id="vocab-bl-items" class="vocab-list-chips"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -996,7 +1040,7 @@
           </div>
           <span class="vocab-hud-pill">Skor: <strong id="vocab-score">0</strong></span>
           <span class="vocab-hud-pill vocab-hp-pill">HP: <strong id="vocab-hp">10</strong>/10</span>
-          <span class="vocab-hud-pill">Jalur: <strong id="vocab-active-count">0</strong>/6</span>
+          <span class="vocab-hud-pill">Jalur: <strong id="vocab-active-count">0</strong>/5</span>
           <button type="button" id="btn-vocab-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
         </div>
       </header>
