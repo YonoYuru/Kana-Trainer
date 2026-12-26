@@ -149,6 +149,16 @@ h1 {
   flex-wrap: wrap;
 }
 
+.live-count {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.live-count strong {
+  color: #fbbf24;
+}
+
 .btn-chip {
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -280,6 +290,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .label {
@@ -712,7 +723,7 @@ h1 {
   line-height: 1.35;
 }
 
-/* Sticky Action Bar (sejajar container & space-between ala styleM) */
+/* Sticky Action Bar (3 tombol sejajar di PC) */
 .action-bar,
 .vocab-action-bar {
   position: fixed;
@@ -733,7 +744,7 @@ h1 {
 
 .vocab-action-bar .btn-primary,
 .vocab-action-bar .btn-secondary {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
 }
 
 /* Falling Tiles View */
@@ -884,6 +895,23 @@ h1 {
   margin-top: 10px;
 }
 
+.quiz-form {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 8px;
+}
+
+.quiz-form-wide {
+  max-width: 520px;
+}
+
+.quiz-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  width: 100%;
+}
+
 .quiz-input {
   width: 100%;
   background: var(--surface);
@@ -901,6 +929,193 @@ h1 {
 .quiz-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.btn-submit-mobile {
+  flex-shrink: 0;
+  padding: 0 20px;
+}
+
+/* ==========================================
+   VOCAB: KUIS KETIK (SETUP & PLAY)
+   ========================================== */
+.vq-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.vq-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vq-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: rgba(11, 16, 32, 0.72);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vq-mode-btn:hover {
+  background: var(--surface-hover);
+  border-color: #3f4f7d;
+}
+
+.vq-mode-btn.active {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 113, 133, 0.12));
+  box-shadow: 0 0 0 1px var(--accent) inset, 0 4px 16px rgba(245, 158, 11, 0.14);
+}
+
+.vq-mode-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.vq-mode-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.vq-opts-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.vq-kanji-opt {
+  padding: 12px 14px;
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(148, 163, 184, 0.04));
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.vq-kanji-opt strong {
+  color: #fde68a;
+}
+
+.vq-setup-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.vq-setup-actions .btn-primary {
+  min-width: 220px;
+}
+
+.vq-stage {
+  gap: 12px;
+}
+
+.is-romaji-prompt {
+  font-size: 2.3rem !important;
+  color: #fbbf24;
+  letter-spacing: 0.02em;
+}
+
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.audio-btn:hover {
+  background: rgba(245, 158, 11, 0.24);
+  transform: translateY(-1px);
+}
+
+.audio-icon {
+  font-size: 1.25rem;
+}
+
+.vq-feedback {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+}
+
+.vq-feedback.is-correct {
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+.vq-feedback.is-wrong {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.mix-kana-script-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.mix-kana-script-btns {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.mix-script-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.mix-script-btn.active {
+  background: var(--accent-gradient);
+  color: #111827;
+}
+
+.mix-script-kbd {
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
 /* Flashcard View */
@@ -1149,7 +1364,7 @@ kbd {
 }
 
 /* ==========================================
-   LANDING PAGE (gradasi ala styleM + Vocab menonjol)
+   LANDING PAGE
    ========================================== */
 .landing-stage {
   min-height: 82dvh;
@@ -1261,7 +1476,7 @@ kbd {
    ========================================== */
 @media (max-width: 640px) {
   .container {
-    padding: 14px 12px 136px;
+    padding: 14px 12px 156px;
   }
 
   .header {
@@ -1295,6 +1510,21 @@ kbd {
 
   .mode-setting {
     justify-content: space-between;
+  }
+
+  .vq-mode-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .vq-opts-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .vq-setup-actions .btn-primary {
+    width: 100%;
+    min-width: 0;
   }
 
   .vocab-cat-grid {
@@ -1337,13 +1567,17 @@ kbd {
     grid-template-columns: 1fr;
   }
 
-  /* Sticky Action Bar ringkas di HP */
+  /* Sticky Action Bar ringkas di HP untuk 3 tombol */
   .action-bar,
   .vocab-action-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .vocab-action-bar #btn-vocab-start-falling {
+    grid-column: 1 / -1;
   }
 
   .vocab-action-bar .btn-primary,
@@ -1372,6 +1606,14 @@ kbd {
 
   .vf-kana-display {
     font-size: 2.3rem;
+  }
+
+  .is-romaji-prompt {
+    font-size: 1.8rem !important;
+  }
+
+  .mix-script-kbd {
+    display: none;
   }
 
   .stats-grid {

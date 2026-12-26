@@ -10,7 +10,7 @@
   let categories = [];
   let selectedCats = new Set();
   let scriptFilter = "all"; // all | hiragana | katakana | h+k
-  let inputMode = "romaji"; // romaji | kana
+  let inputMode = "romaji"; // romaji | kana (untuk Falling Tiles)
   let showKanji = true;
   let includeSmallKana = false; // default false: filter huruf kecil / sokuon
 
@@ -30,12 +30,40 @@
   let nextSpawnTimer = 0;
   let gameStartTime = 0;
   let statsFilter = "all";
+  let lastStatsMode = "falling"; // falling | quiz
 
   // Flashcard state
   let flashOrder = "random";
   let flashShowDetail = true;
   let flashPool = [];
   let flashIndex = 0;
+
+  // Kuis Ketik state
+  const vq = {
+    mode: "echo",          // "echo" | "meaning"
+    echoPrompt: "kana",    // "kana" | "audio" | "mixed"
+    echoInput: "romaji",   // "romaji" | "kana"
+    meanPrompt: "kana",    // "kana" | "romaji" | "mixed"
+    meanLang: "id",        // "id" | "en"
+    onlyKanji: false,
+    kanaScript: "hira",    // "hira" | "kata" (toggle saat inputMode kana)
+    pool: [],
+    current: null,
+    currentPromptKind: "kana", // "kana" | "audio" | "romaji"
+    history: [],
+    questionStartTime: 0,
+    active: false,
+    locked: false,
+    lastAudio: null,
+  };
+
+  // IME Candidate Picker untuk Kuis Ketik (mengacu ke scriptM.js)
+  const AMBIGUOUS_ROMAJI_MAP = {
+    ji: { hira: ["じ", "ぢ"], kata: ["ジ", "ヂ"] },
+    zi: { hira: ["じ", "ぢ"], kata: ["ジ", "ヂ"] },
+    zu: { hira: ["ず", "づ"], kata: ["ズ", "ヅ"] },
+  };
+  let activeVqPicker = null; // { inputEl, el, romaji, options, charIndex }
 
   // DOM helpers
   const $ = (id) => document.getElementById(id);
@@ -70,26 +98,46 @@
 
   function showView(viewId) {
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-    $(viewId).classList.add("active");
+    const target = $(viewId);
+    if (target) target.classList.add("active");
     if (viewId === "view-vocab-play") {
       updateMobileViewportHeight();
     } else {
       const playView = $("view-vocab-play");
       if (playView) playView.style.height = "";
     }
+    vq.active = viewId === "view-vocab-quiz";
+    if (!vq.active) hideVqPicker();
   }
 
   function speakJa(text) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "ja-JP";
-    utter.rate = 0.92;
-    window.speechSynthesis.speak(utter);
+    if (!text) return;
+    if (vq.lastAudio) {
+      vq.lastAudio.pause();
+      vq.lastAudio.currentTime = 0;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ja&client=tw-ob`;
+    const audio = new Audio(url);
+    vq.lastAudio = audio;
+    audio.play().catch(() => {
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ja-JP";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      }
+    });
   }
 
   function normalizeText(str) {
     return (str || "").trim().toLowerCase().replace(/\s+/g, "");
+  }
+
+  function normalizeMeaning(str) {
+    return (str || "").trim().toLowerCase().replace(/\s+/g, " ");
   }
 
   function katakanaToHiragana(str) {
@@ -98,8 +146,17 @@
     );
   }
 
+  function hiraganaToKatakana(str) {
+    return (str || "").replace(/[\u3041-\u3096]/g, (ch) =>
+      String.fromCharCode(ch.charCodeAt(0) + 0x60)
+    );
+  }
+
+  function isUpperRomaji(str) {
+    return /[A-Z]/.test(str) && str === str.toUpperCase();
+  }
+
   // Deteksi huruf kecil/sokuon (っ/ッ dan vokal kecil ぁぃぅぇぉ/ァィゥェォ).
-  // Kombinasi yoon (ゃゅょ / ャュョ) tidak difilter di sini, selaras dengan scriptH.js.
   const SMALL_KANA_REGEX = /[っッぁぃぅぇぉァィゥェォ]/;
 
   function hasSmallKana(kana) {
@@ -168,6 +225,9 @@
     zya:"じゃ", zyu:"じゅ", zyo:"じょ",
   };
 
+  const ROMAJI_ENTRIES_SORTED = Object.entries(ROMAJI_MAP)
+    .sort((a, b) => b[0].length - a[0].length);
+
   function romajiToHiragana(raw) {
     const s = (raw || "").toLowerCase();
     let out = "";
@@ -216,6 +276,162 @@
     return out;
   }
 
+  // Konversi Romaji -> Kana (mendukung Hiragana/Katakana via toggle & huruf kapital)
+  function convertRomajiToKana(raw, defaultScript = "hira") {
+    let out = "";
+    let i = 0;
+
+    while (i < raw.length) {
+      const ch = raw[i];
+      const next = raw[i + 1];
+
+      if (!/[a-zA-Z'-]/.test(ch)) {
+        out += ch;
+        i += 1;
+        continue;
+      }
+
+      const chLower = ch.toLowerCase();
+      const nextLower = next ? next.toLowerCase() : "";
+
+      if (next && chLower === nextLower && /[bcdfghjklmpqrstvwxz]/.test(chLower)) {
+        const useKata = ch === ch.toUpperCase() && /[A-Z]/.test(ch) || defaultScript === "kata";
+        out += useKata ? "ッ" : "っ";
+        i += 1;
+        continue;
+      }
+
+      const restLower = raw.slice(i).toLowerCase();
+      let matched = false;
+
+      for (const [romaji, kana] of ROMAJI_ENTRIES_SORTED) {
+        if (restLower.startsWith(romaji)) {
+          const rawSlice = raw.slice(i, i + romaji.length);
+          const useKata = isUpperRomaji(rawSlice) || defaultScript === "kata";
+          out += useKata ? hiraganaToKatakana(kana) : kana;
+          i += romaji.length;
+          matched = true;
+          break;
+        }
+      }
+
+      if (!matched) {
+        if (chLower === "n" && next && !/[aeiouyn']/.test(nextLower)) {
+          const useKata = (ch === ch.toUpperCase() && /[A-Z]/.test(ch)) || defaultScript === "kata";
+          out += useKata ? "ン" : "ん";
+        } else {
+          out += ch;
+        }
+        i += 1;
+      }
+    }
+    return out;
+  }
+
+  // ==========================================
+  // IME CANDIDATE PICKER (ji/zi, zu) UNTUK KUIS
+  // ==========================================
+  function ensureVqPickerUI(inputEl) {
+    if (!inputEl) return null;
+    let wrap = inputEl.parentElement;
+    if (!wrap.classList.contains("quiz-input-wrap")) {
+      wrap = document.createElement("div");
+      wrap.className = "quiz-input-wrap";
+      inputEl.parentNode.insertBefore(wrap, inputEl);
+      wrap.appendChild(inputEl);
+    }
+
+    let picker = wrap.querySelector(".kana-picker");
+    if (!picker) {
+      picker = document.createElement("div");
+      picker.className = "kana-picker hidden";
+      wrap.appendChild(picker);
+    }
+    return picker;
+  }
+
+  function hideVqPicker() {
+    if (activeVqPicker && activeVqPicker.el) {
+      activeVqPicker.el.classList.add("hidden");
+    }
+    activeVqPicker = null;
+  }
+
+  function showVqPicker(inputEl, romajiKey, options, charIndex) {
+    const pickerEl = ensureVqPickerUI(inputEl);
+    if (!pickerEl) return;
+
+    pickerEl.innerHTML =
+      options
+        .map(
+          (ch, idx) => `
+        <button type="button" class="kana-picker-btn ${idx === 0 ? "active" : ""}" data-pick-idx="${idx}">
+          <span class="kana-picker-key">${idx + 1}</span>
+          <span>${ch}</span>
+        </button>
+      `
+        )
+        .join("") + `<span class="kana-picker-hint">(${romajiKey})</span>`;
+
+    pickerEl.classList.remove("hidden");
+    activeVqPicker = { inputEl, el: pickerEl, romaji: romajiKey, options, charIndex };
+
+    pickerEl.querySelectorAll(".kana-picker-btn").forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        applyVqPickerChoice(Number(btn.dataset.pickIdx));
+      });
+    });
+  }
+
+  function applyVqPickerChoice(idx) {
+    if (!activeVqPicker) return false;
+    const { inputEl, options, charIndex } = activeVqPicker;
+    const chosen = options[idx];
+    if (!chosen) return false;
+
+    const val = inputEl.value;
+    if (charIndex >= 0 && charIndex < val.length) {
+      inputEl.value = val.slice(0, charIndex) + chosen + val.slice(charIndex + 1);
+    }
+    hideVqPicker();
+    inputEl.focus();
+    return true;
+  }
+
+  function handleLiveVqInput() {
+    if (vq.mode !== "echo" || vq.echoInput !== "kana") {
+      hideVqPicker();
+      return;
+    }
+
+    const inputEl = $("vq-input");
+    const beforeRaw = inputEl.value;
+    const lowerBefore = beforeRaw.toLowerCase();
+
+    let matchedAmbiguous = null;
+    if (lowerBefore.endsWith("ji") && !lowerBefore.endsWith("dji")) matchedAmbiguous = "ji";
+    else if (lowerBefore.endsWith("zi") && !lowerBefore.endsWith("dzi")) matchedAmbiguous = "zi";
+    else if (lowerBefore.endsWith("zu") && !lowerBefore.endsWith("dzu")) matchedAmbiguous = "zu";
+
+    const converted = convertRomajiToKana(beforeRaw, vq.kanaScript);
+    if (converted !== beforeRaw) {
+      inputEl.value = converted;
+    }
+
+    if (matchedAmbiguous && AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous]) {
+      const tailSlice = beforeRaw.slice(-matchedAmbiguous.length);
+      const useKata = vq.kanaScript === "kata" || isUpperRomaji(tailSlice);
+      const options = useKata
+        ? AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous].kata
+        : AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous].hira;
+      const charIndex = inputEl.value.length - 1;
+      showVqPicker(inputEl, matchedAmbiguous, options, charIndex);
+    } else if (activeVqPicker && activeVqPicker.inputEl === inputEl) {
+      hideVqPicker();
+    }
+  }
+
   function parseTSV(tsvText) {
     const cleaned = tsvText.replace(/^\uFEFF/, "").replace(/\r/g, "");
     const lines = cleaned.split("\n").filter((l) => l.trim() !== "");
@@ -258,10 +474,11 @@
     $("vocab-filtered-count").textContent = filtered.length;
     const canStart = filtered.length > 0;
     $("btn-vocab-start-falling").disabled = !canStart;
+    if ($("btn-vocab-start-quiz")) $("btn-vocab-start-quiz").disabled = !canStart;
     $("btn-vocab-start-flash").disabled = !canStart;
   }
 
-  // Inject checkbox setting huruf kecil / sokuon (default false) tanpa ubah HTML
+  // Inject checkbox setting huruf kecil / sokuon (default false)
   function ensureSmallKanaControls() {
     const setupView = $("view-vocab-setup");
     const controlsBar = setupView?.querySelector(".controls-bar");
@@ -423,11 +640,8 @@
       `;
 
       const toggleSelect = () => {
-        if (selectedCats.has(cat)) {
-          selectedCats.delete(cat);
-        } else {
-          selectedCats.add(cat);
-        }
+        if (selectedCats.has(cat)) selectedCats.delete(cat);
+        else selectedCats.add(cat);
         renderCategoryGrid();
         updateSetupSummary();
       };
@@ -451,13 +665,14 @@
   }
 
   function setupMobileInputAttributes() {
-    const input = $("vocab-input");
-    if (!input) return;
-    input.setAttribute("autocomplete", "off");
-    input.setAttribute("autocorrect", "off");
-    input.setAttribute("autocapitalize", "none");
-    input.setAttribute("spellcheck", "false");
-    input.setAttribute("enterkeyhint", "send");
+    [$("vocab-input"), $("vq-input")].forEach((input) => {
+      if (!input) return;
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("autocorrect", "off");
+      input.setAttribute("autocapitalize", "none");
+      input.setAttribute("spellcheck", "false");
+      input.setAttribute("enterkeyhint", "send");
+    });
   }
 
   function syncInputModeUI() {
@@ -470,9 +685,11 @@
     }
   }
 
-  // Kecepatan & ritme spawn disesuaikan agar lebih ramah dan naik bertahap
+  // ==========================================
+  // FALLING TILES
+  // ==========================================
   function getDifficultyParams(currentScore, arenaH) {
-    const travelTime = Math.max(8.5, 24.0 - currentScore * 0.06); // detik dari atas ke bawah
+    const travelTime = Math.max(8.5, 24.0 - currentScore * 0.06);
     const speed = arenaH / travelTime;
     const spawnInterval = Math.max(1.8, 4.3 - currentScore * 0.012) * (isMobileViewport() ? 1.12 : 1);
 
@@ -488,12 +705,10 @@
     return { speed, spawnInterval, maxWave: Math.min(MAX_WAVE_SPAWN, maxWave) };
   }
 
-  // Hindari kosakata kana panjang di skor awal
   function getCandidatePoolForScore(pool, currentScore) {
     if (currentScore < 12) {
       const shortWords = pool.filter((w) => Array.from(w.kana).length <= 4 && !w.kana.includes("ー"));
       if (shortWords.length > 0) return shortWords;
-
       const shortFallback = pool.filter((w) => Array.from(w.kana).length <= 5);
       if (shortFallback.length > 0) return shortFallback;
     } else if (currentScore < 25) {
@@ -664,33 +879,11 @@
     }, 260);
 
     updateHud();
-    if (hp <= 0) {
-      finishGame();
-    }
+    if (hp <= 0) finishGame();
   }
 
   function normalizeKanaInput(raw) {
     return katakanaToHiragana(normalizeText(romajiToHiragana(raw)));
-  }
-
-  function isAnswerMatch(rawTyped, word, exactOnly = false) {
-    const cleanTyped = inputMode === "kana"
-      ? normalizeKanaInput(rawTyped)
-      : normalizeText(rawTyped);
-    if (!cleanTyped) return false;
-
-    const targetRomaji = normalizeText(word.romaji);
-    const targetKana = katakanaToHiragana(normalizeText(word.kana));
-
-    if (inputMode === "romaji") {
-      if (exactOnly) {
-        if (cleanTyped === targetRomaji) return true;
-        return normalizeKanaInput(rawTyped) === targetKana;
-      }
-      return targetRomaji.startsWith(cleanTyped) || targetKana.startsWith(normalizeKanaInput(rawTyped));
-    }
-
-    return exactOnly ? targetKana === cleanTyped : targetKana.startsWith(cleanTyped);
   }
 
   function updateTargetHighlights(typed) {
@@ -779,6 +972,7 @@
 
     closeCategoryPreview();
     playing = true;
+    lastStatsMode = "falling";
     score = 0;
     hp = MAX_HP;
     activeTiles = [];
@@ -814,13 +1008,295 @@
     showView("view-stats");
   }
 
+  // ==========================================
+  // KUIS KETIK (MODE 1: KETIK ULANG, MODE 2: TEBAK ARTI)
+  // ==========================================
+  function getVqCandidatePool() {
+    const base = getFilteredWords();
+    return vq.onlyKanji ? base.filter((w) => !!w.kanji) : base;
+  }
+
+  function updateVqSetupSummary() {
+    const count = getVqCandidatePool().length;
+    const countEl = $("vq-pool-count");
+    if (countEl) countEl.textContent = count;
+    const beginBtn = $("btn-vq-begin");
+    if (beginBtn) beginBtn.disabled = count === 0;
+  }
+
+  function syncVqSetupUI() {
+    document.querySelectorAll("#vq-mode-toggle .vq-mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqMode === vq.mode);
+    });
+    $("vq-opts-echo")?.classList.toggle("hidden", vq.mode !== "echo");
+    $("vq-opts-meaning")?.classList.toggle("hidden", vq.mode !== "meaning");
+
+    document.querySelectorAll("#vq-echo-prompt-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqEchoPrompt === vq.echoPrompt);
+    });
+    document.querySelectorAll("#vq-echo-input-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqEchoInput === vq.echoInput);
+    });
+    document.querySelectorAll("#vq-mean-prompt-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqMeanPrompt === vq.meanPrompt);
+    });
+    document.querySelectorAll("#vq-mean-lang-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqMeanLang === vq.meanLang);
+    });
+    if ($("vq-only-kanji")) $("vq-only-kanji").checked = vq.onlyKanji;
+
+    updateVqSetupSummary();
+  }
+
+  function setVqKanaScript(script) {
+    vq.kanaScript = script === "kata" ? "kata" : "hira";
+    document.querySelectorAll("[data-vq-script]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.vqScript === vq.kanaScript);
+    });
+    if (vq.mode === "echo" && vq.echoInput === "kana") {
+      $("vq-input").placeholder =
+        vq.kanaScript === "kata"
+          ? "Mode Katakana (ア) — ketik romaji..."
+          : "Mode Hiragana (あ) — ketik romaji...";
+    }
+  }
+
+  function openVqSetup() {
+    closeCategoryPreview();
+    syncVqSetupUI();
+    showView("view-vocab-quiz-setup");
+  }
+
+  function startVqQuiz() {
+    const pool = getVqCandidatePool();
+    if (pool.length === 0) return;
+
+    vq.pool = pool;
+    vq.history = [];
+    vq.current = null;
+    vq.locked = false;
+    vq.kanaScript = "hira";
+    lastStatsMode = "quiz";
+
+    const badgeText =
+      vq.mode === "echo"
+        ? `Kuis Ketik — Ketik Ulang (${vq.echoInput === "kana" ? "Kana" : "Romaji"})`
+        : `Kuis Ketik — Tebak Arti (${vq.meanLang === "id" ? "Indonesia" : "English"})`;
+    $("vq-badge").textContent = badgeText;
+
+    const showScriptBar = vq.mode === "echo" && vq.echoInput === "kana";
+    $("vq-kana-script-bar")?.classList.toggle("hidden", !showScriptBar);
+    setVqKanaScript(vq.kanaScript);
+
+    showView("view-vocab-quiz");
+    nextVqQuestion();
+  }
+
+  function pickVqWord(prevWord) {
+    if (vq.pool.length <= 1) return vq.pool[0];
+    let candidate = vq.pool[Math.floor(Math.random() * vq.pool.length)];
+    let tries = 0;
+    while (prevWord && candidate.kana === prevWord.kana && tries < 6) {
+      candidate = vq.pool[Math.floor(Math.random() * vq.pool.length)];
+      tries++;
+    }
+    return candidate;
+  }
+
+  function nextVqQuestion() {
+    vq.locked = false;
+    hideVqPicker();
+    const word = pickVqWord(vq.current);
+    vq.current = word;
+
+    // Tentukan bentuk soal saat ini
+    if (vq.mode === "echo") {
+      if (vq.echoPrompt === "mixed") {
+        vq.currentPromptKind = Math.random() < 0.5 ? "kana" : "audio";
+      } else {
+        vq.currentPromptKind = vq.echoPrompt;
+      }
+    } else {
+      if (vq.meanPrompt === "mixed") {
+        const kinds = ["kana", "romaji", "audio"];
+        vq.currentPromptKind = kinds[Math.floor(Math.random() * kinds.length)];
+      } else {
+        vq.currentPromptKind = vq.meanPrompt;
+      }
+    }
+
+    $("vq-count").textContent = vq.history.length + 1;
+    $("vq-cat").textContent = word.kategori;
+
+    const kanjiSub = $("vq-kanji-sub");
+    const mainPrompt = $("vq-prompt-main");
+    const playBtn = $("btn-vq-play");
+    const hintAudio = $("vq-hint-audio");
+    const feedback = $("vq-feedback");
+
+    feedback.classList.add("hidden");
+    feedback.textContent = "";
+    feedback.className = "vq-feedback hidden";
+
+    // Reset tampilan prompt
+    kanjiSub.classList.add("hidden");
+    kanjiSub.textContent = "";
+    mainPrompt.classList.remove("hidden", "is-romaji-prompt");
+    playBtn.classList.add("hidden");
+    hintAudio.classList.add("hidden");
+
+    if (vq.currentPromptKind === "audio") {
+      mainPrompt.classList.add("hidden");
+      playBtn.classList.remove("hidden");
+      hintAudio.classList.remove("hidden");
+      speakJa(word.kana);
+    } else if (vq.currentPromptKind === "romaji") {
+      if (vq.onlyKanji && word.kanji) {
+        kanjiSub.textContent = word.kanji;
+        kanjiSub.classList.remove("hidden");
+      } else if (showKanji && word.kanji) {
+        kanjiSub.textContent = word.kanji;
+        kanjiSub.classList.remove("hidden");
+      }
+      mainPrompt.textContent = word.romaji;
+      mainPrompt.classList.add("is-romaji-prompt");
+    } else {
+      // Bentuk "kana"
+      if (vq.onlyKanji && word.kanji) {
+        mainPrompt.textContent = word.kanji;
+      } else {
+        if (showKanji && word.kanji) {
+          kanjiSub.textContent = word.kanji;
+          kanjiSub.classList.remove("hidden");
+        }
+        mainPrompt.textContent = word.kana;
+      }
+    }
+
+    const inputEl = $("vq-input");
+    inputEl.value = "";
+    if (vq.mode === "echo") {
+      inputEl.placeholder =
+        vq.echoInput === "kana"
+          ? vq.kanaScript === "kata"
+            ? "Mode Katakana (ア) — ketik romaji..."
+            : "Mode Hiragana (あ) — ketik romaji..."
+          : "Ketik romaji...";
+    } else {
+      inputEl.placeholder =
+        vq.meanLang === "id"
+          ? "Ketik arti dalam Bahasa Indonesia..."
+          : "Type meaning in English...";
+    }
+    inputEl.focus();
+    vq.questionStartTime = performance.now();
+  }
+
+  function evaluateVqAnswer(rawTyped, word) {
+    const typed = (rawTyped || "").trim();
+    if (!typed) return false;
+
+    if (vq.mode === "echo") {
+      if (vq.echoInput === "kana") {
+        const normalizedInput = convertRomajiToKana(typed, vq.kanaScript);
+        const normalizedTarget = word.kana;
+        if (normalizedInput === normalizedTarget) return true;
+        // Fallback trailing n/N
+        const fallback = convertRomajiToKana(
+          typed.replace(/n$/, "nn").replace(/N$/, "NN"),
+          vq.kanaScript
+        );
+        return fallback === normalizedTarget;
+      } else {
+        // Romaji mode: case-insensitive, abaikan spasi
+        const cleanTyped = normalizeText(typed);
+        const targetRomaji = normalizeText(word.romaji);
+        if (cleanTyped === targetRomaji) return true;
+        // Terima juga variasi romaji yang konversi kananya sama persis (mis. si == shi, tu == tsu)
+        const typedHira = katakanaToHiragana(convertRomajiToKana(cleanTyped, "hira"));
+        const targetHira = katakanaToHiragana(word.kana);
+        return typedHira === targetHira;
+      }
+    }
+
+    // Mode 2: Tebak Arti (ID / EN) — murni teks, case-insensitive, terima salah satu arti ganda ("a / b")
+    const rawTarget = vq.meanLang === "id" ? word.id : word.en;
+    const cleanTyped = normalizeMeaning(typed);
+    const alternatives = rawTarget
+      .split(/[\/,;]+/)
+      .map((s) => normalizeMeaning(s))
+      .filter(Boolean);
+
+    return alternatives.includes(cleanTyped);
+  }
+
+  function submitVqAnswer() {
+    if (vq.locked || !vq.current) return;
+    hideVqPicker();
+
+    const inputEl = $("vq-input");
+    const typed = inputEl.value.trim();
+    if (!typed) return;
+
+    const word = vq.current;
+    const isCorrect = evaluateVqAnswer(typed, word);
+    const durationSec = vq.questionStartTime > 0 ? (performance.now() - vq.questionStartTime) / 1000 : 0;
+
+    vq.history.push({
+      kana: word.kana,
+      kanji: word.kanji,
+      romaji: word.romaji,
+      id: word.id,
+      en: word.en,
+      userAnswer: typed,
+      correct: isCorrect,
+      time: durationSec,
+    });
+
+    const feedback = $("vq-feedback");
+    feedback.classList.remove("hidden");
+    const expectedText =
+      vq.mode === "echo"
+        ? `${word.kana} (${word.romaji})`
+        : vq.meanLang === "id"
+        ? word.id
+        : word.en;
+
+    if (isCorrect) {
+      feedback.className = "vq-feedback is-correct";
+      feedback.textContent = `Benar! ${word.kana}${word.kanji ? ` (${word.kanji})` : ""} • ${word.id} / ${word.en}`;
+    } else {
+      feedback.className = "vq-feedback is-wrong";
+      feedback.textContent = `Salah. Jawaban: ${expectedText}`;
+    }
+
+    vq.locked = true;
+    setTimeout(() => {
+      if (vq.active) nextVqQuestion();
+    }, isCorrect ? 850 : 1400);
+  }
+
+  function finishVqQuiz() {
+    vq.active = false;
+    hideVqPicker();
+    $("vq-input")?.blur();
+    renderStats();
+    showView("view-stats");
+  }
+
+  // ==========================================
+  // STATS (FALLING TILES & KUIS KETIK)
+  // ==========================================
   function renderStats() {
-    $("stats-title").textContent = "Statistik Vocab — Falling Tiles";
-    const total = history.length;
-    const correct = history.filter((h) => h.correct).length;
+    const activeHistory = lastStatsMode === "quiz" ? vq.history : history;
+    $("stats-title").textContent =
+      lastStatsMode === "quiz" ? "Statistik Vocab — Kuis Ketik" : "Statistik Vocab — Falling Tiles";
+
+    const total = activeHistory.length;
+    const correct = activeHistory.filter((h) => h.correct).length;
     const wrong = total - correct;
     const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
-    const avg = total > 0 ? history.reduce((s, h) => s + h.time, 0) / total : 0;
+    const avg = total > 0 ? activeHistory.reduce((s, h) => s + h.time, 0) / total : 0;
 
     $("stat-total").textContent = total;
     $("stat-correct").textContent = correct;
@@ -834,8 +1310,8 @@
     if (total > 0) {
       if (acc >= 95) { grade = "S"; label = "Luar Biasa!"; motivation = "Refleks dan kosakatamu sangat tajam."; }
       else if (acc >= 85) { grade = "A"; label = "Sangat Bagus"; motivation = "Sedikit lagi sempurna, pertahankan tempo!"; }
-      else if (acc >= 70) { grade = "B"; label = "Bagus"; motivation = "Fondasi sudah kuat, ulangi kata yang terlewat."; }
-      else if (acc >= 50) { grade = "C"; label = "Cukup"; motivation = "Coba mode Flashcard sebentar lalu main lagi."; }
+      else if (acc >= 70) { grade = "B"; label = "Bagus"; motivation = "Fondasi sudah kuat, ulangi kata yang salah/terlewat."; }
+      else if (acc >= 50) { grade = "C"; label = "Cukup"; motivation = "Coba mode Flashcard sebentar lalu ulangi lagi."; }
       else { grade = "D"; label = "Perlu Latihan"; motivation = "Mulai dari 1–2 tema dulu agar lebih fokus."; }
     }
     $("stat-grade").textContent = grade;
@@ -846,9 +1322,10 @@
   }
 
   function renderHistoryList() {
+    const activeHistory = lastStatsMode === "quiz" ? vq.history : history;
     const list = $("history-list");
     list.innerHTML = "";
-    const filtered = history.filter((h) => {
+    const filtered = activeHistory.filter((h) => {
       if (statsFilter === "correct") return h.correct;
       if (statsFilter === "wrong") return !h.correct;
       return true;
@@ -868,13 +1345,15 @@
           <div class="history-main">${kanjiPart}${escapeHtml(h.kana)} (${escapeHtml(h.romaji)})</div>
           <div class="history-sub">${escapeHtml(h.id)} • ${escapeHtml(h.en)}</div>
         </div>
-        <div class="history-sub">${h.correct ? "Benar" : "Terlewat"} · ${h.time.toFixed(1)}d</div>
+        <div class="history-sub">${h.correct ? "Benar" : `Salah (${escapeHtml(h.userAnswer)})`} · ${h.time.toFixed(1)}d</div>
       `;
       list.appendChild(div);
     });
   }
 
-  // Flashcard logic
+  // ==========================================
+  // FLASHCARD LOGIC
+  // ==========================================
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -922,7 +1401,9 @@
     showView("view-vocab-flashcard");
   }
 
-  // Event bindings
+  // ==========================================
+  // EVENT BINDINGS
+  // ==========================================
   function bindEvents() {
     setupMobileInputAttributes();
     ensureSmallKanaControls();
@@ -976,42 +1457,92 @@
     });
 
     $("btn-vocab-start-falling").addEventListener("click", startGame);
+    $("btn-vocab-start-quiz")?.addEventListener("click", openVqSetup);
     $("btn-vocab-start-flash").addEventListener("click", startFlashcard);
     $("btn-vocab-finish").addEventListener("click", finishGame);
 
+    // Falling Tiles input
     const vocabInput = $("vocab-input");
     let isComposing = false;
 
-    vocabInput.addEventListener("compositionstart", () => {
-      isComposing = true;
-    });
-
+    vocabInput.addEventListener("compositionstart", () => { isComposing = true; });
     vocabInput.addEventListener("compositionend", (e) => {
       isComposing = false;
       if (inputMode === "kana") {
         const converted = romajiToHiragana(e.target.value);
-        if (converted !== e.target.value) {
-          e.target.value = converted;
-        }
+        if (converted !== e.target.value) e.target.value = converted;
       }
       checkAutoAnswer(e.target.value);
     });
-
     vocabInput.addEventListener("input", (e) => {
       if (inputMode === "kana" && !isComposing && !e.isComposing) {
         const converted = romajiToHiragana(e.target.value);
-        if (converted !== e.target.value) {
-          e.target.value = converted;
-        }
+        if (converted !== e.target.value) e.target.value = converted;
       }
       checkAutoAnswer(e.target.value);
     });
-
     $("vocab-form").addEventListener("submit", (e) => {
       e.preventDefault();
       checkAutoAnswer($("vocab-input").value);
     });
 
+    // Kuis Ketik Setup events
+    $("btn-vq-setup-back")?.addEventListener("click", () => showView("view-vocab-setup"));
+    $("vq-mode-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".vq-mode-btn");
+      if (!btn) return;
+      vq.mode = btn.dataset.vqMode;
+      syncVqSetupUI();
+    });
+    $("vq-echo-prompt-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.echoPrompt = btn.dataset.vqEchoPrompt;
+      syncVqSetupUI();
+    });
+    $("vq-echo-input-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.echoInput = btn.dataset.vqEchoInput;
+      syncVqSetupUI();
+    });
+    $("vq-mean-prompt-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.meanPrompt = btn.dataset.vqMeanPrompt;
+      syncVqSetupUI();
+    });
+    $("vq-mean-lang-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.meanLang = btn.dataset.vqMeanLang;
+      syncVqSetupUI();
+    });
+    $("vq-only-kanji")?.addEventListener("change", (e) => {
+      vq.onlyKanji = e.target.checked;
+      updateVqSetupSummary();
+    });
+    $("btn-vq-begin")?.addEventListener("click", startVqQuiz);
+
+    // Kuis Ketik Play events
+    $("btn-vq-finish")?.addEventListener("click", finishVqQuiz);
+    $("btn-vq-play")?.addEventListener("click", () => {
+      if (vq.current) speakJa(vq.current.kana);
+      $("btn-vq-play").blur();
+    });
+    $("vq-kana-script-bar")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vq-script]");
+      if (!btn) return;
+      setVqKanaScript(btn.dataset.vqScript);
+      $("vq-input")?.focus();
+    });
+    $("vq-input")?.addEventListener("input", handleLiveVqInput);
+    $("vq-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitVqAnswer();
+    });
+
+    // Flashcard events
     $("vocab-flash-order-toggle").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -1021,17 +1552,14 @@
       buildFlashPool();
       renderFlashcard();
     });
-
     $("btn-vf-meaning").addEventListener("click", () => {
       flashShowDetail = !flashShowDetail;
       renderFlashcard();
     });
-
     $("btn-vf-speak").addEventListener("click", () => {
       const word = flashPool[flashIndex];
       if (word) speakJa(word.kana);
     });
-
     $("btn-vf-exit").addEventListener("click", () => showView("view-vocab-setup"));
     $("btn-vf-next").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1039,6 +1567,7 @@
     });
     $("vf-stage").addEventListener("click", nextFlashcard);
 
+    // Stats events
     $("btn-stats-home").addEventListener("click", () => showView("view-vocab-setup"));
     $("stats-filter").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
@@ -1049,6 +1578,7 @@
       renderHistoryList();
     });
 
+    // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && previewCategory) {
         closeCategoryPreview();
@@ -1056,6 +1586,42 @@
       }
       if (playing && e.key === "Escape") {
         finishGame();
+        return;
+      }
+      if ($("view-vocab-quiz-setup")?.classList.contains("active")) {
+        if (e.key === "Escape") showView("view-vocab-setup");
+        return;
+      }
+      if (vq.active) {
+        if (activeVqPicker && document.activeElement === activeVqPicker.inputEl) {
+          if (e.key === "1" || e.key === "2") {
+            e.preventDefault();
+            applyVqPickerChoice(Number(e.key) - 1);
+            return;
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            hideVqPicker();
+            return;
+          }
+        }
+        if (e.key === "Tab" && vq.mode === "echo" && vq.echoInput === "kana") {
+          e.preventDefault();
+          setVqKanaScript(vq.kanaScript === "hira" ? "kata" : "hira");
+          $("vq-input")?.focus();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          finishVqQuiz();
+          return;
+        }
+        if (e.key === "2" && document.activeElement !== $("vq-input")) {
+          if (vq.currentPromptKind === "audio" && vq.current) {
+            e.preventDefault();
+            speakJa(vq.current.kana);
+          }
+        }
         return;
       }
       if ($("view-vocab-flashcard").classList.contains("active")) {

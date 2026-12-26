@@ -210,11 +210,114 @@ function katakanaToHiragana(str) {
 }
 
 function handleLiveMixInput() {
-  if (state.inputMode !== "kana") return;
-  const converted = convertRomajiToKana(elMixInput.value);
-  if (converted !== elMixInput.value) {
+  if (state.inputMode !== "kana") {
+    hideMixPicker();
+    return;
+  }
+
+  const beforeRaw = elMixInput.value;
+  const lowerBefore = beforeRaw.toLowerCase();
+
+  let matchedAmbiguous = null;
+  if (lowerBefore.endsWith("ji") && !lowerBefore.endsWith("dji")) matchedAmbiguous = "ji";
+  else if (lowerBefore.endsWith("zi") && !lowerBefore.endsWith("dzi")) matchedAmbiguous = "zi";
+  else if (lowerBefore.endsWith("zu") && !lowerBefore.endsWith("dzu")) matchedAmbiguous = "zu";
+
+  const converted = convertRomajiToKana(beforeRaw);
+  if (converted !== beforeRaw) {
     elMixInput.value = converted;
   }
+
+  if (matchedAmbiguous && AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous]) {
+    const tailSlice = beforeRaw.slice(-matchedAmbiguous.length);
+    const useKata = state.kanaScript === "kata" || isUpperRomaji(tailSlice);
+    const options = useKata
+      ? AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous].kata
+      : AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous].hira;
+    const charIndex = elMixInput.value.length - 1;
+    showMixPicker(elMixInput, matchedAmbiguous, options, charIndex);
+  } else if (activeMixPicker && activeMixPicker.inputEl === elMixInput) {
+    hideMixPicker();
+  }
+}
+
+// ==========================================
+// IME CANDIDATE PICKER (ji/zi, zu) - HIRA & KATA
+// ==========================================
+const AMBIGUOUS_ROMAJI_MAP = {
+  ji: { hira: ["じ", "ぢ"], kata: ["ジ", "ヂ"] },
+  zi: { hira: ["じ", "ぢ"], kata: ["ジ", "ヂ"] },
+  zu: { hira: ["ず", "づ"], kata: ["ズ", "ヅ"] }
+};
+
+let activeMixPicker = null; // { inputEl, el, romaji, options, charIndex }
+
+function ensureMixPickerUI(inputEl) {
+  if (!inputEl) return null;
+  let wrap = inputEl.parentElement;
+  if (!wrap.classList.contains("quiz-input-wrap")) {
+    wrap = document.createElement("div");
+    wrap.className = "quiz-input-wrap";
+    inputEl.parentNode.insertBefore(wrap, inputEl);
+    wrap.appendChild(inputEl);
+  }
+
+  let picker = wrap.querySelector(".kana-picker");
+  if (!picker) {
+    picker = document.createElement("div");
+    picker.className = "kana-picker hidden";
+    wrap.appendChild(picker);
+  }
+  return picker;
+}
+
+function hideMixPicker() {
+  if (activeMixPicker && activeMixPicker.el) {
+    activeMixPicker.el.classList.add("hidden");
+  }
+  activeMixPicker = null;
+}
+
+function showMixPicker(inputEl, romajiKey, options, charIndex) {
+  const pickerEl = ensureMixPickerUI(inputEl);
+  if (!pickerEl) return;
+
+  pickerEl.innerHTML =
+    options
+      .map(
+        (ch, idx) => `
+      <button type="button" class="kana-picker-btn ${idx === 0 ? "active" : ""}" data-pick-idx="${idx}">
+        <span class="kana-picker-key">${idx + 1}</span>
+        <span>${ch}</span>
+      </button>
+    `
+      )
+      .join("") + `<span class="kana-picker-hint">(${romajiKey})</span>`;
+
+  pickerEl.classList.remove("hidden");
+  activeMixPicker = { inputEl, el: pickerEl, romaji: romajiKey, options, charIndex };
+
+  pickerEl.querySelectorAll(".kana-picker-btn").forEach((btn) => {
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      applyMixPickerChoice(Number(btn.dataset.pickIdx));
+    });
+  });
+}
+
+function applyMixPickerChoice(idx) {
+  if (!activeMixPicker) return false;
+  const { inputEl, options, charIndex } = activeMixPicker;
+  const chosen = options[idx];
+  if (!chosen) return false;
+
+  const val = inputEl.value;
+  if (charIndex >= 0 && charIndex < val.length) {
+    inputEl.value = val.slice(0, charIndex) + chosen + val.slice(charIndex + 1);
+  }
+  hideMixPicker();
+  inputEl.focus();
+  return true;
 }
 
 // Cek apakah string romaji cocok secara rekursif dengan deretan token (mendukung semua alias)
@@ -532,6 +635,7 @@ function setInputMode(mode) {
     setKanaScript(state.kanaScript);
     handleLiveMixInput();
   } else {
+    hideMixPicker();
     elMixInput.placeholder = "Ketik romaji...";
   }
 }
@@ -726,6 +830,7 @@ function nextMixQuestion() {
   updateBoostBadge(elMixCount, state.lastPickWasBoost, state.boostMap[state.current.kana] || 0);
   elMixDisplay.textContent = state.current.kana;
   elMixLengthPill.textContent = `${state.current.tokens.length} huruf`;
+  hideMixPicker();
   elMixInput.value = "";
   elMixInput.focus();
 
@@ -737,6 +842,7 @@ function nextMixQuestion() {
 
 function submitMixAnswer() {
   const typed = elMixInput.value.trim();
+  hideMixPicker();
   if (!typed) return;
 
   const isCorrect = evaluateMixAnswer(typed, state.current);
@@ -981,6 +1087,18 @@ document.querySelectorAll("#stats-filter .seg-btn").forEach((btn) => {
 
 window.addEventListener("keydown", (e) => {
   if (state.view === "mix-quiz") {
+    if (activeMixPicker && document.activeElement === activeMixPicker.inputEl) {
+      if (e.key === "1" || e.key === "2") {
+        e.preventDefault();
+        applyMixPickerChoice(Number(e.key) - 1);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        hideMixPicker();
+        return;
+      }
+    }
     if (e.key === "Tab" && state.inputMode === "kana") {
       e.preventDefault();
       setKanaScript(state.kanaScript === "hira" ? "kata" : "hira");

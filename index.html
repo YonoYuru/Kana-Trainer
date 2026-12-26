@@ -21,16 +21,14 @@
   <link id="theme-style" rel="stylesheet" />
   <script>
     const _versions = {
-      cssH: "0.0.2",
-      cssK: "0.0.2",
+      cssH: "0.0.3",
+      cssK: "0.0.3",
       cssM: "0.0.3",
-      cssV: "0.0.3",
+      cssV: "0.0.4",
       jsH:  "0.0.4",
       jsK:  "0.0.4",
       jsM:  "0.0.5",
-      jsV:  "0.0.3",
-      tsvH: "0.0.1",
-      tsvK: "0.0.1",
+      jsV:  "0.0.4",
       tsvV: "0.0.2",
     };
 
@@ -60,10 +58,8 @@
 
     /* Terapkan font kana ke seluruh tampilan karakter Jepang di semua mode */
     .has-custom-kana-font .kana-display,
-    .has-custom-kana-font .word-display,
     .has-custom-kana-font .row-preview,
     .has-custom-kana-font .choice-card,
-    .has-custom-kana-font .t4-w-kana,
     .has-custom-kana-font .hist-kana,
     .has-custom-kana-font .landing-kana,
     .has-custom-kana-font .mix-word-display,
@@ -425,6 +421,65 @@
         border-radius: 16px;
       }
     }
+
+        /* Popup Pilihan Huruf Homofon (IME Candidate Picker) */
+    .quiz-input-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+    }
+    .kana-picker {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 8px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #141b30;
+      border: 1px solid #3b82f6;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+    .kana-picker.hidden {
+      display: none !important;
+    }
+    .kana-picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #2a3558;
+      background: #0b1020;
+      color: #eef2ff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .kana-picker-btn:hover,
+    .kana-picker-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: #3b82f6;
+    }
+    .kana-picker-key {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.18);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .kana-picker-hint {
+      font-size: 0.7rem;
+      color: #9aa7c7;
+      margin-left: 2px;
+    }
+
   </style>
 </head>
 <body>
@@ -441,13 +496,13 @@
           <a href="?mode=hiragana" class="landing-card landing-hiragana">
             <div class="landing-kana">あ</div>
             <div class="landing-title">Hiragana</div>
-            <div class="landing-desc">104 huruf &bull; Flashcard, Kuis Ketik, Suara &amp; Latihan Kata</div>
+            <div class="landing-desc">104 huruf &bull; Flashcard, Kuis Ketik 1–6 &amp; Suara</div>
           </a>
 
           <a href="?mode=katakana" class="landing-card landing-katakana">
             <div class="landing-kana">ア</div>
             <div class="landing-title">Katakana</div>
-            <div class="landing-desc">104 huruf &bull; Flashcard, Kuis Ketik, Suara &amp; Latihan Kata</div>
+            <div class="landing-desc">104 huruf &bull; Flashcard, Kuis Ketik 1–6 &amp; Suara</div>
           </a>
 
           <a href="?mode=mix" class="landing-card landing-mix">
@@ -519,6 +574,47 @@
             <span class="label">Jumlah Kotak:</span>
             <select id="home-t3-box-count" class="select-input"></select>
           </div>
+
+          <div class="mode-setting">
+            <span class="label">Panjang Test 2:</span>
+            <div class="segmented" id="home-t2-len-mode-toggle">
+              <button type="button" class="seg-btn active" data-t2-len-mode="fixed">Tetap</button>
+              <button type="button" class="seg-btn" data-t2-len-mode="random">Acak</button>
+            </div>
+          </div>
+
+          <div class="mode-setting" id="home-t2-len-fixed-setting">
+            <span class="label">Huruf:</span>
+            <select id="home-t2-len-fixed" class="select-input">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+
+          <div class="mode-setting hidden" id="home-t2-len-range-setting">
+            <span class="label">Rentang:</span>
+            <select id="home-t2-len-min" class="select-input">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+            <span class="label">&ndash;</span>
+            <select id="home-t2-len-max" class="select-input">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
         </div>
       </section>
 
@@ -535,9 +631,6 @@
         </button>
         <button type="button" id="btn-start-test3" class="btn-secondary btn-accent-alt" disabled>
           Start Test 3 <span class="btn-sub">Kuis Suara</span>
-        </button>
-        <button type="button" id="btn-open-test4" class="btn-secondary btn-accent-teal" disabled>
-          Start Test 4 <span class="btn-sub">Latihan Kata</span>
         </button>
       </footer>
     </main>
@@ -673,138 +766,6 @@
       <footer class="key-hints">
         <span><kbd>2</kbd> Putar ulang suara</span>
         <span id="t3-hint-mode"><kbd>Enter</kbd> Kirim &amp; lanjut</span>
-        <span><kbd>Esc</kbd> Selesai &amp; lihat statistik</span>
-      </footer>
-    </main>
-
-    <!-- TEST 4: SETUP / PILIH MODE -->
-    <main id="view-test4-setup" class="view">
-      <header class="test-header">
-        <div class="test-badge">Test 4 &mdash; Setup Latihan Kata</div>
-        <div class="test-controls">
-          <span class="live-count" id="t4-source-status">wordsH.tsv</span>
-          <label class="btn-chip" style="cursor: pointer;">
-            Muat TSV
-            <input type="file" id="t4-tsv-file" accept=".tsv,.txt,text/tab-separated-values,text/plain" hidden />
-          </label>
-          <button type="button" id="btn-t4-setup-back" class="btn-chip btn-danger">Kembali (Esc)</button>
-        </div>
-      </header>
-
-      <section class="t4-setup-body">
-        <div class="t4-mode-grid">
-          <button type="button" class="t4-mode-card active" data-t4-mode="mode1">
-            <div class="t4-mode-title">Mode 1 &mdash; Teks ke Ketik</div>
-            <div class="t4-mode-desc" id="t4-mode1-desc">Muncul kata Hiragana + arti ID &amp; EN. Tulis ulang kata tersebut.</div>
-          </button>
-          <button type="button" class="t4-mode-card" data-t4-mode="mode2">
-            <div class="t4-mode-title">Mode 2 &mdash; Suara ke Ketik</div>
-            <div class="t4-mode-desc" id="t4-mode2-desc">Dengarkan suara kata, lalu ketik dalam Romaji atau Hiragana.</div>
-          </button>
-          <button type="button" class="t4-mode-card" data-t4-mode="mode3">
-            <div class="t4-mode-title">Mode 3 &mdash; Tebak Arti</div>
-            <div class="t4-mode-desc">Pilih soal suara/teks, lalu jawab artinya dalam ID atau EN.</div>
-          </button>
-        </div>
-
-        <div class="t4-options-bar">
-          <div class="mode-setting" id="t4-opt-input-wrap">
-            <span class="label">Input Ketik:</span>
-            <div class="segmented input-mode-toggle" id="t4-setup-input-toggle">
-              <button type="button" class="seg-btn active" data-input-mode="romaji">Romaji</button>
-              <button type="button" class="seg-btn btn-kana-mode" data-input-mode="hiragana">Hiragana</button>
-            </div>
-          </div>
-
-          <div class="mode-setting hidden" id="t4-opt-prompt-wrap">
-            <span class="label">Soal Mode 3:</span>
-            <div class="segmented" id="t4-prompt-toggle">
-              <button type="button" class="seg-btn active" data-prompt="text">Teks</button>
-              <button type="button" class="seg-btn" data-prompt="audio">Suara</button>
-              <button type="button" class="seg-btn" data-prompt="both">Keduanya</button>
-            </div>
-          </div>
-
-          <div class="mode-setting hidden" id="t4-opt-lang-wrap">
-            <span class="label">Bahasa Arti:</span>
-            <div class="segmented" id="t4-lang-toggle">
-              <button type="button" class="seg-btn active" data-lang="both">ID / EN</button>
-              <button type="button" class="seg-btn" data-lang="id">Indonesia</button>
-              <button type="button" class="seg-btn" data-lang="en">English</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Setting Advance: List Kata Super Padat -->
-        <details class="t4-advance" id="t4-advance-panel" open>
-          <summary class="t4-advance-summary">
-            <span>Setting Advance &mdash; Filter Daftar Kata</span>
-            <span class="t4-adv-count"><strong id="t4-selected-count">0</strong> / <span id="t4-total-count">0</span> kata dipilih</span>
-          </summary>
-
-          <div class="t4-adv-toolbar">
-            <input type="text" id="t4-word-search" class="t4-search-input" placeholder="Cari hiragana, romaji, atau arti..." />
-            <button type="button" class="btn-chip" id="btn-t4-select-all">Pilih Semua</button>
-            <button type="button" class="btn-chip btn-danger" id="btn-t4-select-none">Reset</button>
-          </div>
-
-          <div id="t4-word-list" class="t4-dense-list"></div>
-        </details>
-
-        <div class="t4-setup-actions">
-          <button type="button" id="btn-t4-begin" class="btn-primary btn-teal-solid">Mulai Latihan Kata</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- TEST 4: QUIZ VIEW -->
-    <main id="view-test4" class="view">
-      <header class="test-header">
-        <div class="test-badge" id="t4-quiz-badge">Test 4 &mdash; Mode 1</div>
-        <div class="test-controls">
-          <div class="segmented input-mode-toggle" id="test4-input-toggle">
-            <button type="button" class="seg-btn active" data-input-mode="romaji">Romaji</button>
-            <button type="button" class="seg-btn btn-kana-mode" data-input-mode="hiragana">Hiragana</button>
-          </div>
-          <span class="live-count">Soal ke-<strong id="t4-count">1</strong></span>
-          <button type="button" id="btn-t4-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
-        </div>
-      </header>
-
-      <div class="stage">
-        <div id="t4-word-display" class="kana-display word-display">あさ</div>
-        <div id="t4-meaning-display" class="meaning-display">
-          <span class="meaning-id">pagi</span>
-          <span class="meaning-sep">&bull;</span>
-          <span class="meaning-en">morning</span>
-        </div>
-
-        <button type="button" id="btn-t4-play" class="audio-btn audio-btn-teal hidden" title="Putar suara (2)">
-          <span class="audio-icon">&#128266;</span>
-          <span class="audio-label">Putar Suara (2)</span>
-        </button>
-
-        <form id="t4-form" class="quiz-form quiz-form-wide" autocomplete="off">
-          <div class="quiz-input-row">
-            <input
-              type="text"
-              id="t4-input"
-              class="quiz-input"
-              placeholder="Ketik romaji..."
-              autocomplete="off"
-              autocapitalize="off"
-              autocorrect="off"
-              spellcheck="false"
-              enterkeyhint="go"
-            />
-            <button type="submit" class="btn-primary btn-teal-solid btn-submit-mobile">Kirim</button>
-          </div>
-        </form>
-      </div>
-
-      <footer class="key-hints">
-        <span id="t4-hint-audio" class="hidden"><kbd>2</kbd> Putar ulang suara</span>
-        <span><kbd>Enter</kbd> Kirim &amp; lanjut</span>
         <span><kbd>Esc</kbd> Selesai &amp; lihat statistik</span>
       </footer>
     </main>
@@ -1015,6 +976,9 @@
         <button type="button" id="btn-vocab-start-falling" class="btn-primary btn-vocab-solid" disabled>
           Mulai Falling Tiles <span class="btn-sub">Tembak Kotak Jatuh &bull; HP 10</span>
         </button>
+        <button type="button" id="btn-vocab-start-quiz" class="btn-secondary" disabled>
+          Mulai Kuis Ketik <span class="btn-sub">Kana/Suara &amp; Tebak Arti</span>
+        </button>
         <button type="button" id="btn-vocab-start-flash" class="btn-secondary" disabled>
           Mulai Flashcard <span class="btn-sub">Latihan Santai per Tema</span>
         </button>
@@ -1099,7 +1063,142 @@
       </footer>
     </main>
 
-    <!-- STATS VIEW (SETELAH TEST 2, 3, 4) -->
+     <!-- VOCAB: KUIS KETIK SETUP -->
+ <main id="view-vocab-quiz-setup" class="view">
+   <header class="test-header">
+     <div class="test-badge">Vocab &mdash; Pengaturan Kuis Ketik</div>
+     <button type="button" id="btn-vq-setup-back" class="btn-chip">Kembali (Esc)</button>
+   </header>
+
+   <section class="controls-bar vq-setup-card">
+     <div class="vq-mode-tabs" id="vq-mode-toggle">
+       <button type="button" class="vq-mode-btn active" data-vq-mode="echo">
+         <span class="vq-mode-title">1. Ketik Ulang (Kana / Suara)</span>
+         <span class="vq-mode-desc">Soal kana/suara acak, ketik ulang dalam romaji atau kana.</span>
+       </button>
+       <button type="button" class="vq-mode-btn" data-vq-mode="meaning">
+         <span class="vq-mode-title">2. Tebak Arti (ID / EN)</span>
+         <span class="vq-mode-desc">Soal kana/romaji, ketik arti dalam Bahasa Indonesia atau Inggris.</span>
+       </button>
+     </div>
+
+     <!-- Opsi Mode 1: Ketik Ulang -->
+     <div id="vq-opts-echo" class="vq-opts-group">
+       <div class="mode-setting">
+         <span class="label">Bentuk Soal:</span>
+         <div class="segmented" id="vq-echo-prompt-toggle">
+           <button type="button" class="seg-btn active" data-vq-echo-prompt="kana">Kana</button>
+           <button type="button" class="seg-btn" data-vq-echo-prompt="audio">Suara</button>
+           <button type="button" class="seg-btn" data-vq-echo-prompt="mixed">Gabung (Acak)</button>
+         </div>
+       </div>
+
+       <div class="mode-setting">
+         <span class="label">Input Ketik:</span>
+         <div class="segmented" id="vq-echo-input-toggle">
+           <button type="button" class="seg-btn active" data-vq-echo-input="romaji">Romaji</button>
+           <button type="button" class="seg-btn" data-vq-echo-input="kana">Kana</button>
+         </div>
+       </div>
+     </div>
+
+     <!-- Opsi Mode 2: Tebak Arti -->
+     <div id="vq-opts-meaning" class="vq-opts-group hidden">
+       <div class="mode-setting">
+         <span class="label">Bentuk Soal:</span>
+         <div class="segmented" id="vq-mean-prompt-toggle">
+           <button type="button" class="seg-btn active" data-vq-mean-prompt="kana">Kana</button>
+           <button type="button" class="seg-btn" data-vq-mean-prompt="romaji">Romaji</button>
+           <button type="button" class="seg-btn" data-vq-mean-prompt="audio">Suara</button>
+           <button type="button" class="seg-btn" data-vq-mean-prompt="mixed">Gabung (Acak)</button>
+         </div>
+       </div>
+
+       <div class="mode-setting">
+         <span class="label">Bahasa Jawaban:</span>
+         <div class="segmented" id="vq-mean-lang-toggle">
+           <button type="button" class="seg-btn active" data-vq-mean-lang="id">Indonesia</button>
+           <button type="button" class="seg-btn" data-vq-mean-lang="en">English</button>
+         </div>
+       </div>
+     </div>
+
+     <!-- Opsi Kanji (Berlaku untuk kedua mode) -->
+     <div class="vq-kanji-opt">
+       <label class="vocab-small-kana-label">
+         <input type="checkbox" id="vq-only-kanji" />
+         <span>Only Kanji (hanya kosakata ber-kanji, soal utama menampilkan kanji)</span>
+       </label>
+       <div class="vocab-small-kana-note" id="vq-pool-info">
+         Kosakata siap diuji: <strong id="vq-pool-count">0</strong> kata
+       </div>
+     </div>
+
+     <div class="vq-setup-actions">
+       <button type="button" id="btn-vq-begin" class="btn-primary btn-vocab-solid" disabled>
+         Mulai Kuis Sekarang
+       </button>
+     </div>
+   </section>
+ </main>
+
+ <!-- VOCAB: KUIS KETIK PLAY -->
+ <main id="view-vocab-quiz" class="view">
+   <header class="test-header">
+     <div class="test-badge" id="vq-badge">Vocab &mdash; Kuis Ketik</div>
+     <div class="test-controls">
+       <span class="live-count">Soal ke-<strong id="vq-count">1</strong></span>
+       <button type="button" id="btn-vq-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
+     </div>
+   </header>
+
+   <div class="stage vq-stage">
+     <div id="vq-cat" class="vf-cat-badge">kategori</div>
+     <div id="vq-kanji-sub" class="vf-kanji-display hidden"></div>
+     <div id="vq-prompt-main" class="kana-display vf-kana-display">あ</div>
+
+     <button type="button" id="btn-vq-play" class="audio-btn hidden" title="Putar suara (2)">
+       <span class="audio-icon">&#128266;</span>
+       <span class="audio-label">Putar Suara (2)</span>
+     </button>
+
+     <div id="vq-feedback" class="vq-feedback hidden"></div>
+
+     <form id="vq-form" class="quiz-form quiz-form-wide" autocomplete="off">
+       <div class="quiz-input-row">
+         <input
+           type="text"
+           id="vq-input"
+           class="quiz-input"
+           placeholder="Ketik jawaban..."
+           autocomplete="off"
+           autocapitalize="off"
+           autocorrect="off"
+           spellcheck="false"
+           enterkeyhint="go"
+         />
+         <button type="submit" class="btn-primary btn-vocab-solid btn-submit-mobile">Kirim</button>
+       </div>
+     </form>
+
+     <div id="vq-kana-script-bar" class="mix-kana-script-bar hidden">
+       <div class="mix-kana-script-btns" role="group" aria-label="Pilih aksara input">
+         <button type="button" class="mix-script-btn active" data-vq-script="hira">あ Hiragana</button>
+         <button type="button" class="mix-script-btn" data-vq-script="kata">ア Katakana</button>
+       </div>
+       <span class="mix-script-kbd">PC: tekan <kbd>Tab</kbd> untuk ganti</span>
+     </div>
+   </div>
+
+   <footer class="key-hints">
+     <span id="vq-hint-audio" class="hidden"><kbd>2</kbd> Putar ulang suara</span>
+     <span><kbd>Enter</kbd> Kirim &amp; lanjut</span>
+     <span><kbd>Esc</kbd> Selesai &amp; lihat statistik</span>
+   </footer>
+ </main>
+
+
+    <!-- STATS VIEW (SETELAH TEST 2 & 3) -->
     <main id="view-stats" class="view">
       <header class="test-header">
         <div class="test-badge" id="stats-title">Statistik Test 2</div>
@@ -1260,15 +1359,6 @@
         document.getElementById("app-title").textContent = "Katakana Trainer";
         document.getElementById("t1-char").textContent = "ア";
         document.getElementById("t2-char").textContent = "ア";
-        document.getElementById("t4-word-display").textContent = "カメラ";
-        document.getElementById("t4-source-status").textContent = "wordsK.tsv";
-        document.getElementById("t4-mode1-desc").textContent =
-          "Muncul kata Katakana + arti ID & EN. Tulis ulang kata tersebut.";
-        document.getElementById("t4-mode2-desc").textContent =
-          "Dengarkan suara kata, lalu ketik dalam Romaji atau Katakana.";
-        document.getElementById("t4-word-search").placeholder =
-          "Cari katakana, romaji, atau arti...";
-
         document.querySelectorAll(".btn-kana-mode").forEach((btn) => {
           btn.textContent = "Katakana";
           btn.dataset.inputMode = "katakana";

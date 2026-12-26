@@ -440,32 +440,11 @@ select {
   user-select: none;
 }
 
-.word-display {
-  font-size: clamp(2.8rem, 10vw, 5.5rem);
-  letter-spacing: 0.04em;
-}
-
-.meaning-display {
-  margin-top: 12px;
-  font-size: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.meaning-id {
-  color: var(--accent-teal);
-  font-weight: 600;
-}
-
-.meaning-sep {
-  color: var(--text-muted);
-}
-
-.meaning-en {
-  color: #cbd5e1;
+/* Ukuran teks dinamis saat Test 2 menampilkan 2-6 huruf */
+.kana-display.multi-char {
+  font-size: clamp(2.6rem, 11vw, 5.8rem);
+  letter-spacing: 0.06em;
+  word-break: break-word;
 }
 
 .romaji-display {
@@ -645,170 +624,6 @@ select {
 
 .choice-card:active {
   transform: scale(0.96);
-}
-
-/* Test 4 Setup */
-.t4-setup-body {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  margin-top: 20px;
-}
-
-.t4-mode-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.t4-mode-card {
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  text-align: left;
-  color: var(--text);
-  cursor: pointer;
-  transition: 0.15s ease;
-}
-
-.t4-mode-card:hover {
-  background: var(--surface-hover);
-}
-
-.t4-mode-card.active {
-  border-color: var(--accent-teal);
-  background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(6, 182, 212, 0.08));
-}
-
-.t4-mode-title {
-  font-weight: 700;
-  font-size: 0.98rem;
-  margin-bottom: 4px;
-}
-
-.t4-mode-desc {
-  font-size: 0.83rem;
-  color: var(--text-muted);
-}
-
-.t4-options-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 12px 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-/* Setting Advance: Super Dense List */
-.t4-advance {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-}
-
-.t4-advance-summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9rem;
-  list-style: none;
-}
-
-.t4-advance-summary::-webkit-details-marker {
-  display: none;
-}
-
-.t4-adv-count {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  font-weight: 400;
-}
-
-.t4-adv-count strong {
-  color: var(--accent-teal);
-}
-
-.t4-adv-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0;
-}
-
-.t4-search-input {
-  flex: 1;
-  min-width: 180px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  padding: 7px 10px;
-  font-size: 1rem;
-  outline: none;
-}
-
-.t4-search-input:focus {
-  border-color: var(--accent-teal);
-}
-
-.t4-dense-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 4px;
-  max-height: 280px;
-  overflow-y: auto;
-  padding-right: 4px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.t4-word-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 0.78rem;
-  cursor: pointer;
-  user-select: none;
-}
-
-.t4-word-item:hover {
-  border-color: var(--accent-teal);
-}
-
-.t4-word-item input {
-  accent-color: var(--accent-teal);
-  margin: 0;
-  cursor: pointer;
-}
-
-.t4-w-kana {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.t4-w-meta {
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.t4-setup-actions {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* Key Hints */
@@ -1301,12 +1116,9 @@ kbd {
     font-size: clamp(5rem, 26vw, 7.5rem);
   }
 
-  .word-display {
-    font-size: clamp(2.4rem, 12vw, 3.8rem);
-  }
-
-  .meaning-display {
-    font-size: 1.05rem;
+  .kana-display.multi-char {
+    font-size: clamp(2rem, 10vw, 3.6rem);
+    letter-spacing: 0.04em;
   }
 
   .romaji-display {
@@ -1343,23 +1155,6 @@ kbd {
   .choice-card {
     font-size: clamp(2.1rem, 10vw, 2.8rem);
     padding: 16px 8px;
-  }
-
-  .t4-mode-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .t4-dense-list {
-    grid-template-columns: 1fr;
-    max-height: 240px;
-  }
-
-  .t4-setup-actions {
-    justify-content: stretch;
-  }
-
-  .t4-setup-actions .btn-primary {
-    width: 100%;
   }
 
   /* Stats & History */

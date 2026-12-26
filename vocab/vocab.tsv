@@ -35,6 +35,60 @@ hewan	katakana	ライオン	-	raion	singa	lion
 hewan	katakana	パンダ	-	panda	panda	panda
 hewan	katakana	ペンギン	-	pengin	penguin	penguin
 hewan	katakana	キリン	-	kirin	jerapah	giraffe
+hewan	hiragana	とら	虎	tora	harimau	tiger
+hewan	katakana	シマウマ	-	shimauma	zebra	zebra
+hewan	katakana	コアラ	-	koara	koala	koala
+hewan	katakana	カンガルー	-	kangaruu	kanguru	kangaroo
+hewan	katakana	ゴリラ	-	gorira	gorila	gorilla
+hewan	katakana	チンパンジー	-	chinpanjii	simpanse	chimpanzee
+hewan	katakana	ワシ	-	washi	elang	eagle
+hewan	hiragana	たか	鷹	taka	elang / alap-alap	hawk
+hewan	hiragana	ふくろう	梟	fukurou	burung hantu	owl
+hewan	hiragana	すずめ	雀	suzume	burung gereja	sparrow
+hewan	hiragana	つばめ	燕	tsubame	burung walet	swallow
+hewan	hiragana	からす	烏	karasu	gagak	crow
+hewan	hiragana	はと	鳩	hato	merpati	pigeon
+hewan	hiragana	にわとり	鶏	niwatori	ayam	chicken
+hewan	hiragana	あひる	家鴨	ahiru	bebek	duck
+hewan	hiragana	はくちょう	白鳥	hakuchou	angsa	swan
+hewan	hiragana	くじゃく	孔雀	kujaku	merak	peacock
+hewan	hiragana	さめ	鮫	same	hiu	shark
+hewan	hiragana	たこ	蛸	tako	gurita	octopus
+hewan	hiragana	いか	烏賊	ika	cumi-cumi	squid
+hewan	hiragana	くらげ	海月	kurage	ubur-ubur	jellyfish
+hewan	hiragana	ひとで	海星	hitode	bintang laut	starfish
+hewan	hiragana	あざらし	海豹	azarashi	anjing laut	seal
+hewan	hiragana	らっこ	海獺	rakko	berang-berang laut	sea otter
+hewan	hiragana	かわうそ	川獺	kawauso	berang-berang	otter
+hewan	hiragana	りす	栗鼠	risu	tupai	squirrel
+hewan	hiragana	いのしし	猪	inoshishi	babi hutan	wild boar
+hewan	hiragana	らくだ	駱駝	rakuda	unta	camel
+hewan	hiragana	とかげ	蜥蜴	tokage	kadal	lizard
+hewan	hiragana	やもり	守宮	yamori	cecak / tokek	gecko
+hewan	hiragana	せみ	蝉	semi	jangkrik pohon / tonggeret	cicada
+hewan	hiragana	とんぼ	蜻蛉	tonbo	capung	dragonfly
+hewan	hiragana	ばった	蝗	batta	belalang	grasshopper
+hewan	hiragana	かぶとむし	甲虫	kabutomushi	kumbang badak	rhinoceros beetle
+hewan	hiragana	ほたる	蛍	hotaru	kunang-kunang	firefly
+hewan	hiragana	かたつむり	蝸牛	katatsumuri	siput / bekicot	snail
+hewan	hiragana	みみず	蚯蚓	mimizu	cacing tanah	earthworm
+hewan	hiragana	こうもり	蝙蝠	koumori	kelelawar	bat
+hewan	hiragana	もぐら	土竜	mogura	tikus mondok	mole
+hewan	hiragana	ひつじ	羊	hitsuji	domba	sheep
+hewan	hiragana	やぎ	山羊	yagi	kambing	goat
+hewan	hiragana	ねずみ	鼠	nezumi	tikus	mouse / rat
+hewan	hiragana	くま	熊	kuma	beruang	bear
+hewan	hiragana	ぞう	象	zou	gajah	elephant
+hewan	hiragana	きつね	狐	kitsune	rubah	fox
+hewan	hiragana	たぬき	狸	tanuki	anjing rakun	raccoon dog
+hewan	hiragana	おおかみ	狼	ookami	serigala	wolf
+hewan	hiragana	へび	蛇	hebi	ular	snake
+hewan	hiragana	かめ	亀	kame	kura-kura	turtle
+hewan	hiragana	あり	蟻	ari	semut	ant
+hewan	hiragana	ちょう	蝶	chou	kupu-kupu	butterfly
+hewan	hiragana	わに	鰐	wani	buaya	crocodile
+hewan	hiragana	くじら	鯨	kujira	paus	whale
+hewan	hiragana	いるか	海豚	iruka	lumba-lumba	dolphin
 tumbuhan	hiragana	はな	花	hana	bunga	flower
 tumbuhan	hiragana	き	木	ki	pohon	tree
 tumbuhan	hiragana	くさ	草	kusa	rumput	grass
@@ -118,15 +172,15 @@ makanan/minuman	hiragana	やきにく	焼肉	yakiniku	daging panggang	grilled me
 makanan/minuman	hiragana	さしみ	刺身	sashimi	sashimi	sashimi
 makanan/minuman	hiragana	ぎょうざ	餃子	gyouza	pangsit goreng	dumplings
 makanan/minuman	hiragana	からあげ	唐揚げ	karaage	ayam goreng Jepang	fried chicken
-makanan/minuman	hiragana	オムライス	-	omuraisu	nasi omelet	omelet rice
-makanan/minuman	hiragana	パスタ	-	pasuta	pasta	pasta
-makanan/minuman	hiragana	チーズ	-	chiizu	keju	cheese
-makanan/minuman	hiragana	バター	-	bataa	mentega	butter
-makanan/minuman	hiragana	ヨーグルト	-	yooguruto	yogurt	yogurt
+makanan/minuman	katakana	オムライス	-	omuraisu	nasi omelet	omelet rice
+makanan/minuman	katakana	パスタ	-	pasuta	pasta	pasta
+makanan/minuman	katakana	チーズ	-	chiizu	keju	cheese
+makanan/minuman	katakana	バター	-	bataa	mentega	butter
+makanan/minuman	katakana	ヨーグルト	-	yooguruto	yogurt	yogurt
 makanan/minuman	hiragana	はちみつ	蜂蜜	hachimitsu	madu	honey
-makanan/minuman	hiragana	レモン	-	remon	lemon	lemon
-makanan/minuman	hiragana	メロン	-	meron	melon	melon
-makanan/minuman	hiragana	パイナップル	-	painappuru	nanas	pineapple
+makanan/minuman	katakana	レモン	-	remon	lemon	lemon
+makanan/minuman	katakana	メロン	-	meron	melon	melon
+makanan/minuman	katakana	パイナップル	-	painappuru	nanas	pineapple
 makanan/minuman	hiragana	ねぎ	葱	negi	daun bawang	green onion
 makanan/minuman	hiragana	にんにく	ニンニク	ninniku	bawang putih	garlic
 makanan/minuman	hiragana	しょうが	生姜	shouga	jahe	ginger
@@ -306,7 +360,6 @@ dasar	hiragana	いつも	-	itsumo	selalu	always
 dasar	hiragana	ときどき	時々	tokidoki	kadang-kadang	sometimes
 dasar	hiragana	よく	-	yoku	sering / dengan baik	often / well
 dasar	hiragana	あまり	-	amari	tidak terlalu	not really
-dasar	hiragana	ぜんぜん	全然	zenzen	sama sekali tidak	not at all
 dasar	hiragana	しかし	-	shikashi	namun / akan tetapi	however
 dasar	hiragana	けれど	-	keredo	tetapi / meskipun	although / but
 dasar	hiragana	けれども	-	keredomo	tetapi (sopan)	however (polite)
@@ -373,7 +426,6 @@ dasar	hiragana	じつは	実は	jitsu wa	sebenarnya	actually / in fact
 dasar	hiragana	とにかく	-	tonikaku	pokoknya / bagaimanapun juga	anyway / anyhow
 dasar	hiragana	ところで	-	tokorode	ngomong-ngomong	by the way
 dasar	hiragana	ちなみに	-	chinamini	omong-omong / sebagai tambahan	by the way / incidentally
-dasar	hiragana	たとえば	例えば	tatoeba	misalnya	for example
 dasar	hiragana	とくに	特に	toku ni	terutama / khususnya	especially
 dasar	hiragana	だいたい	大体	daitai	kira-kira / sebagian besar	roughly / mostly
 dasar	hiragana	かならず	必ず	kanarazu	pasti / selalu	surely / without fail
@@ -391,7 +443,6 @@ dasar	hiragana	とりあえず	-	toriaezu	untuk sementara	for now / first of all
 dasar	hiragana	おかげさまで	お陰様で	okagesama de	berkat bantuanmu / syukurlah	thanks to you
 dasar	hiragana	しょうがない	仕方がない	shouganai	tidak bisa diapa-apakan	it can't be helped
 dasar	hiragana	だいじょうぶ	大丈夫	daijoubu	tidak apa-apa	it's alright
-dasar	hiragana	もちろん	勿論	mochiron	tentu saja	of course
 dasar	hiragana	たしかに	確かに	tashika ni	memang benar	certainly / indeed
 dasar	hiragana	まじめに	真面目に	majime ni	dengan serius	seriously
 dasar	hiragana	てきとうに	適当に	tekitou ni	secukupnya / asal-asalan	appropriately / casually
@@ -456,7 +507,7 @@ angka	hiragana	にん	人	nin	orang (hitungan)	people
 angka	hiragana	こ	個	ko	buah / biji	small items
 angka	hiragana	さい	歳	sai	tahun (umur)	age / years old
 angka	hiragana	えん	円	en	yen	yen
-angka	hiragana	パーセント	-	paasento	persen	percent
+angka	katakana	パーセント	-	paasento	persen	percent
 angka	hiragana	じゅうまん	十万	juuman	seratus ribu	one hundred thousand
 angka	hiragana	ひゃくまん	百万	hyakuman	satu juta	one million
 angka	hiragana	いちまん	一万	ichiman	sepuluh ribu	ten thousand
@@ -725,7 +776,6 @@ kata sifat	hiragana	わるい	悪い	warui	buruk / jelek	bad
 kata sifat	hiragana	たかい	高い	takai	mahal / tinggi	expensive / tall / high
 kata sifat	hiragana	やすい	安い	yasui	murah	cheap
 kata sifat	hiragana	ながい	長い	nagai	panjang	long
-kata sifat	hiragana	みじかい	短い	mijikai	pendek	short
 kata sifat	hiragana	ひろい	広い	hiroi	luas / lebar	wide / spacious
 kata sifat	hiragana	せまい	狭い	semai	sempit	narrow / cramped
 kata sifat	hiragana	あつい	暑い	atsui	panas (cuaca)	hot (weather)
@@ -752,10 +802,8 @@ kata sifat	hiragana	のどがかわいた	喉が渇いた	nodo ga kawaita	haus	t
 kata sifat	hiragana	いたい	痛い	itai	sakit / nyeri	painful / hurting
 kata sifat	hiragana	おいしい	美味しい	oishii	enak / lezat	delicious
 kata sifat	hiragana	まずい	不味い	mazui	tidak enak	bad-tasting
-kata sifat	hiragana	あまい	甘い	amai	manis	sweet
 kata sifat	hiragana	からい	辛い	karai	pedas / asin	spicy / hot
 kata sifat	hiragana	すっぱい	酸っぱい	suppai	asam / kecut	sour
-kata sifat	hiragana	にがい	苦い	nigai	pahit	bitter
 kata sifat	hiragana	しょっぱい	-	shoppai	asin	salty
 kata sifat	hiragana	きれい	綺麗	kirei	indah / bersih	pretty / clean
 kata sifat	hiragana	きたない	汚い	kitanai	kotor	dirty
@@ -939,7 +987,7 @@ tubuh	hiragana	ひふ	皮膚	hifu	kulit	skin
 tubuh	hiragana	こえ	声	koe	suara	voice
 pakaian	hiragana	ふく	服	fuku	pakaian / baju	clothes
 pakaian	katakana	シャツ	-	shatsu	kemeja / kaus	shirt
-pakaian	katakana	Tシャツ	-	tiishatsu	kaus oblong	T-shirt
+pakaian	katakana	ティーシャツ	-	tiishatsu	kaus oblong	T-shirt
 pakaian	katakana	ズボン	-	zubon	celana panjang	trousers / pants
 pakaian	katakana	スカート	-	sukaato	rok	skirt
 pakaian	katakana	ドレス	-	doresu	gaun	dress
@@ -961,19 +1009,19 @@ pakaian	katakana	マフラー	-	mafuraa	syal	scarf
 pakaian	hiragana	てぶくろ	手袋	tebukuro	sarung tangan	gloves
 pakaian	hiragana	きもの	着物	kimono	kimono	kimono
 pakaian	hiragana	ゆかた	浴衣	yukata	yukata	yukata
-pakaian	hiragana	スーツ	-	suutsu	setelan jas	suit
-pakaian	hiragana	パーカー	-	paakaa	hoodie	hoodie
-pakaian	hiragana	ジーンズ	-	jiinzu	celana jeans	jeans
-pakaian	hiragana	サンダル	-	sandaru	sandal	sandals
-pakaian	hiragana	ブーツ	-	buutsu	sepatu bot	boots
-pakaian	hiragana	スリッパ	-	surippa	sandal rumah	slippers
-pakaian	hiragana	エプロン	-	epuron	celemek	apron
-pakaian	hiragana	ハンカチ	-	hankachi	saputangan	handkerchief
-pakaian	hiragana	ピアス	-	piasu	anting	earrings
-pakaian	hiragana	ネックレス	-	nekkuresu	kalung	necklace
-pakaian	hiragana	ブレスレット	-	buresuretto	gelang	bracelet
-pakaian	hiragana	サングラス	-	sangurasu	kacamata hitam	sunglasses
-pakaian	hiragana	レインコート	-	reinkooto	jas hujan	raincoat
+pakaian	katakana	スーツ	-	suutsu	setelan jas	suit
+pakaian	katakana	パーカー	-	paakaa	hoodie	hoodie
+pakaian	katakana	ジーンズ	-	jiinzu	celana jeans	jeans
+pakaian	katakana	サンダル	-	sandaru	sandal	sandals
+pakaian	katakana	ブーツ	-	buutsu	sepatu bot	boots
+pakaian	katakana	スリッパ	-	surippa	sandal rumah	slippers
+pakaian	katakana	エプロン	-	epuron	celemek	apron
+pakaian	katakana	ハンカチ	-	hankachi	saputangan	handkerchief
+pakaian	katakana	ピアス	-	piasu	anting	earrings
+pakaian	katakana	ネックレス	-	nekkuresu	kalung	necklace
+pakaian	katakana	ブレスレット	-	buresuretto	gelang	bracelet
+pakaian	katakana	サングラス	-	sangurasu	kacamata hitam	sunglasses
+pakaian	katakana	レインコート	-	reinkooto	jas hujan	raincoat
 pekerjaan	hiragana	いしゃ	医者	isha	dokter	doctor
 pekerjaan	hiragana	かんごし	看護師	kangoshi	perawat	nurse
 pekerjaan	hiragana	はいしゃ	歯医者	haisha	dokter gigi	dentist
@@ -1177,3 +1225,475 @@ hobi/olahraga	hiragana	かんしょう	鑑賞	kanshou	apresiasi seni	appreciatio
 hobi/olahraga	hiragana	しあい	試合	shiai	pertandingan	match
 hobi/olahraga	hiragana	おうえん	応援	ouen	mendukung / sorak	cheering
 hobi/olahraga	hiragana	ゆうしょう	優勝	yuushou	juara	championship
+keluarga	hiragana	りょうしん	両親	ryoushin	orang tua	parents
+keluarga	hiragana	きょうだい	兄弟	kyoudai	saudara kandung	siblings
+keluarga	hiragana	しまい	姉妹	shimai	saudara perempuan	sisters
+keluarga	hiragana	ふうふ	夫婦	fuufu	suami istri	married couple
+keluarga	hiragana	おっと	夫	otto	suami	husband
+keluarga	hiragana	つま	妻	tsuma	istri	wife
+keluarga	hiragana	むすこ	息子	musuko	anak laki-laki	son
+keluarga	hiragana	むすめ	娘	musume	anak perempuan	daughter
+keluarga	hiragana	まご	孫	mago	cucu	grandchild
+keluarga	hiragana	おい	甥	oi	keponakan laki-laki	nephew
+keluarga	hiragana	めい	姪	mei	keponakan perempuan	niece
+keluarga	hiragana	しんせき	親戚	shinseki	kerabat	relative
+keluarga	hiragana	あかちゃん	赤ちゃん	akachan	bayi	baby
+keluarga	hiragana	おやこ	親子	oyako	orang tua dan anak	parent and child
+keluarga	hiragana	そふ	祖父	sofu	kakek (sendiri)	grandfather (humble)
+keluarga	hiragana	そぼ	祖母	sobo	nenek (sendiri)	grandmother (humble)
+keluarga	hiragana	はは	母	haha	ibu (sendiri)	mother (humble)
+keluarga	hiragana	ちち	父	chichi	ayah (sendiri)	father (humble)
+keluarga	hiragana	おにいさん	お兄さん	oniisan	kakak laki-laki (orang lain)	older brother (polite)
+keluarga	hiragana	おねえさん	お姉さん	oneesan	kakak perempuan (orang lain)	older sister (polite)
+keluarga	hiragana	ごしゅじん	ご主人	goshujin	suami (orang lain)	husband (polite)
+keluarga	hiragana	おくさん	奥さん	okusan	istri (orang lain)	wife (polite)
+keluarga	hiragana	ちょうなん	長男	chounan	putra sulung	eldest son
+keluarga	hiragana	ちょうじょ	長女	choujo	putri sulung	eldest daughter
+keluarga	hiragana	ふたご	双子	futago	kembar	twins
+kendaraan	hiragana	しんかんせん	新幹線	shinkansen	kereta cepat	bullet train
+kendaraan	hiragana	しょうぼうしゃ	消防車	shoubousha	mobil pemadam kebakaran	fire truck
+kendaraan	katakana	パトカー	-	patokaa	mobil polisi	police car
+kendaraan	katakana	ヨット	-	yotto	kapal layar	yacht
+kendaraan	katakana	フェリー	-	ferii	kapal feri	ferry
+kendaraan	hiragana	ろめんでんしゃ	路面電車	romendensha	trem	tram
+kendaraan	katakana	モノレール	-	monoreeru	monorel	monorail
+kendaraan	katakana	ロケット	-	roketto	roket	rocket
+kendaraan	hiragana	かもつれっしゃ	貨物列車	kamotsuressha	kereta barang	freight train
+kendaraan	hiragana	じどうしゃ	自動車	jidousha	mobil / kendaraan bermotor	automobile
+kendaraan	katakana	オートバイ	-	ootobai	sepeda motor	motorbike
+kendaraan	katakana	スクーター	-	sukuutaa	skuter	scooter
+tumbuhan	hiragana	はっぱ	葉っぱ	happa	daun	leaf
+tumbuhan	hiragana	ねっこ	根っこ	nekko	akar	root
+tumbuhan	hiragana	えだ	枝	eda	dahan / ranting	branch
+tumbuhan	hiragana	たね	種	tane	biji	seed
+tumbuhan	hiragana	うめ	梅	ume	bunga/buah plum	plum blossom
+tumbuhan	hiragana	つばき	椿	tsubaki	bunga kamelia	camellia
+tumbuhan	hiragana	ひまわり	向日葵	himawari	bunga matahari	sunflower
+tumbuhan	hiragana	ばら	薔薇	bara	mawar	rose
+tumbuhan	hiragana	ゆり	百合	yuri	bunga lili	lily
+tumbuhan	hiragana	もみじ	紅葉	momiji	daun maple musim gugur	autumn maple
+tumbuhan	hiragana	あさがお	朝顔	asagao	bunga morning glory	morning glory
+tumbuhan	hiragana	こけ	苔	koke	lumut	moss
+tumbuhan	hiragana	いね	稲	ine	padi	rice plant
+tumbuhan	hiragana	むぎ	麦	mugi	gandum	wheat / barley
+tumbuhan	hiragana	すぎ	杉	sugi	pohon cedar	cedar
+tumbuhan	hiragana	やなぎ	柳	yanagi	pohon willow	willow
+bencana	hiragana	つなみ	津波	tsunami	tsunami	tsunami
+bencana	hiragana	かじ	火事	kaji	kebakaran	fire
+bencana	hiragana	こうずい	洪水	kouzui	banjir	flood
+bencana	hiragana	ふんか	噴火	funka	letusan gunung berapi	volcanic eruption
+bencana	hiragana	どしゃくずれ	土砂崩れ	doshakuzure	tanah longsor	landslide
+bencana	hiragana	なだれ	雪崩	nadare	longsor salju	avalanche
+bencana	hiragana	かんばつ	干ばつ	kanbatsu	kekeringan	drought
+bencana	hiragana	おおあめ	大雨	ooame	hujan lebat	heavy rain
+bencana	hiragana	おおゆき	大雪	ooyuki	salju lebat	heavy snow
+bencana	hiragana	ぼうふう	暴風	boufuu	angin kencang / badai	gale / storm
+bencana	hiragana	たつまき	竜巻	tatsumaki	puting beliung	tornado
+bencana	hiragana	ひなん	避難	hinan	evakuasi	evacuation
+bencana	hiragana	ひなんじょ	避難所	hinanjo	tempat pengungsian	evacuation shelter
+bencana	hiragana	ていでん	停電	teiden	pemadaman listrik	power outage
+bencana	hiragana	だんすい	断水	dansui	pemutusan air	water outage
+bencana	hiragana	よしん	余震	yoshin	gempa susulan	aftershock
+bencana	hiragana	さいがい	災害	saigai	bencana alam	disaster
+bencana	hiragana	きゅうじょ	救助	kyuujo	penyelamatan	rescue
+bencana	hiragana	ひがい	被害	higai	kerusakan / korban	damage
+kesehatan	hiragana	はなみず	鼻水	hanamizu	ingus / pilek	runny nose
+kesehatan	hiragana	けんさ	検査	kensa	tes / cek kesehatan	checkup / test
+kesehatan	hiragana	めまい	眩暈	memai	pusing / vertigo	dizziness
+kesehatan	hiragana	はきけ	吐き気	hakike	mual	nausea
+kesehatan	hiragana	べんぴ	便秘	benpi	sembelit	constipation
+kesehatan	hiragana	げり	下痢	geri	diare	diarrhea
+kesehatan	katakana	ワクチン	-	wakuchin	vaksin	vaccine
+kesehatan	katakana	ビタミン	-	bitamin	vitamin	vitamin
+kesehatan	hiragana	ばんそうこう	絆創膏	bansoukou	plester luka	adhesive bandage
+kesehatan	hiragana	かいふく	回復	kaifuku	pemulihan	recovery
+kesehatan	hiragana	よぼう	予防	yobou	pencegahan	prevention
+sekolah/belajar	hiragana	きょうかしょ	教科書	kyoukasho	buku pelajaran	textbook
+sekolah/belajar	hiragana	たいいくかん	体育館	taiikukan	gedung olahraga	gymnasium
+sekolah/belajar	hiragana	さんすう	算数	sansuu	matematika dasar	arithmetic
+sekolah/belajar	hiragana	ふくしゅう	復習	fukushuu	mengulang pelajaran	review
+sekolah/belajar	hiragana	よしゅう	予習	yoshuu	persiapan pelajaran	preparation
+sekolah/belajar	hiragana	しつもん	質問	shitsumon	pertanyaan	question
+sekolah/belajar	hiragana	こたえ	答え	kotae	jawaban	answer
+sekolah/belajar	hiragana	もんだい	問題	mondai	soal / masalah	problem / question
+tubuh	hiragana	ひげ	髭	hige	jenggot / kumis	beard / mustache
+pakaian	hiragana	したぎ	下着	shitagi	pakaian dalam	underwear
+pakaian	katakana	パジャマ	-	pajama	piyama	pajamas
+pakaian	hiragana	みずぎ	水着	mizugi	baju renang	swimsuit
+pakaian	katakana	スニーカー	-	suniikaa	sepatu kets	sneakers
+pakaian	katakana	ワンピース	-	wanpiisu	gaun terusan	one-piece dress
+pakaian	katakana	ブラウス	-	burausu	blus	blouse
+pakaian	katakana	ベスト	-	besuto	rompi	vest
+pakaian	hiragana	ながそで	長袖	nagasode	lengan panjang	long sleeves
+pakaian	hiragana	はんそで	半袖	hansode	lengan pendek	short sleeves
+pakaian	katakana	ボタン	-	botan	kancing	button
+pakaian	katakana	ポケット	-	poketto	saku / kantong	pocket
+makanan/minuman	hiragana	す	酢	su	cuka	vinegar
+makanan/minuman	hiragana	だいこん	大根	daikon	lobak putih	daikon radish
+makanan/minuman	hiragana	きゅうり	胡瓜	kyuuri	mentimun	cucumber
+makanan/minuman	katakana	レタス	-	retasu	selada	lettuce
+makanan/minuman	hiragana	なす	茄子	nasu	terong	eggplant
+makanan/minuman	hiragana	こうちゃ	紅茶	koucha	teh hitam	black tea
+tempat	katakana	モスク	-	mosuku	masjid	mosque
+tempat	hiragana	えいがかん	映画館	eigakan	bioskop	movie theater
+tempat	hiragana	げきじょう	劇場	gekijou	teater	theater
+tempat	hiragana	たいしかん	大使館	taishikan	kedutaan besar	embassy
+tempat	hiragana	しやくしょ	市役所	shiyakusho	balai kota	city hall
+tempat	hiragana	しょうぼうしょ	消防署	shoubousho	kantor pemadam kebakaran	fire station
+tempat	hiragana	ちゅうしゃじょう	駐車場	chuushajou	tempat parkir	parking lot
+tempat	hiragana	がそりんすたんど	ガソリンスタンド	gasorinsutando	SPBU / pom bensin	gas station
+tempat	hiragana	おんせん	温泉	onsen	pemandian air panas	hot spring
+tempat	hiragana	かいがん	海岸	kaigan	pesisir / pantai	coast / beach
+tempat	hiragana	おか	丘	oka	bukit	hill
+tempat	hiragana	どうくつ	洞窟	doukutsu	gua	cave
+waktu	hiragana	おととし	一昨年	ototoshi	dua tahun lalu	two years ago
+waktu	hiragana	さらいねん	再来年	sarainen	dua tahun lagi	two years from now
+waktu	hiragana	へいじつ	平日	heijitsu	hari kerja	weekday
+waktu	hiragana	しゅくじつ	祝日	shukujitsu	hari libur nasional	national holiday
+waktu	hiragana	せいき	世紀	seiki	abad	century
+waktu	hiragana	しょうご	正午	shougo	tengah hari	noon
+waktu	hiragana	まよなか	真夜中	mayonaka	tengah malam	midnight
+waktu	hiragana	よあけ	夜明け	yoake	fajar / subuh	dawn
+pekerjaan	hiragana	かがくしゃ	科学者	kagakusha	ilmuwan	scientist
+pekerjaan	hiragana	ちょうりし	調理師	chourishi	koki	chef / cook
+pekerjaan	katakana	パイロット	-	pairotto	pilot	pilot
+pekerjaan	katakana	デザイナー	-	dezainaa	desainer	designer
+pekerjaan	katakana	プログラマー	-	puroguramaa	pemrogram	programmer
+pekerjaan	katakana	カメラマン	-	kameraman	fotografer	photographer
+pekerjaan	katakana	ジャーナリスト	-	jaanarisuto	jurnalis	journalist
+pekerjaan	hiragana	つうやく	通訳	tsuuyaku	penerjemah lisan	interpreter
+kata kerja	hiragana	おる	折る	oru	melipat / mematahkan	to fold / break
+kata kerja	hiragana	むすぶ	結ぶ	musubu	mengikat	to tie
+kata kerja	hiragana	ほどく	解く	hodoku	melepas ikatan	to untie
+kata kerja	hiragana	はじまる	始まる	hajimaru	dimulai	to begin
+kata kerja	hiragana	うえる	植える	ueru	menanam	to plant
+kata kerja	hiragana	やく	焼く	yaku	membakar / memanggang	to bake / grill
+kata kerja	hiragana	にる	煮る	niru	merebus	to boil / simmer
+kata kerja	hiragana	いためる	炒める	itameru	menumis	to stir-fry
+kata kerja	hiragana	わかす	沸かす	wakasu	mendidihkan (air)	to boil water
+kata kerja	hiragana	ひやす	冷やす	hiyasu	mendinginkan	to chill / cool
+kata kerja	hiragana	あたためる	温める	atatameru	menghangatkan	to warm up
+kata kerja	hiragana	はかる	測る	hakaru	mengukur	to measure
+kata kerja	hiragana	かぞえる	数える	kazoeru	menghitung	to count
+kata kerja	hiragana	うたがう	疑う	utagau	meragukan	to doubt
+kata kerja	hiragana	ねがう	願う	negau	berharap / memohon	to wish
+kata kerja	hiragana	しかる	叱る	shikaru	memarahi	to scold
+kata kerja	hiragana	あやまる	謝る	ayamaru	meminta maaf	to apologize
+kata kerja	hiragana	ゆるす	許す	yurusu	memaafkan / mengizinkan	to forgive / allow
+kata kerja	hiragana	さそぐ	誘う	sasou	mengajak	to invite
+kata kerja	hiragana	ことわる	断る	kotowaru	menolak	to refuse
+kata kerja	hiragana	わたす	渡す	watasu	menyerahkan	to hand over
+kata kerja	hiragana	とどける	届ける	todokeru	mengantarkan	to deliver
+kata kerja	hiragana	ためす	試す	tamesu	mencoba	to try / test
+kata kerja	hiragana	おもいだす	思い出す	omoidasu	teringat kembali	to recall
+kata sifat	hiragana	うるさい	五月蝿い	urusai	berisik	noisy
+kata sifat	hiragana	まじめ	真面目	majime	serius / tekun	serious / diligent
+kata sifat	hiragana	きびしい	厳しい	kibishii	tegas / ketat	strict
+kata sifat	hiragana	さびしい	寂しい	sabishii	kesepian	lonely
+kata sifat	hiragana	はずかしい	恥ずかしい	hazukashii	malu	embarrassed
+kata sifat	hiragana	うらやましい	羨ましい	urayamashii	iri / cemburu	envious
+kata sifat	hiragana	すばらしい	素晴らしい	subarashii	luar biasa	wonderful
+kata sifat	hiragana	めずらしい	珍しい	mezurashii	langka / jarang	rare / unusual
+kata sifat	hiragana	しおからい	塩辛い	shiokarai	asin	salty
+kata sifat	hiragana	つよい	強い	tsuyoi	kuat	strong
+kata sifat	hiragana	よわい	弱い	yowai	lemah	weak
+kata sifat	hiragana	ただしい	正しい	tadashii	benar	correct
+benda	hiragana	くし	櫛	kushi	sisir	comb
+benda	hiragana	ふとん	布団	futon	kasur lipat Jepang	futon
+benda	katakana	カーテン	-	kaaten	gorden / tirai	curtain
+benda	hiragana	せんぷうき	扇風機	senpuuki	kipas angin	electric fan
+benda	hiragana	そうじき	掃除機	soujiki	penyedot debu	vacuum cleaner
+benda	hiragana	でんしれんじ	電子レンジ	denshirenji	microwave	microwave
+benda	hiragana	すいはんき	炊飯器	suihanki	penanak nasi	rice cooker
+benda	hiragana	まないた	俎板	manaita	talenan	cutting board
+benda	katakana	スプーン	-	supuun	sendok	spoon
+benda	katakana	フォーク	-	fooku	garpu	fork
+benda	hiragana	うでどけい	腕時計	udedokei	jam tangan	wristwatch
+benda	hiragana	じゅうでんき	充電器	juudenki	pengisi daya (charger)	charger
+benda	hiragana	でんきゅう	電球	denkyuu	bola lampu	light bulb
+benda	hiragana	じょうぎ	定規	jougi	penggaris	ruler
+dasar	hiragana	おやすみ	-	oyasumi	selamat tidur	good night
+dasar	hiragana	おかえり	-	okaeri	selamat datang kembali	welcome home
+dasar	hiragana	もちろんです	-	mochirondesu	tentu saja	of course
+dasar	hiragana	きっと	-	kitto	pasti	surely
+dasar	hiragana	ずっと	-	zutto	selalu / jauh lebih	all the time / much
+dasar	hiragana	もうすぐ	-	mousugu	sebentar lagi	soon
+dasar	hiragana	ようやく	-	youyaku	akhirnya	finally
+dasar	hiragana	いつのまにか	-	itsunomanika	tanpa disadari	before one knows it
+dasar	hiragana	めったに	-	mettani	jarang sekali	rarely
+dasar	hiragana	ぜったいに	絶対に	zettaini	pasti / mutlak	absolutely
+arah/posisi	hiragana	むかい	向かい	mukai	seberang	opposite / across
+arah/posisi	hiragana	うらがわ	裏側	uragawa	sisi belakang	back side
+arah/posisi	hiragana	おもてがわ	表側	omotegawa	sisi depan	front side
+arah/posisi	hiragana	うちがわ	内側	uchigawa	sisi dalam	inside
+arah/posisi	hiragana	そとがわ	外側	sotogawa	sisi luar	outside
+arah/posisi	hiragana	すきま	隙間	sukima	celah	gap
+hobi/olahraga	katakana	バスケットボール	-	basukettobooru	bola basket	basketball
+hobi/olahraga	hiragana	すもう	相撲	sumou	sumo	sumo
+hobi/olahraga	katakana	マラソン	-	marason	maraton	marathon
+hobi/olahraga	katakana	ジョギング	-	jogingu	joging	jogging
+hobi/olahraga	katakana	サイクリング	-	saikuringu	bersepeda	cycling
+hobi/olahraga	hiragana	りょこう	旅行	ryokou	bepergian / wisata	travel
+hobi/olahraga	hiragana	しょどう	書道	shodou	kaligrafi Jepang	calligraphy
+warna	hiragana	きみどり	黄緑	kimidori	hijau kekuningan	yellow-green
+warna	hiragana	だいだいいろ	橙色	daidaiiro	oranye	orange
+warna	katakana	ベージュ	-	beeju	krem / beige	beige
+warna	hiragana	とうめい	透明	toumei	transparan	transparent
+kata kerja	hiragana	あずかる	預かる	azukaru	menitipkan / menjaga	to keep / look after
+kata kerja	hiragana	あずける	預ける	azukeru	menitipkan (ke orang)	to entrust / deposit
+kata kerja	hiragana	あきらめる	諦める	akirameru	menyerah	to give up
+kata kerja	hiragana	あきる	飽きる	akiru	bosan	to get tired of
+kata kerja	hiragana	あばれる	暴れる	abareru	mengamuk	to rage / act violently
+kata kerja	hiragana	あふれ出す	溢れ出す	afuredasu	meluap keluar	to overflow
+kata kerja	hiragana	あまえる	甘える	amaeru	bermanja-manja	to depend on
+kata kerja	hiragana	あわせる	合わせる	awaseru	menyesuaikan / menggabungkan	to match / combine
+kata kerja	hiragana	あわてる	慌てる	awateru	panik / tergesa-gesa	to panic / rush
+kata kerja	hiragana	いかす	活かす	ikasu	memanfaatkan	to make the most of
+kata kerja	hiragana	いじめる	苛める	ijimeru	merundung / menggoda	to bully / tease
+kata kerja	hiragana	いだく	抱く	idaku	memiliki (perasaan/cita-cita)	to hold / cherish
+kata kerja	hiragana	いばる	威張る	ibaru	menyombongkan diri	to boast / be arrogant
+kata kerja	hiragana	いわう	祝う	iwau	merayakan	to celebrate
+kata kerja	hiragana	うかがう	伺う	ukagau	bertanya / berkunjung (sopan)	to ask / visit (humble)
+kata kerja	hiragana	うけもつ	受け持つ	ukemotsu	bertanggung jawab atas	to be in charge of
+kata kerja	hiragana	うなずく	頷く	unazuku	mengangguk	to nod
+kata kerja	hiragana	うらむ	恨む	uramu	mendendam / membenci	to resent
+kata kerja	hiragana	おいつく	追い付く	oitsuku	mengejar / menyusul	to catch up with
+kata kerja	hiragana	おいこす	追い越す	oikosu	mendahului / menyalip	to overtake
+kata kerja	hiragana	おかす	犯す	okasu	melakukan (kejahatan/kesalahan)	to commit
+kata kerja	hiragana	おぎなう	補う	oginau	melengkapi / menutupi kekurangan	to supplement / make up for
+kata kerja	hiragana	おさめる	収める	osameru	memperoleh / memasukkan	to obtain / store
+kata kerja	hiragana	おしむ	惜しむ	oshimu	menyesalkan / menyayangi	to regret / spare
+kata kerja	hiragana	おそる	恐れる	osoreru	takut akan	to fear
+kata kerja	hiragana	おちつく	落ち着く	ochitsuku	tenang / menetap	to calm down / settle
+kata kerja	hiragana	おどろかす	驚かす	odorokasu	mengejutkan	to surprise
+kata kerja	hiragana	おぼれる	溺れる	oboreru	tenggelam	to drown
+kata kerja	hiragana	おもいこむ	思い込む	omoikomu	berasumsi / yakin benar	to assume / be convinced
+kata kerja	hiragana	かかげる	掲げる	kakageru	mengangkat / memasang (spanduk/tujuan)	to raise / put up
+kata kerja	hiragana	かかわる	関わる	kakawaru	terkait dengan	to be involved in
+kata kerja	hiragana	かぎる	限る	kagiru	membatasi	to limit / restrict
+kata kerja	hiragana	かくす	隠す	kakusu	menyembunyikan	to hide
+kata kerja	hiragana	かけあう	掛け合う	kakeau	bernegosiasi	to negotiate
+kata kerja	hiragana	かさねる	重ねる	kasaneru	menumpuk / mengulang	to pile up / repeat
+kata kerja	hiragana	かたむく	傾く	katamuku	miring / condong	to lean / tilt
+kata kerja	hiragana	かなう	叶う	kanau	terkabul / terwujud	to come true
+kata kerja	hiragana	かじる	齧る	kajiru	menggigit / menggerogoti	to gnaw / nibble
+kata kerja	hiragana	かまう	構う	kamau	peduli / mengurusi	to mind / care about
+kata kerja	hiragana	きづく	気付く	kizuku	menyadari	to notice / realize
+kata kerja	hiragana	きずく	築く	kizuku	membangun (reputasi/hubungan)	to build / establish
+kata kerja	hiragana	きそいあう	競い合う	kisoiau	saling bersaing	to compete with each other
+kata kerja	hiragana	きたえる	鍛える	kitaeru	melatih / menempa	to train / forge
+kata kerja	hiragana	くやむ	悔やむ	kuyamu	menyesali	to regret / mourn
+kata kerja	hiragana	くりかえす	繰り返す	kurikaesu	mengulang-ulang	to repeat
+kata kerja	hiragana	くるしむ	苦しむ	kurushimu	menderita	to suffer
+kata kerja	hiragana	けずる	削る	kezuru	meraut / memangkas	to shave / cut down
+kata kerja	hiragana	けむる	煙る	kemuru	berasap / berkabut	to be smoky / hazy
+kata kerja	hiragana	こころみる	試みる	kokoromiru	mencoba (upaya)	to attempt
+kata kerja	hiragana	ことなる	異なる	kotonaru	berbeda	to differ
+kata kerja	hiragana	こぼす	こぼす	kobosu	menumpahkan / mengeluh	to spill / grumble
+kata kerja	hiragana	こぼれる	零れる	koboreru	tumpah	to spill over
+kata kerja	hiragana	さからう	逆らう	sakarau	melawan / menentang	to oppose / defy
+kata kerja	hiragana	ささえる	支える	sasaeru	menopang / mendukung	to support
+kata kerja	hiragana	さだめる	定める	sadameru	menetapkan	to establish / stipulate
+kata kerja	hiragana	さます	冷ます	samasu	mendinginkan (suhu)	to let cool
+kata kerja	hiragana	さわぐ	騒ぐ	sawagu	membuat keributan	to make noise / fuss
+kata kerja	hiragana	しあげる	仕上げる	shiageru	menyelesaikan (akhir)	to finish up
+kata kerja	hiragana	したかう	従う	shitagau	mematuhi / mengikuti	to obey / follow
+kata kerja	hiragana	しばる	縛る	shibaru	mengikat erat	to tie up / bind
+kata kerja	hiragana	しぼる	絞る	shiboru	memeras	to squeeze / wring
+kata kerja	hiragana	すぎさる	過ぎ去る	sugisaru	berlalu	to pass by
+kata kerja	hiragana	すぐれる	優れる	sugureru	unggul / cemerlang	to excel / be superior
+kata kerja	hiragana	すくう	救う	sukuu	menyelamatkan	to rescue / save
+kata kerja	hiragana	すすめる	勧める	susumeru	menyarankan / merekomendasikan	to recommend / advise
+kata kerja	hiragana	すませる	済ませる	sumaseru	menyelesaikan	to finish / get done
+kata kerja	hiragana	せめる	攻める	semeru	menyerang	to attack
+kata kerja	hiragana	そそぐ	注ぐ	sosogu	menuangkan / mencurahkan	to pour / devote
+kata kerja	hiragana	そなえる	備える	sonaeru	mempersiapkan / melengkapi	to prepare / equip
+kata kerja	hiragana	そむく	背く	somuku	mengkhianati / menentang	to go against / disobey
+kata kerja	hiragana	たえる	耐える	taeru	menahan / bertahan	to endure / bear
+kata kerja	hiragana	たがやす	耕す	tagayasu	membajak / mengolah tanah	to cultivate / plow
+kata kerja	hiragana	たくわえる	蓄える	takuwaeru	menimbun / menabung	to store up / save
+kata kerja	hiragana	たずねる	尋ねる	tazuneru	bertanya	to ask / inquire
+kata kerja	hiragana	たっする	達する	tassuru	mencapai	to reach / attain
+kata kerja	hiragana	たとえる	例える	tatoeru	mengibaratkan	to compare / liken
+kata kerja	hiragana	たもつ	保つ	tamotsu	menjaga / mempertahankan	to maintain / keep
+kata kerja	hiragana	たよる	頼る	tayoru	mengandalkan	to rely on
+kata sifat	hiragana	あきらか	明らか	akiraka	jelas / terang	clear / obvious
+kata sifat	hiragana	あたたか	暖か	atataka	hangat (suhu/sikap)	warm
+kata sifat	hiragana	あざやか	鮮やか	azayaka	cerah / mencolok / lihai	vivid / brilliant
+kata sifat	hiragana	いさぎよい	潔い	isagiyoi	jantan / sportif	manly / graceful
+kata sifat	hiragana	うつくしい	美しい	utsukushii	indah / cantik	beautiful
+kata sifat	hiragana	おだやか	穏やか	odayaka	tenang / damai	calm / gentle
+kata sifat	hiragana	おろか	愚か	oroka	bodoh / dungu	foolish
+kata sifat	hiragana	かしこい	賢い	kashikoi	pintar / bijak	wise / clever
+kata sifat	hiragana	かすか	微か	kasuka	samar-samar	faint / dim
+kata sifat	hiragana	かたくな	頑な	katakuna	keras kepala	stubborn
+kata sifat	hiragana	きみょう	奇妙	kimyou	aneh / ganjil	strange / weird
+kata sifat	hiragana	きちょう	貴重	kichou	berharga	precious / valuable
+kata sifat	hiragana	きよらか	清らか	kiyoraka	suci / murni	pure / clean
+kata sifat	hiragana	くやしい	悔しい	kuyashii	kesal / menyesal	vexing / frustrating
+kata sifat	hiragana	けわしい	険しい	kewashii	curam / terjal	steep / grim
+kata sifat	hiragana	ごうか	豪華	gouka	mewah / megah	luxurious
+kata sifat	hiragana	こまかい	細かい	komakai	kecil-kecil / rinci	fine / detailed
+kata sifat	hiragana	さいわい	幸い	saiwai	beruntung	fortunate / lucky
+kata sifat	hiragana	しつこい	執拗い	shitsukoi	gigih / cerewet	persistent / pushy
+kata sifat	hiragana	しゃく	癪	shaku	menjengkelkan	irritating
+kata sifat	hiragana	しんけん	真剣	shinken	sungguh-sungguh	serious / earnest
+kata sifat	hiragana	すなお	素直	sunao	patuh / jujur	obedient / honest
+kata sifat	hiragana	そっちょく	率直	sotchoku	terus terang	frank / candid
+kata sifat	hiragana	たやすい	容易い	tayasui	mudah sekali	easy
+kata sifat	hiragana	なだらか	なだらか	nadaraka	landai / lembut	gentle slope
+kata sifat	hiragana	にぶい	鈍い	nibui	tumpul / lamban	dull / blunt
+kata sifat	hiragana	のんき	呑気	nonki	santai / masa bodoh	carefree
+kata sifat	hiragana	はげしい	激しい	hageshii	hebat / ganas / deras	intense / violent
+kata sifat	hiragana	まずしい	貧しい	mazushii	miskin	poor
+kata sifat	hiragana	むじゃき	無邪気	mujaki	polos / lugu	innocent
+kata sifat	hiragana	めいかく	明確	meikaku	tegas / jelas	clear / distinct
+kata sifat	hiragana	やっかい	厄介	yakkai	merepotkan	troublesome
+kata sifat	hiragana	ゆうきある	勇気ある	yuukiaru	berani	courageous
+benda	hiragana	きばん	基盤	kiban	fondasi / basis	foundation / base
+benda	hiragana	きろく	記録	kiroku	catatan / rekor	record
+benda	hiragana	くふう	工夫	kufuu	akal / inovasi / cara kreatif	device / ingenuity
+benda	hiragana	けいき	景気	keiki	kondisi ekonomi	economic condition
+benda	hiragana	けっか	結果	kekka	hasil	result
+benda	hiragana	けんり	権利	kenri	hak	right / privilege
+benda	hiragana	こうか	効果	kouka	efek / dampak	effect
+benda	hiragana	こうくう	航空	koukuu	penerbangan	aviation
+benda	hiragana	こうぞう	構造	kouzou	struktur	structure
+benda	hiragana	ざいさん	財産	zaisan	harta / aset	property / asset
+benda	hiragana	ざいりょう	材料	zairyou	bahan	ingredient / material
+benda	hiragana	しげん	資源	shigen	sumber daya	resources
+benda	hiragana	しすう	指数	shisuu	indeks	index
+benda	hiragana	しせつ	施設	shisetsu	fasilitas	facility
+benda	hiragana	しゅだん	手段	shudan	cara / sarana	means / method
+benda	hiragana	しょうこ	証拠	shouko	bukti	evidence / proof
+benda	hiragana	じょうけん	条件	jouken	syarat / kondisi	condition / term
+benda	hiragana	じょうたい	状態	joutai	keadaan / status	state / condition
+benda	hiragana	じょうほう	情報	jouhou	informasi	information
+benda	hiragana	しんらい	信頼	shinrai	kepercayaan	trust / reliability
+benda	hiragana	せいさく	政策	seisaku	kebijakan	policy
+benda	hiragana	せいさん	生産	seisan	produksi	production
+benda	hiragana	せいど	制度	seido	sistem / institusi	system / institution
+benda	hiragana	せきにん	責任	sekinin	tanggung jawab	responsibility
+benda	hiragana	せつび	設備	setsubi	peralatan / instalasi	equipment / facility
+benda	hiragana	せんきょ	選挙	senkyo	pemilihan umum	election
+benda	hiragana	そしき	組織	soshiki	organisasi	organization
+benda	hiragana	そんがい	損害	songai	kerugian	damage / loss
+benda	hiragana	たいさく	対策	taisaku	tindakan penanggulangan	countermeasure
+benda	hiragana	たいど	態度	taido	sikap	attitude
+benda	hiragana	たねほん	種本	tanehon	buku sumber	source book
+benda	hiragana	ちしき	知識	chishiki	pengetahuan	knowledge
+benda	hiragana	ちゅうもん	注文	chuumon	pesanan	order
+benda	hiragana	ちょうさ	調査	chousa	survei / investigasi	survey / investigation
+benda	hiragana	つうか	通貨	tsuuka	mata uang	currency
+benda	hiragana	ていあん	提案	teian	usulan / proposal	proposal
+benda	hiragana	ていど	程度	teido	tingkat / derajat	degree / extent
+benda	hiragana	てつづき	手続き	tetsuzuki	prosedur	procedure
+benda	hiragana	でんとう	伝統	dentou	tradisi	tradition
+benda	hiragana	とうひょう	投票	touhyou	pemungutan suara	voting
+benda	hiragana	とくちょう	特徴	tokuchou	ciri khas	characteristic
+benda	hiragana	どりょく	努力	doryoku	usaha / upaya	effort
+benda	hiragana	ないよう	内容	naiyou	isi / konten	content
+benda	hiragana	のうりょく	能力	nouryoku	kemampuan	ability
+benda	hiragana	はっけん	発見	hakken	penemuan	discovery
+benda	hiragana	はつめい	発明	hatsumei	ciptaan / invensi	invention
+benda	hiragana	はんだん	判断	handan	keputusan / penilaian	judgment
+benda	hiragana	ひよう	費用	hiyou	biaya	cost / expense
+benda	hiragana	ひょうか	評価	hyouka	evaluasi / penilaian	evaluation
+benda	hiragana	ひょうげん	表現	hyougen	ekspresi / ungkapan	expression
+benda	hiragana	ひんしつ	品質	hinshitsu	kualitas	quality
+benda	hiragana	ふたん	負担	futan	beban	burden
+benda	hiragana	ぶんか	文化	bunka	budaya	culture
+benda	hiragana	ぶんや	分野	bunya	bidang / disiplin ilmu	field / area
+benda	hiragana	へいきん	平均	heikin	rata-rata	average
+benda	hiragana	へいわ	平和	heiwa	perdamaian	peace
+benda	hiragana	ほうしん	方針	houshin	haluan / kebijakan	policy / course
+benda	hiragana	ほうほう	方法	houhou	metode / cara	method
+benda	hiragana	ほうりつ	法律	houritsu	hukum / undang-undang	law
+benda	hiragana	ぼうえき	貿易	boueki	perdagangan internasional	foreign trade
+dasar	hiragana	あらかじめ	予め	arakajime	sebelumnya / terlebih dahulu	in advance
+dasar	hiragana	いっさい	一切	issai	sama sekali / seluruhnya	entirely / at all
+dasar	hiragana	いっぽう	一方	ippou	di sisi lain	on the other hand
+dasar	hiragana	いわゆる	-	iwayuru	yang disebut / konon	so-called
+dasar	hiragana	おかげで	-	okagede	berkat	thanks to
+dasar	hiragana	おそらく	恐らく	osoraku	barangkali / mungkin	perhaps
+dasar	hiragana	かえって	却って	kaette	sebaliknya / malah	on the contrary
+dasar	hiragana	からには	-	karaniha	karena sudah	now that
+dasar	hiragana	くせに	-	kuseni	padahal	even though
+dasar	hiragana	けっきょく	結局	kekkyoku	pada akhirnya	after all / eventually
+dasar	hiragana	さぞ	-	sazo	pasti sangat	surely / I bet
+dasar	hiragana	さっそく	早速	sassoku	segera / langsung	at once / immediately
+dasar	hiragana	ざるをえない	-	zaruwoenai	terpaksa / mau tidak mau	cannot help but
+dasar	hiragana	したがって	従って	shitagatte	oleh sebab itu	consequently
+dasar	hiragana	じつに	実に	jitsuni	sungguh / benar-benar	truly / really
+dasar	hiragana	しばらく	暫く	shibaraku	sebentar / beberapa saat	for a while
+dasar	hiragana	すくなくとも	少なくとも	sukunakutomo	setidaknya / paling tidak	at least
+dasar	hiragana	すでに	既に	sudeni	sudah / telah	already
+dasar	hiragana	せめて	-	semete	paling tidak	at least
+dasar	hiragana	そっと	-	sotto	diam-diam / pelan-pelan	softly / quietly
+dasar	hiragana	そのまま	-	sonomama	apa adanya / tetap begitu	as it is
+dasar	hiragana	それほど	-	sorehodo	tidak begitu / sebegitu	that much
+dasar	hiragana	たいてい	大抵	taitei	biasanya / umumnya	mostly / usually
+dasar	hiragana	たちまち	忽ち	tachimachi	seketika	in an instant
+dasar	hiragana	たびたび	度々	tabitabi	sering kali	repeatedly / often
+dasar	hiragana	たまたま	偶々	tamatama	kebetulan	by chance
+dasar	hiragana	つぎつぎ	次々	tsugitsugi	berturut-turut	one after another
+dasar	hiragana	どうしても	-	doushitemo	bagaimanapun juga	no matter what
+dasar	hiragana	どうせ	-	douse	lagipula / toh	anyway
+dasar	hiragana	とうてい	到底	toutei	sama sekali tidak mungkin	possibly (not)
+dasar	hiragana	とかく	-	tokaku	cenderung / serba	apt to
+dasar	hiragana	ともかく	-	tomokaku	bagaimanapun / pokoknya	anyhow
+dasar	hiragana	なにより	何より	naniyori	yang paling utama	above all
+dasar	hiragana	なんとしても	何としても	nantoshitemo	dengan cara apa pun	at any cost
+dasar	hiragana	にしろう	-	nishiro	meskipun	even if
+dasar	hiragana	ばかりか	-	bakarika	tidak hanya... tetapi juga	not only... but also
+dasar	hiragana	はたして	果たして	hatashite	ternyata / sungguhkah	as expected / really
+dasar	hiragana	ふいに	不意に	fuini	tiba-tiba / tak terduga	suddenly / unexpectedly
+dasar	hiragana	まさか	-	masaka	masa sih / tidak mungkin	no way / by no means
+dasar	hiragana	まもなく	間もなく	mamonaku	sebentar lagi	soon / shortly
+dasar	hiragana	むしろ	-	mushiro	justru / lebih baik	rather
+dasar	hiragana	めっきり	-	mekkiri	drastis / mencolok (perubahan)	remarkably
+dasar	hiragana	もっぱら	専ら	moppara	terutama / semata-mata	chiefly / exclusively
+dasar	hiragana	もっとも	尤も	mottomo	wajar / memang masuk akal	reasonable / although
+dasar	hiragana	わざわざ	-	wazawaza	sengaja / repot-repot	expressly / specially
+makanan/minuman	hiragana	おべんとう	お弁当	obentou	bekal makanan	bento lunch box
+makanan/minuman	hiragana	やきとり	焼き鳥	yakitori	sate ayam Jepang	grilled chicken skewer
+makanan/minuman	hiragana	たこやき	たこ焼き	takoyaki	takoyaki	octopus balls
+makanan/minuman	hiragana	おこのみやき	お好み焼き	okonomiyaki	panekuk gurih Jepang	savory pancake
+makanan/minuman	hiragana	とんかつ	豚カツ	tonkatsu	daging babi goreng tepung	pork cutlet
+makanan/minuman	hiragana	ちゃはん	チャーハン	chaahan	nasi goreng	fried rice
+makanan/minuman	hiragana	つけもの	漬物	tsukemono	acar Jepang	pickled vegetables
+makanan/minuman	hiragana	だんご	団子	dango	kue bola ketan	sweet dumpling
+makanan/minuman	hiragana	たいやき	鯛焼き	taiyaki	kue ikan isi kacang merah	fish-shaped cake
+makanan/minuman	hiragana	まっちゃ	抹茶	matcha	teh hijau bubuk	matcha green tea
+makanan/minuman	hiragana	むぎちゃ	麦茶	mugicha	teh jelai	barley tea
+makanan/minuman	hiragana	にほんしゅ	日本酒	nihonshu	sake Jepang	Japanese sake
+makanan/minuman	katakana	ステーキ	-	suteeki	steik	steak
+makanan/minuman	katakana	アイスクリーム	-	aisukuriimu	es krim	ice cream
+waktu	hiragana	しゅうかん	週間	shuukan	jangka waktu minggu	weeks (duration)
+waktu	hiragana	かげつ	ヶ月	kagetsu	jangka waktu bulan	months (duration)
+waktu	hiragana	ねんかん	年間	nenkan	jangka waktu tahun	years (duration)
+waktu	hiragana	じだい	時代	jidai	era / zaman	era / period
+waktu	hiragana	きせつ	季節	kisetsu	musim	season
+waktu	hiragana	しゅんかん	瞬間	shunkan	sekejap / momen	moment / instant
+waktu	hiragana	いっしゅん	一瞬	isshun	sesaat	split second
+waktu	hiragana	えいえん	永遠	eien	keabadian	eternity
+waktu	hiragana	げんざい	現在	genzai	masa kini / sekarang	present
+waktu	hiragana	みらい	未来	mirai	masa depan	future
+waktu	hiragana	しめきり	締め切り	shimekiri	batas akhir	deadline / cutoff
+waktu	hiragana	えんき	延期	enki	penundaan	postponement
+tempat	hiragana	てつどう	鉄道	tetsudou	jalur kereta api	railway
+tempat	hiragana	こうさてん	交差点	kousaten	persimpangan jalan	intersection
+tempat	hiragana	おうだんほどう	横断歩道	oudanhodou	zebra cross	crosswalk
+tempat	hiragana	しんごう	信号	shingou	lampu lalu lintas	traffic light
+tempat	hiragana	ほどうきょう	歩道橋	hodoukyou	jembatan penyeberangan	pedestrian bridge
+tempat	hiragana	こうばん	交番	kouban	pos polisi	police box
+tempat	hiragana	そうこ	倉庫	souko	gudang	warehouse
+tempat	hiragana	のうじょう	農場	noujou	pertanian / ladang	farm
+tempat	hiragana	ぼくじょう	牧場	bokujou	peternakan	ranch / pasture
+tempat	hiragana	へいや	平野	heiya	dataran rendah	plain
+tempat	hiragana	さんみゃく	山脈	sanmyaku	pegunungan	mountain range
+tempat	hiragana	はんとう	半島	hantou	semenanjung	peninsula
+tempat	hiragana	かいきょう	海峡	kaikyou	selat	strait
+tempat	hiragana	えんがん	沿岸	engan	pesisir pantai	coastal area
+tempat	hiragana	ないりく	内陸	nairiku	pedalaman	inland
+tempat	hiragana	こっきょう	国境	kokkyou	perbatasan negara	national border

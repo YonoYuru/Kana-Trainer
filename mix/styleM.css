@@ -269,6 +269,70 @@ body {
   font-size: 0.72rem;
 }
 
+/* IME Candidate Picker (ji/zi, zu) - Mix */
+.quiz-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.quiz-input-wrap .quiz-input {
+  width: 100%;
+}
+
+.kana-picker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-active);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  z-index: 30;
+}
+
+.kana-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.kana-picker-btn:hover,
+.kana-picker-btn.active {
+  border-color: var(--accent);
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.kana-picker-key {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #e9d5ff;
+  background: rgba(168, 85, 247, 0.22);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.kana-picker-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
 /* Ringkasan Baris yang Masuk di Statistik */
 .stats-rows-summary {
   margin: 10px 0 14px;
@@ -632,5 +696,14 @@ body {
     font-size: 0.66rem;
   }
 
+  .kana-picker {
+    max-width: calc(100vw - 24px);
+    padding: 5px 6px;
+    gap: 4px;
+  }
 
+  .kana-picker-btn {
+    padding: 4px 7px;
+    font-size: 0.92rem;
+  }
 }
