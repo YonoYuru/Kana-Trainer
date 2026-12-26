@@ -1056,6 +1056,17 @@ h1 {
   font-size: 1.25rem;
 }
 
+.vq-echo-meaning {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(11, 16, 32, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 14px;
+  max-width: 520px;
+}
+
 .vq-feedback {
   padding: 8px 16px;
   border-radius: 10px;

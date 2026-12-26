@@ -43,7 +43,8 @@
     mode: "echo",          // "echo" | "meaning"
     echoPrompt: "kana",    // "kana" | "audio" | "mixed"
     echoInput: "romaji",   // "romaji" | "kana"
-    meanPrompt: "kana",    // "kana" | "romaji" | "mixed"
+    echoShowMeaning: false,
+    meanPrompt: "kana",    // "kana" | "romaji" | "mixed" | "audio"
     meanLang: "id",        // "id" | "en"
     onlyKanji: false,
     kanaScript: "hira",    // "hira" | "kata" (toggle saat inputMode kana)
@@ -1048,6 +1049,27 @@
     updateVqSetupSummary();
   }
 
+    function syncVqEchoMeaningUI() {
+    document.querySelectorAll("#vq-echo-meaning-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", (b.dataset.vqEchoMeaning === "on") === vq.echoShowMeaning);
+    });
+    const btnLive = $("btn-vq-toggle-meaning");
+    if (btnLive) {
+      btnLive.classList.toggle("hidden", vq.mode !== "echo");
+      btnLive.textContent = `Arti: ${vq.echoShowMeaning ? "ON" : "OFF"}`;
+    }
+    const meaningEl = $("vq-echo-meaning");
+    if (meaningEl) {
+      if (vq.mode === "echo" && vq.echoShowMeaning && vq.current) {
+        meaningEl.textContent = `${vq.current.id} • ${vq.current.en}`;
+        meaningEl.classList.remove("hidden");
+      } else {
+        meaningEl.classList.add("hidden");
+      }
+    }
+  }
+
+
   function setVqKanaScript(script) {
     vq.kanaScript = script === "kata" ? "kata" : "hira";
     document.querySelectorAll("[data-vq-script]").forEach((btn) => {
@@ -1088,6 +1110,7 @@
     $("vq-kana-script-bar")?.classList.toggle("hidden", !showScriptBar);
     setVqKanaScript(vq.kanaScript);
 
+    syncVqEchoMeaningUI();
     showView("view-vocab-quiz");
     nextVqQuestion();
   }
@@ -1188,6 +1211,7 @@
           ? "Ketik arti dalam Bahasa Indonesia..."
           : "Type meaning in English...";
     }
+    syncVqEchoMeaningUI();
     inputEl.focus();
     vq.questionStartTime = performance.now();
   }
@@ -1506,6 +1530,18 @@
       vq.echoInput = btn.dataset.vqEchoInput;
       syncVqSetupUI();
     });
+    $("vq-echo-meaning-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.echoShowMeaning = btn.dataset.vqEchoMeaning === "on";
+      syncVqEchoMeaningUI();
+    });
+    $("btn-vq-toggle-meaning")?.addEventListener("click", () => {
+      vq.echoShowMeaning = !vq.echoShowMeaning;
+      syncVqEchoMeaningUI();
+      $("vq-input")?.focus();
+    });
+
     $("vq-mean-prompt-toggle")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -1520,6 +1556,7 @@
     });
     $("vq-only-kanji")?.addEventListener("change", (e) => {
       vq.onlyKanji = e.target.checked;
+      syncVqEchoMeaningUI();
       updateVqSetupSummary();
     });
     $("btn-vq-begin")?.addEventListener("click", startVqQuiz);

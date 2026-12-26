@@ -1094,6 +1094,15 @@
        </div>
 
        <div class="mode-setting">
+         <span class="label">Tampilkan Arti:</span>
+         <div class="segmented" id="vq-echo-meaning-toggle">
+           <button type="button" class="seg-btn active" data-vq-echo-meaning="off">OFF</button>
+           <button type="button" class="seg-btn" data-vq-echo-meaning="on">ON</button>
+         </div>
+       </div>
+
+
+       <div class="mode-setting">
          <span class="label">Input Ketik:</span>
          <div class="segmented" id="vq-echo-input-toggle">
            <button type="button" class="seg-btn active" data-vq-echo-input="romaji">Romaji</button>
@@ -1147,6 +1156,7 @@
    <header class="test-header">
      <div class="test-badge" id="vq-badge">Vocab &mdash; Kuis Ketik</div>
      <div class="test-controls">
+       <button type="button" id="btn-vq-toggle-meaning" class="btn-chip hidden">Arti: OFF</button>
        <span class="live-count">Soal ke-<strong id="vq-count">1</strong></span>
        <button type="button" id="btn-vq-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
      </div>
@@ -1156,6 +1166,7 @@
      <div id="vq-cat" class="vf-cat-badge">kategori</div>
      <div id="vq-kanji-sub" class="vf-kanji-display hidden"></div>
      <div id="vq-prompt-main" class="kana-display vf-kana-display">あ</div>
+     <div id="vq-echo-meaning" class="vq-echo-meaning hidden"></div>
 
      <button type="button" id="btn-vq-play" class="audio-btn hidden" title="Putar suara (2)">
        <span class="audio-icon">&#128266;</span>
