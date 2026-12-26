@@ -449,8 +449,6 @@ dasar	hiragana	てきとうに	適当に	tekitou ni	secukupnya / asal-asalan	app
 dasar	hiragana	じつは	実は	jitsu wa	sejujurnya	to tell the truth
 dasar	hiragana	まあ	-	maa	lumayan / ya begitu	well / so-so
 dasar	hiragana	なるほど	-	naruhodo	oh begitu	I see
-dasar	hiragana	たぶん	多分	tabun	mungkin	maybe
-dasar	hiragana	もちろん	勿論	mochiron	tentu saja	of course
 dasar	hiragana	たしか	確か	tashika	kalau tidak salah	if I remember right
 dasar	hiragana	いきなり	-	ikinari	tiba-tiba	suddenly
 dasar	hiragana	うっかり	-	ukkari	ceroboh / kelupaan	carelessly
@@ -461,7 +459,6 @@ dasar	hiragana	ゆっくり	-	yukkuri	pelan-pelan	slowly
 dasar	hiragana	だんだん	段々	dandan	lambat laun	gradually
 dasar	hiragana	どんどん	-	dondon	terus-menerus	rapidly
 dasar	hiragana	じゅうぶん	十分	juubun	cukup	enough
-dasar	hiragana	あまり	-	amari	tidak terlalu	not very
 dasar	hiragana	ぜんぜん	全然	zenzen	sama sekali tidak	not at all
 dasar	hiragana	ちょっと	-	chotto	sebentar / sedikit	a little / a moment
 dasar	hiragana	かなり	-	kanari	cukup / lumayan	fairly / quite
@@ -748,7 +745,6 @@ kata kerja	hiragana	にげる	逃げる	nigeru	kabur / melarikan diri	to run awa
 kata kerja	hiragana	ぬれる	濡れる	nureru	basah	to get wet
 kata kerja	hiragana	のぼる	登る	noboru	mendaki	to climb
 kata kerja	hiragana	はこぶ	運ぶ	hakobu	mengangkut	to carry / transport
-kata kerja	hiragana	はしる	走る	hashiru	berlari	to sprint
 kata kerja	hiragana	はれる	晴れる	hareru	cerah	to clear up (weather)
 kata kerja	hiragana	ひかる	光る	hikaru	bersinar	to shine
 kata kerja	hiragana	ひらく	開く	hiraku	membuka (acara/buku)	to open
@@ -837,13 +833,10 @@ kata sifat	hiragana	ほんとう	本当	hontou	benar	true / real
 kata sifat	hiragana	あんぜん	安全	anzen	aman	safe
 kata sifat	hiragana	きけん	危険	kiken	berbahaya	dangerous
 kata sifat	hiragana	ひつよう	必要	hitsuyou	perlu / butuh	necessary
-kata sifat	hiragana	じゅうぶん	十分	juubun	cukup	enough
 kata sifat	hiragana	とくべつ	特別	tokubetsu	istimewa / khusus	special
 kata sifat	hiragana	ふつう	普通	futsuu	biasa / normal	normal / ordinary
 kata sifat	hiragana	おなじ	同じ	onaji	sama	same
 kata sifat	hiragana	ちがう	違う	chigau	berbeda / salah	different / wrong
-kata sifat	hiragana	ぜんぶ	全部	zenbu	semua	all
-kata sifat	hiragana	たくさん	-	takusan	banyak	many / much
 kata sifat	hiragana	あまい	甘い	amai	manis	sweet
 kata sifat	hiragana	うすい	薄い	usui	tipis / encer	thin / weak
 kata sifat	hiragana	おおざっぱ	-	oozappa	kasar / kurang teliti	rough / careless
@@ -856,7 +849,6 @@ kata sifat	hiragana	さわやか	爽やか	sawayaka	segar	refreshing
 kata sifat	hiragana	じょうぶ	丈夫	joubu	kuat / awet	sturdy / durable
 kata sifat	hiragana	すくない	少ない	sukunai	sedikit / jarang	few / scarce
 kata sifat	hiragana	するどい	鋭い	surudoi	tajam	sharp
-kata sifat	hiragana	せまい	狭い	semai	sempit	narrow
 kata sifat	hiragana	たしか	確か	tashika	pasti / jelas	certain
 kata sifat	hiragana	ていねい	丁寧	teinei	sopan / teliti	polite / careful
 kata sifat	hiragana	にがい	苦い	nigai	pahit	bitter
@@ -1212,7 +1204,6 @@ hobi/olahraga	hiragana	えいが	映画	eiga	film	movie
 hobi/olahraga	katakana	アニメ	-	anime	anime	anime
 hobi/olahraga	hiragana	まんが	漫画	manga	komik / manga	manga / comic
 hobi/olahraga	katakana	ゲーム	-	geemu	permainan / gim	video game
-hobi/olahraga	hiragana	おんがく	音楽	ongaku	musik	music
 hobi/olahraga	hiragana	がっき	楽器	gakki	alat musik	musical instrument
 hobi/olahraga	katakana	ピアノ	-	piano	piano	piano
 hobi/olahraga	katakana	ギター	-	gitaa	gitar	guitar

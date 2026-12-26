@@ -6,13 +6,22 @@
   const MAX_WAVE_SPAWN = 3;
   const CLEAR_PAUSE_MS = 2050;
 
+  const PARTICLE_DASAR_KANA = new Set([
+    "は", "が", "を", "に", "で", "へ", "と", "も", "の", "か",
+    "ね", "よ", "な", "わ", "や", "ぞ", "さ", "ば",
+    "から", "まで", "より", "だけ", "しか", "ほど", "くらい", "ぐらい",
+    "こそ", "さえ", "すら", "とか", "って", "ても", "ながら",
+  ]);
+
   let allWords = [];
+  let kanaCounts = new Map();
   let categories = [];
   let selectedCats = new Set();
   let scriptFilter = "all"; // all | hiragana | katakana | h+k
   let inputMode = "romaji"; // romaji | kana (untuk Falling Tiles)
   let showKanji = true;
   let includeSmallKana = false; // default false: filter huruf kecil / sokuon
+  let includeParticles = false; // default false: sembunyikan partikel / konjungsi
 
   // Preview modal state
   let previewCategory = null;
@@ -82,7 +91,6 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Sesuaikan tinggi view bermain saat keyboard virtual HP muncul
   function updateMobileViewportHeight() {
     const playView = $("view-vocab-play");
     if (!playView || !playView.classList.contains("active")) return;
@@ -157,14 +165,40 @@
     return /[A-Z]/.test(str) && str === str.toUpperCase();
   }
 
-  // Deteksi huruf kecil/sokuon (っ/ッ dan vokal kecil ぁぃぅぇぉ/ァィゥェォ).
   const SMALL_KANA_REGEX = /[っッぁぃぅぇぉァィゥェォ]/;
 
   function hasSmallKana(kana) {
     return SMALL_KANA_REGEX.test(kana || "");
   }
 
-  // Deteksi jenis aksara otomatis: hiragana, katakana, atau h+k
+  function detectParticle({ kategori, kana, romaji, id, en }) {
+    const cat = (kategori || "").toLowerCase();
+    const k = (kana || "").trim();
+    const r = (romaji || "").trim();
+    const meanings = `${id || ""} ${en || ""}`.toLowerCase();
+
+    if (/\b(partikel|particle|penanda|marker)\b/.test(meanings)) return true;
+    if (cat === "partikel") return true;
+    if (cat === "dasar" && PARTICLE_DASAR_KANA.has(k)) return true;
+    if (/\s/.test(r) && cat === "dasar") return true;
+    return false;
+  }
+
+  function rebuildHomonymMetadata() {
+    const counts = new Map();
+    for (const w of allWords) {
+      const key = katakanaToHiragana(w.kana);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    kanaCounts = counts;
+    for (const w of allWords) {
+      const key = katakanaToHiragana(w.kana);
+      const count = counts.get(key) || 1;
+      w.homonymCount = count;
+      w.isHomonym = count > 1;
+    }
+  }
+
   function detectJenis(kana, rawJenis) {
     const cleanRaw = (rawJenis || "").trim().toLowerCase();
     const hasH = /[\u3041-\u3096\u309d-\u309f]/.test(kana || "");
@@ -277,7 +311,6 @@
     return out;
   }
 
-  // Konversi Romaji -> Kana (mendukung Hiragana/Katakana via toggle & huruf kapital)
   function convertRomajiToKana(raw, defaultScript = "hira") {
     let out = "";
     let i = 0;
@@ -296,7 +329,7 @@
       const nextLower = next ? next.toLowerCase() : "";
 
       if (next && chLower === nextLower && /[bcdfghjklmpqrstvwxz]/.test(chLower)) {
-        const useKata = ch === ch.toUpperCase() && /[A-Z]/.test(ch) || defaultScript === "kata";
+        const useKata = (ch === ch.toUpperCase() && /[A-Z]/.test(ch)) || defaultScript === "kata";
         out += useKata ? "ッ" : "っ";
         i += 1;
         continue;
@@ -446,14 +479,27 @@
       const [kategori, jenis, kana, kanji, romaji, id, en] = cols.map((c) => c.trim());
       if (kategori.toLowerCase() === "kategori" || kana.toLowerCase() === "kana") continue;
       if (!kategori || !kana || !romaji) continue;
+      const katLower = kategori.toLowerCase();
+      const romLower = romaji.toLowerCase();
+      const idClean = id || "-";
+      const enClean = en || "-";
       parsed.push({
-        kategori: kategori.toLowerCase(),
+        kategori: katLower,
         jenis: detectJenis(kana, jenis),
         kana,
         kanji: kanji === "-" ? "" : kanji,
-        romaji: romaji.toLowerCase(),
-        id: id || "-",
-        en: en || "-",
+        romaji: romLower,
+        id: idClean,
+        en: enClean,
+        isParticle: detectParticle({
+          kategori: katLower,
+          kana,
+          romaji: romLower,
+          id: idClean,
+          en: enClean,
+        }),
+        isHomonym: false,
+        homonymCount: 1,
       });
     }
     return parsed;
@@ -462,6 +508,7 @@
   function matchesActiveFilters(word) {
     if (scriptFilter !== "all" && word.jenis !== scriptFilter) return false;
     if (!includeSmallKana && hasSmallKana(word.kana)) return false;
+    if (!includeParticles && word.isParticle) return false;
     return true;
   }
 
@@ -479,7 +526,7 @@
     $("btn-vocab-start-flash").disabled = !canStart;
   }
 
-  // Inject checkbox setting huruf kecil / sokuon (default false)
+  // Inject checkbox setting huruf kecil / sokuon & partikel (keduanya default false)
   function ensureSmallKanaControls() {
     const setupView = $("view-vocab-setup");
     const controlsBar = setupView?.querySelector(".controls-bar");
@@ -494,9 +541,12 @@
         <input type="checkbox" id="vocab-include-small-kana" ${includeSmallKana ? "checked" : ""} />
         <span>Sertakan kata dengan huruf kecil / sokuon (っ ッ / ぁぃぅぇぉ ァィゥェォ)</span>
       </label>
+      <label class="vocab-small-kana-label" style="margin-top: 6px;">
+        <input type="checkbox" id="vocab-include-particles" ${includeParticles ? "checked" : ""} />
+        <span>Sertakan partikel &amp; konjungsi (か, と, も, だけ, しか, まで, から, frasa partikel)</span>
+      </label>
       <div class="vocab-small-kana-note">
-        Huruf <strong>っ/ッ</strong> kecil (<em>sokuon</em>) menggandakan konsonan berikutnya (contoh: <strong>がっこう</strong> → <code>gakkou</code>).
-        Nonaktifkan untuk fokus ke kosakata kana dasar dulu.
+        Huruf <strong>っ/ッ</strong> kecil menggandakan konsonan berikutnya. Homonim pendek (seperti <strong>は</strong> 葉/歯, <strong>ね</strong>, <strong>や</strong>, <strong>に</strong>) otomatis diberi konteks kategori/kanji agar tidak tertukar dengan partikel.
       </div>
     `;
 
@@ -506,9 +556,17 @@
       controlsBar.appendChild(box);
     }
 
-    const cb = box.querySelector("#vocab-include-small-kana");
-    cb.addEventListener("change", () => {
-      includeSmallKana = cb.checked;
+    const cbSmall = box.querySelector("#vocab-include-small-kana");
+    cbSmall.addEventListener("change", () => {
+      includeSmallKana = cbSmall.checked;
+      renderCategoryGrid();
+      updateSetupSummary();
+      if (previewCategory) renderCategoryPreviewList();
+    });
+
+    const cbParticle = box.querySelector("#vocab-include-particles");
+    cbParticle.addEventListener("change", () => {
+      includeParticles = cbParticle.checked;
       renderCategoryGrid();
       updateSetupSummary();
       if (previewCategory) renderCategoryPreviewList();
@@ -601,11 +659,21 @@
     listEl.innerHTML = filtered
       .map((w) => {
         const kanjiLine = w.kanji ? `<div class="vocab-preview-kanji">${escapeHtml(w.kanji)}</div>` : "";
+        const homonymBadge = w.isHomonym
+          ? `<span class="vocab-homonym-badge" title="Homonim (${w.homonymCount} entri)">Homonim ×${w.homonymCount}</span>`
+          : "";
+        const particleBadge = w.isParticle
+          ? `<span class="vocab-particle-badge">Partikel</span>`
+          : "";
         return `
           <div class="vocab-preview-item">
             <div class="vocab-preview-head">
               <div class="vocab-preview-kana">${escapeHtml(w.kana)}</div>
-              <span class="vocab-jenis-badge ${jenisBadgeClass(w.jenis)}">${formatJenisLabel(w.jenis)}</span>
+              <div style="display:flex;gap:4px;align-items:center;">
+                ${particleBadge}
+                ${homonymBadge}
+                <span class="vocab-jenis-badge ${jenisBadgeClass(w.jenis)}">${formatJenisLabel(w.jenis)}</span>
+              </div>
             </div>
             ${kanjiLine}
             <div class="vocab-preview-romaji">${escapeHtml(w.romaji)}</div>
@@ -727,9 +795,15 @@
   function createTileElement(word) {
     const el = document.createElement("div");
     el.className = "vocab-tile";
-    const kanjiHtml =
-      showKanji && word.kanji ? `<div class="vocab-tile-kanji">${escapeHtml(word.kanji)}</div>` : "";
-    el.innerHTML = `${kanjiHtml}<div class="vocab-tile-kana">${escapeHtml(word.kana)}</div>`;
+    const isShortHomonym = word.isHomonym && Array.from(word.kana).length <= 2;
+    const kanjiText = (showKanji || isShortHomonym) && word.kanji ? word.kanji : "";
+    const kanjiHtml = kanjiText
+      ? `<div class="vocab-tile-kanji">${escapeHtml(kanjiText)}</div>`
+      : "";
+    const ctxHtml = word.isHomonym
+      ? `<div class="vocab-tile-ctx">${escapeHtml(word.kategori)}</div>`
+      : "";
+    el.innerHTML = `${ctxHtml}${kanjiHtml}<div class="vocab-tile-kana">${escapeHtml(word.kana)}</div>`;
     return el;
   }
 
@@ -1010,7 +1084,7 @@
   }
 
   // ==========================================
-  // KUIS KETIK (MODE 1: KETIK ULANG, MODE 2: TEBAK ARTI)
+  // KUIS KETIK
   // ==========================================
   function getVqCandidatePool() {
     const base = getFilteredWords();
@@ -1049,7 +1123,7 @@
     updateVqSetupSummary();
   }
 
-    function syncVqEchoMeaningUI() {
+  function syncVqEchoMeaningUI() {
     document.querySelectorAll("#vq-echo-meaning-toggle .seg-btn").forEach((b) => {
       b.classList.toggle("active", (b.dataset.vqEchoMeaning === "on") === vq.echoShowMeaning);
     });
@@ -1068,7 +1142,6 @@
       }
     }
   }
-
 
   function setVqKanaScript(script) {
     vq.kanaScript = script === "kata" ? "kata" : "hira";
@@ -1119,7 +1192,12 @@
     if (vq.pool.length <= 1) return vq.pool[0];
     let candidate = vq.pool[Math.floor(Math.random() * vq.pool.length)];
     let tries = 0;
-    while (prevWord && candidate.kana === prevWord.kana && tries < 6) {
+    while (
+      prevWord &&
+      candidate.kana === prevWord.kana &&
+      candidate.id === prevWord.id &&
+      tries < 6
+    ) {
       candidate = vq.pool[Math.floor(Math.random() * vq.pool.length)];
       tries++;
     }
@@ -1132,7 +1210,6 @@
     const word = pickVqWord(vq.current);
     vq.current = word;
 
-    // Tentukan bentuk soal saat ini
     if (vq.mode === "echo") {
       if (vq.echoPrompt === "mixed") {
         vq.currentPromptKind = Math.random() < 0.5 ? "kana" : "audio";
@@ -1149,7 +1226,9 @@
     }
 
     $("vq-count").textContent = vq.history.length + 1;
-    $("vq-cat").textContent = word.kategori;
+    $("vq-cat").textContent = word.isHomonym
+      ? `${word.kategori} • homonim ×${word.homonymCount}`
+      : word.kategori;
 
     const kanjiSub = $("vq-kanji-sub");
     const mainPrompt = $("vq-prompt-main");
@@ -1161,7 +1240,6 @@
     feedback.textContent = "";
     feedback.className = "vq-feedback hidden";
 
-    // Reset tampilan prompt
     kanjiSub.classList.add("hidden");
     kanjiSub.textContent = "";
     mainPrompt.classList.remove("hidden", "is-romaji-prompt");
@@ -1174,21 +1252,20 @@
       hintAudio.classList.remove("hidden");
       speakJa(word.kana);
     } else if (vq.currentPromptKind === "romaji") {
-      if (vq.onlyKanji && word.kanji) {
-        kanjiSub.textContent = word.kanji;
-        kanjiSub.classList.remove("hidden");
-      } else if (showKanji && word.kanji) {
+      if (showKanji && word.kanji) {
         kanjiSub.textContent = word.kanji;
         kanjiSub.classList.remove("hidden");
       }
       mainPrompt.textContent = word.romaji;
       mainPrompt.classList.add("is-romaji-prompt");
     } else {
-      // Bentuk "kana"
       if (vq.onlyKanji && word.kanji) {
         mainPrompt.textContent = word.kanji;
       } else {
-        if (showKanji && word.kanji) {
+        const showSubKanji =
+          (vq.mode === "meaning" && showKanji && word.kanji) ||
+          (vq.mode === "echo" && word.isHomonym && word.kanji);
+        if (showSubKanji) {
           kanjiSub.textContent = word.kanji;
           kanjiSub.classList.remove("hidden");
         }
@@ -1223,27 +1300,20 @@
     if (vq.mode === "echo") {
       if (vq.echoInput === "kana") {
         const normalizedInput = convertRomajiToKana(typed, vq.kanaScript);
-        const normalizedTarget = word.kana;
-        if (normalizedInput === normalizedTarget) return true;
-        // Fallback trailing n/N
+        if (normalizedInput === word.kana) return true;
         const fallback = convertRomajiToKana(
           typed.replace(/n$/, "nn").replace(/N$/, "NN"),
           vq.kanaScript
         );
-        return fallback === normalizedTarget;
-      } else {
-        // Romaji mode: case-insensitive, abaikan spasi
-        const cleanTyped = normalizeText(typed);
-        const targetRomaji = normalizeText(word.romaji);
-        if (cleanTyped === targetRomaji) return true;
-        // Terima juga variasi romaji yang konversi kananya sama persis (mis. si == shi, tu == tsu)
-        const typedHira = katakanaToHiragana(convertRomajiToKana(cleanTyped, "hira"));
-        const targetHira = katakanaToHiragana(word.kana);
-        return typedHira === targetHira;
+        return fallback === word.kana;
       }
+      const cleanTyped = normalizeText(typed);
+      if (cleanTyped === normalizeText(word.romaji)) return true;
+      const typedHira = katakanaToHiragana(convertRomajiToKana(cleanTyped, "hira"));
+      const targetHira = katakanaToHiragana(word.kana);
+      return typedHira === targetHira;
     }
 
-    // Mode 2: Tebak Arti (ID / EN) — murni teks, case-insensitive, terima salah satu arti ganda ("a / b")
     const rawTarget = vq.meanLang === "id" ? word.id : word.en;
     const cleanTyped = normalizeMeaning(typed);
     const alternatives = rawTarget
@@ -1309,8 +1379,62 @@
   }
 
   // ==========================================
-  // STATS (FALLING TILES & KUIS KETIK)
+  // STATS
   // ==========================================
+  function computeWordSpeedScore(avgSec, mode, quizMode) {
+    let idealSec = 4.5;
+    let maxSec = 16.0;
+
+    if (mode === "quiz") {
+      if (quizMode === "meaning") {
+        idealSec = 3.0;
+        maxSec = 11.0;
+      } else {
+        idealSec = 2.2;
+        maxSec = 9.0;
+      }
+    }
+
+    if (avgSec <= idealSec) return 100;
+    if (avgSec >= maxSec) return 0;
+    return Math.round(((maxSec - avgSec) / (maxSec - idealSec)) * 100);
+  }
+
+  function evaluateWordGrade(acc, avgSec, mode, quizMode) {
+    const speedScore = computeWordSpeedScore(avgSec, mode, quizMode);
+    const accWeight = mode === "quiz" ? (quizMode === "meaning" ? 0.8 : 0.7) : 0.75;
+    const speedWeight = 1 - accWeight;
+    const composite = acc * accWeight + speedScore * speedWeight;
+
+    let grade = "D";
+    let label = "Perlu Latihan";
+    const speedNote =
+      speedScore >= 75 ? "tempo cepat" : speedScore >= 45 ? "tempo sedang" : "tempo lambat";
+
+    if (composite >= 92 && acc >= 90) {
+      grade = "S";
+      label = "Luar Biasa!";
+    } else if (composite >= 82 && acc >= 80) {
+      grade = "A";
+      label = "Sangat Bagus";
+    } else if (composite >= 70 && acc >= 65) {
+      grade = "B";
+      label = "Bagus";
+    } else if (composite >= 55 && acc >= 50) {
+      grade = "C";
+      label = "Cukup";
+    }
+
+    const motivation =
+      grade === "S"
+        ? `Akurasi dan ${speedNote} (rata-rata ${avgSec.toFixed(1)}d/kata).`
+        : acc < 80
+        ? `Fokus naikkan akurasi dulu (skor ${Math.round(composite)}/100, ${speedNote}).`
+        : `Akurasi sudah oke, latih lagi kelancaran respon (${speedNote}, ${avgSec.toFixed(1)}d/kata).`;
+
+    return { grade, label, motivation, speedScore, composite };
+  }
+
   function renderStats() {
     const activeHistory = lastStatsMode === "quiz" ? vq.history : history;
     $("stats-title").textContent =
@@ -1332,11 +1456,10 @@
     let label = "Belum Ada Nilai";
     let motivation = "Jawab minimal 1 soal untuk melihat nilai dan evaluasi.";
     if (total > 0) {
-      if (acc >= 95) { grade = "S"; label = "Luar Biasa!"; motivation = "Refleks dan kosakatamu sangat tajam."; }
-      else if (acc >= 85) { grade = "A"; label = "Sangat Bagus"; motivation = "Sedikit lagi sempurna, pertahankan tempo!"; }
-      else if (acc >= 70) { grade = "B"; label = "Bagus"; motivation = "Fondasi sudah kuat, ulangi kata yang salah/terlewat."; }
-      else if (acc >= 50) { grade = "C"; label = "Cukup"; motivation = "Coba mode Flashcard sebentar lalu ulangi lagi."; }
-      else { grade = "D"; label = "Perlu Latihan"; motivation = "Mulai dari 1–2 tema dulu agar lebih fokus."; }
+      const evalRes = evaluateWordGrade(acc, avg, lastStatsMode, vq.mode);
+      grade = evalRes.grade;
+      label = evalRes.label;
+      motivation = evalRes.motivation;
     }
     $("stat-grade").textContent = grade;
     $("stat-grade-label").textContent = label;
@@ -1396,7 +1519,9 @@
   function renderFlashcard() {
     if (flashPool.length === 0) return;
     const word = flashPool[flashIndex];
-    $("vf-cat").textContent = word.kategori;
+    $("vf-cat").textContent = word.isHomonym
+      ? `${word.kategori} • homonim ×${word.homonymCount}`
+      : word.kategori;
     $("vf-kanji").textContent = showKanji && word.kanji ? word.kanji : "";
     $("vf-kana").textContent = word.kana;
     $("vf-romaji").textContent = word.romaji;
@@ -1485,7 +1610,6 @@
     $("btn-vocab-start-flash").addEventListener("click", startFlashcard);
     $("btn-vocab-finish").addEventListener("click", finishGame);
 
-    // Falling Tiles input
     const vocabInput = $("vocab-input");
     let isComposing = false;
 
@@ -1510,7 +1634,6 @@
       checkAutoAnswer($("vocab-input").value);
     });
 
-    // Kuis Ketik Setup events
     $("btn-vq-setup-back")?.addEventListener("click", () => showView("view-vocab-setup"));
     $("vq-mode-toggle")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".vq-mode-btn");
@@ -1561,7 +1684,6 @@
     });
     $("btn-vq-begin")?.addEventListener("click", startVqQuiz);
 
-    // Kuis Ketik Play events
     $("btn-vq-finish")?.addEventListener("click", finishVqQuiz);
     $("btn-vq-play")?.addEventListener("click", () => {
       if (vq.current) speakJa(vq.current.kana);
@@ -1579,7 +1701,6 @@
       submitVqAnswer();
     });
 
-    // Flashcard events
     $("vocab-flash-order-toggle").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -1604,7 +1725,6 @@
     });
     $("vf-stage").addEventListener("click", nextFlashcard);
 
-    // Stats events
     $("btn-stats-home").addEventListener("click", () => showView("view-vocab-setup"));
     $("stats-filter").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
@@ -1615,7 +1735,6 @@
       renderHistoryList();
     });
 
-    // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && previewCategory) {
         closeCategoryPreview();
@@ -1685,6 +1804,7 @@
       if (!res.ok) throw new Error("Gagal memuat vocab/vocab.tsv");
       const text = await res.text();
       allWords = parseTSV(text);
+      rebuildHomonymMetadata();
     } catch (err) {
       $("vocab-cat-grid").innerHTML = `<p style="color:#fca5a5;">Gagal memuat <strong>vocab/vocab.tsv</strong>. Pastikan dijalankan lewat Live Server / GitHub Pages.</p>`;
       return;
