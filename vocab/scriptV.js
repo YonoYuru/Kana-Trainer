@@ -54,6 +54,11 @@
   let flashPool = [];
   let flashIndex = 0;
 
+  // Kuis Ketik Booster & Cooldown config (referensi scriptM)
+  const VQ_BOOST_MAX_APPEAR = 10;
+  const VQ_BOOST_WEIGHT = 5;
+  const VQ_COOLDOWN_STEPS = 10;
+
   // Kuis Ketik state
   const vq = {
     mode: "echo",          // "echo" | "meaning" | "reverse"
@@ -70,6 +75,11 @@
     current: null,
     currentPromptKind: "kana", // "kana" | "audio" | "romaji" | "reverse"
     history: [],
+    boostMap: {},          // key -> sisa muncul dengan bobot tinggi
+    boostPool: [],         // daftar word yang sedang di-boost
+    lastSeenAt: {},        // key -> nomor soal terakhir kali word ini muncul
+    questionIndex: 0,      // penghitung nomor soal berjalan
+    lastPickWasBoost: false,
     questionStartTime: 0,
     active: false,
     locked: false,
@@ -663,20 +673,58 @@
       if (!q) {
         resultsEl.innerHTML = `<div class="vocab-list-empty">Ketik kata untuk menambah ke Whitelist atau Blacklist.</div>`;
       } else {
+        const splitMeaningTokens = (str) =>
+          (str || "")
+            .toLowerCase()
+            .replace(/\s*\([^)]*\)/g, "")
+            .split(/[\/,;]+/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+        const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const qWordRegex = new RegExp(`\\b${escapeRegex(q)}`, "i");
+
+        const scoreMatch = (w) => {
+          const kana = w.kana.toLowerCase();
+          const romaji = w.romaji.toLowerCase();
+          const id = (w.id || "").toLowerCase();
+          const en = (w.en || "").toLowerCase();
+
+          // Prioritas 1: Exact match di kana, romaji, atau salah satu arti id/en
+          const idTokens = splitMeaningTokens(id);
+          const enTokens = splitMeaningTokens(en);
+          if (kana === q || romaji === q || idTokens.includes(q) || enTokens.includes(q)) {
+            return 100;
+          }
+          // Prioritas 2: StartsWith di kana/romaji atau awal kata di arti id/en
+          if (
+            kana.startsWith(q) ||
+            romaji.startsWith(q) ||
+            idTokens.some((t) => t.startsWith(q)) ||
+            enTokens.some((t) => t.startsWith(q)) ||
+            qWordRegex.test(id) ||
+            qWordRegex.test(en)
+          ) {
+            return 50;
+          }
+          // Prioritas 3: Substring biasa (hanya kana, romaji, id, en — tanpa kategori/jenis)
+          if (kana.includes(q) || romaji.includes(q) || id.includes(q) || en.includes(q)) {
+            return 10;
+          }
+          return 0;
+        };
+
         const matches = allWords
-          .filter((w) => {
+          .map((w) => {
             const key = getWordKey(w);
-            if (whitelistKeys.has(key) || blacklistKeys.has(key)) return false;
-            return (
-              w.kana.toLowerCase().includes(q) ||
-              (w.kanji && w.kanji.toLowerCase().includes(q)) ||
-              w.romaji.toLowerCase().includes(q) ||
-              w.id.toLowerCase().includes(q) ||
-              w.en.toLowerCase().includes(q) ||
-              w.kategori.toLowerCase().includes(q)
-            );
+            if (whitelistKeys.has(key) || blacklistKeys.has(key)) return null;
+            const s = scoreMatch(w);
+            return s > 0 ? { w, s } : null;
           })
-          .slice(0, 30);
+          .filter(Boolean)
+          .sort((a, b) => b.s - a.s)
+          .slice(0, 30)
+          .map((item) => item.w);
 
         resultsEl.innerHTML = matches.length
           ? matches
@@ -688,7 +736,7 @@
                   <div class="vocab-list-row" data-key="${escapeHtml(key)}">
                     <div class="vocab-list-meta">
                       <strong>${escapeHtml(w.kana)}</strong>${w.kanji ? ` (${escapeHtml(w.kanji)})` : ""} · ${escapeHtml(w.romaji)}
-                      <div class="vocab-list-sub">${escapeHtml(w.kategori)} • ${escapeHtml(w.id)}</div>
+                      <div class="vocab-list-sub">${escapeHtml(w.id)} • ${escapeHtml(w.en)}</div>
                     </div>
                     <div class="vocab-list-btns">
                       <button type="button" class="btn-chip ${isWl ? "is-wl active" : ""}" data-list-action="whitelist">WL</button>
@@ -713,9 +761,10 @@
       el.innerHTML = [...keysSet]
         .map((key) => {
           const w = byKey.get(key);
-          const label = w ? `${w.kana} (${w.romaji})` : key;
+          const label = w ? `${w.kana} (${w.romaji}) — ${w.id}` : key;
+          const title = w ? `${w.id} • ${w.en}` : key;
           return `
-            <span class="vocab-chip ${mode === "whitelist" ? "is-wl" : "is-bl"}" data-key="${escapeHtml(key)}">
+            <span class="vocab-chip ${mode === "whitelist" ? "is-wl" : "is-bl"}" data-key="${escapeHtml(key)}" title="${escapeHtml(title)}">
               ${escapeHtml(label)}
               <button type="button" data-remove-list="1" aria-label="Hapus">&times;</button>
             </span>
@@ -1441,6 +1490,11 @@
     vq.pool = pool;
     vq.history = [];
     vq.current = null;
+    vq.boostMap = {};
+    vq.boostPool = [];
+    vq.lastSeenAt = {};
+    vq.questionIndex = 0;
+    vq.lastPickWasBoost = false;
     vq.locked = false;
     vq.kanaScript = "hira";
     lastStatsMode = "quiz";
@@ -1453,20 +1507,111 @@
     nextVqQuestion();
   }
 
-  function pickVqWord(prevWord) {
-    if (vq.pool.length <= 1) return vq.pool[0];
-    let candidate = vq.pool[Math.floor(Math.random() * vq.pool.length)];
-    let tries = 0;
-    while (
-      prevWord &&
-      candidate.kana === prevWord.kana &&
-      candidate.id === prevWord.id &&
-      tries < 6
-    ) {
-      candidate = vq.pool[Math.floor(Math.random() * vq.pool.length)];
-      tries++;
+  function getVqEffectiveCooldown(poolLength) {
+    if (poolLength <= 1) return 0;
+    if (poolLength <= 2) return 1; // jangan ulang persis berturut-turut
+    if (poolLength < VQ_COOLDOWN_STEPS) {
+      // Adaptif untuk pool kecil (< 10): cukup adil agar semua dapat giliran tapi tetap terasa acak
+      return Math.max(1, Math.floor(poolLength * 0.6));
     }
-    return candidate;
+    return VQ_COOLDOWN_STEPS;
+  }
+
+  function updateVqBoostBadge(targetEl, isBoost, remaining = 0) {
+    if (!targetEl || !targetEl.parentNode) return;
+    const badgeId = `${targetEl.id}-boost-badge`;
+    let badge = document.getElementById(badgeId);
+
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = badgeId;
+      badge.style.cssText =
+        "display:inline-flex; align-items:center; gap:4px; margin-left:8px; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:700; letter-spacing:0.2px; background:rgba(249,115,22,0.16); color:#f97316; border:1px solid rgba(249,115,22,0.4); vertical-align:middle;";
+      targetEl.insertAdjacentElement("afterend", badge);
+    }
+
+    if (isBoost) {
+      badge.textContent = `Ulang (${remaining}x)`;
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  function recordVqBoostResult(word, isCorrect) {
+    if (!word) return;
+    const key = getWordKey(word);
+    if (!isCorrect) {
+      vq.boostMap[key] = VQ_BOOST_MAX_APPEAR;
+      if (!vq.boostPool.some((w) => getWordKey(w) === key)) {
+        vq.boostPool.push(word);
+      }
+    }
+  }
+
+  function pickVqWordWithCooldown(prevKey, currentQIndex) {
+    if (vq.pool.length <= 1) return vq.pool[0];
+    const cooldown = getVqEffectiveCooldown(vq.pool.length);
+
+    // Prioritas 1: belum muncul dalam batas cooldown & bukan soal persis sebelumnya
+    let candidates = vq.pool.filter((w) => {
+      const k = getWordKey(w);
+      if (prevKey && k === prevKey) return false;
+      const last = vq.lastSeenAt[k];
+      return last === undefined || currentQIndex - last > cooldown;
+    });
+
+    // Fallback adil (least-recently-seen): jika pool kecil dan semua masih di dalam cooldown,
+    // ambil kata-kata yang paling lama tidak muncul (bisa lebih dari 1 lalu diacak agar tidak kaku)
+    if (candidates.length === 0) {
+      const nonPrev = vq.pool.filter((w) => getWordKey(w) !== prevKey);
+      const source = nonPrev.length > 0 ? nonPrev : vq.pool;
+      let oldestLast = Infinity;
+      for (const w of source) {
+        const last = vq.lastSeenAt[getWordKey(w)] ?? -Infinity;
+        if (last < oldestLast) oldestLast = last;
+      }
+      candidates = source.filter(
+        (w) => (vq.lastSeenAt[getWordKey(w)] ?? -Infinity) === oldestLast
+      );
+    }
+
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function pickVqWord(prevWord) {
+    vq.lastPickWasBoost = false;
+    const prevKey = prevWord ? getWordKey(prevWord) : null;
+
+    // Bersihkan item boost yang sudah habis
+    vq.boostPool = vq.boostPool.filter((w) => (vq.boostMap[getWordKey(w)] || 0) > 0);
+    const activeBoosts = prevKey
+      ? vq.boostPool.filter((w) => getWordKey(w) !== prevKey)
+      : vq.boostPool;
+
+    if (activeBoosts.length > 0) {
+      const boostWeightTotal = activeBoosts.length * VQ_BOOST_WEIGHT;
+      const randomWeight = Math.max(activeBoosts.length, 3);
+      const roll = Math.random() * (boostWeightTotal + randomWeight);
+
+      if (roll < boostWeightTotal) {
+        const chosen = activeBoosts[Math.floor(Math.random() * activeBoosts.length)];
+        const cKey = getWordKey(chosen);
+        vq.lastPickWasBoost = true;
+        vq.boostMap[cKey] -= 1;
+        if (vq.boostMap[cKey] <= 0) {
+          delete vq.boostMap[cKey];
+          vq.boostPool = vq.boostPool.filter((w) => getWordKey(w) !== cKey);
+        }
+        return chosen;
+      }
+    }
+
+    const currentQIndex = vq.questionIndex + 1;
+    const chosen = pickVqWordWithCooldown(prevKey, currentQIndex);
+    vq.questionIndex = currentQIndex;
+    vq.lastSeenAt[getWordKey(chosen)] = currentQIndex;
+    return chosen;
   }
 
   function nextVqQuestion() {
@@ -1493,6 +1638,7 @@
     }
 
     $("vq-count").textContent = vq.history.length + 1;
+    updateVqBoostBadge($("vq-count"), vq.lastPickWasBoost, vq.boostMap[getWordKey(word)] || 0);
     $("vq-cat").textContent = word.isHomonym
       ? `${word.kategori} • homonim ×${word.homonymCount}`
       : word.kategori;
@@ -1627,6 +1773,7 @@
     const isCorrect = evaluateVqAnswer(typed, word);
     const durationSec = vq.questionStartTime > 0 ? (performance.now() - vq.questionStartTime) / 1000 : 0;
 
+    recordVqBoostResult(word, isCorrect);
     vq.history.push({
       kana: word.kana,
       kanji: word.kanji,
