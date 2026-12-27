@@ -1515,13 +1515,17 @@
     hintAudio.classList.add("hidden");
 
     if (vq.currentPromptKind === "reverse") {
+      // Pastikan teks arti selalu utuh termasuk penjelasan dalam kurung (...)
+      const idText = (word.id || "-").trim();
+      const enText = (word.en || "-").trim();
+
       if (vq.revLang === "id") {
-        mainPrompt.textContent = word.id;
+        mainPrompt.textContent = idText;
       } else if (vq.revLang === "en") {
-        mainPrompt.textContent = word.en;
+        mainPrompt.textContent = enText;
       } else {
-        mainPrompt.textContent = word.id;
-        kanjiSub.textContent = word.en;
+        mainPrompt.textContent = idText;
+        kanjiSub.textContent = enText;
         kanjiSub.classList.add("vq-reverse-sub");
         kanjiSub.classList.remove("hidden");
       }
