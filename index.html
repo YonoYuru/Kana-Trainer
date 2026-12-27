@@ -1052,18 +1052,29 @@
       </div>
 
       <form id="vocab-form" class="vocab-input-bar" autocomplete="off">
-        <input
-          type="text"
-          id="vocab-input"
-          class="quiz-input vocab-quiz-input"
-          placeholder="Ketik romaji..."
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-          enterkeyhint="go"
-        />
+        <div class="quiz-input-wrap">
+          <input
+            type="text"
+            id="vocab-input"
+            class="quiz-input vocab-quiz-input"
+            placeholder="Ketik romaji..."
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+          />
+        </div>
       </form>
+
+      <div id="vocab-kana-script-bar" class="mix-kana-script-bar vocab-kana-script-bar hidden">
+        <div class="mix-kana-script-btns" role="group" aria-label="Pilih aksara input">
+          <button type="button" class="mix-script-btn active" data-vocab-script="hira">あ Hiragana</button>
+          <button type="button" class="mix-script-btn" data-vocab-script="kata">ア Katakana</button>
+        </div>
+        <button type="button" class="mix-script-btn vq-long-btn" id="btn-vocab-choonpu" title="Sisipkan vokal panjang (ー)">ー</button>
+        <span class="mix-script-kbd">PC: tekan <kbd>Tab</kbd> untuk ganti</span>
+      </div>
     </main>
 
     <!-- VOCAB: FLASHCARD -->
@@ -1124,6 +1135,10 @@
          <span class="vq-mode-title">2. Tebak Arti (ID / EN)</span>
          <span class="vq-mode-desc">Soal kana/romaji, ketik arti dalam Bahasa Indonesia atau Inggris.</span>
        </button>
+       <button type="button" class="vq-mode-btn" data-vq-mode="reverse">
+         <span class="vq-mode-title">3. ID / EN &rarr; Jepang</span>
+         <span class="vq-mode-desc">Soal Bahasa Indonesia &amp; Inggris, jawab dengan bahasa Jepang (kana/romaji).</span>
+       </button>
      </div>
 
      <!-- Opsi Mode 1: Ketik Ulang -->
@@ -1176,7 +1191,27 @@
        </div>
      </div>
 
-     <!-- Opsi Kanji (Berlaku untuk kedua mode) -->
+     <!-- Opsi Mode 3: ID / EN -> Jepang -->
+     <div id="vq-opts-reverse" class="vq-opts-group hidden">
+       <div class="mode-setting">
+         <span class="label">Bahasa Soal:</span>
+         <div class="segmented" id="vq-rev-lang-toggle">
+           <button type="button" class="seg-btn active" data-vq-rev-lang="both">ID + EN</button>
+           <button type="button" class="seg-btn" data-vq-rev-lang="id">Indonesia</button>
+           <button type="button" class="seg-btn" data-vq-rev-lang="en">English</button>
+         </div>
+       </div>
+
+       <div class="mode-setting">
+         <span class="label">Input Ketik:</span>
+         <div class="segmented" id="vq-rev-input-toggle">
+           <button type="button" class="seg-btn active" data-vq-rev-input="romaji">Romaji</button>
+           <button type="button" class="seg-btn" data-vq-rev-input="kana">Kana</button>
+         </div>
+       </div>
+     </div>
+
+     <!-- Opsi Kanji (Berlaku untuk semua mode) -->
      <div class="vq-kanji-opt">
        <label class="vocab-small-kana-label">
          <input type="checkbox" id="vq-only-kanji" />
@@ -1200,6 +1235,10 @@
    <header class="test-header">
      <div class="test-badge" id="vq-badge">Vocab &mdash; Kuis Ketik</div>
      <div class="test-controls">
+       <div class="segmented hidden" id="vq-live-input-toggle">
+         <button type="button" class="seg-btn active" data-vq-live-input="romaji">Romaji</button>
+         <button type="button" class="seg-btn" data-vq-live-input="kana">Kana</button>
+       </div>
        <button type="button" id="btn-vq-toggle-meaning" class="btn-chip hidden">Arti: OFF</button>
        <span class="live-count">Soal ke-<strong id="vq-count">1</strong></span>
        <button type="button" id="btn-vq-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
@@ -1241,6 +1280,7 @@
          <button type="button" class="mix-script-btn active" data-vq-script="hira">あ Hiragana</button>
          <button type="button" class="mix-script-btn" data-vq-script="kata">ア Katakana</button>
        </div>
+       <button type="button" class="mix-script-btn vq-long-btn" id="btn-vq-choonpu" title="Sisipkan vokal panjang (ー)">ー</button>
        <span class="mix-script-kbd">PC: tekan <kbd>Tab</kbd> untuk ganti</span>
      </div>
    </div>

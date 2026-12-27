@@ -19,6 +19,7 @@
   let selectedCats = new Set();
   let scriptFilter = "all"; // all | hiragana | katakana | h+k
   let inputMode = "romaji"; // romaji | kana (untuk Falling Tiles)
+  let fallingKanaScript = "hira"; // "hira" | "kata" (toggle saat inputMode kana di Falling Tiles)
   let showKanji = true;
   let includeSmallKana = false; // default false: filter huruf kecil / sokuon
   let includeParticles = false; // default false: sembunyikan partikel / konjungsi
@@ -55,17 +56,19 @@
 
   // Kuis Ketik state
   const vq = {
-    mode: "echo",          // "echo" | "meaning"
+    mode: "echo",          // "echo" | "meaning" | "reverse"
     echoPrompt: "kana",    // "kana" | "audio" | "mixed"
     echoInput: "romaji",   // "romaji" | "kana"
     echoShowMeaning: false,
     meanPrompt: "kana",    // "kana" | "romaji" | "mixed" | "audio"
     meanLang: "id",        // "id" | "en"
+    revLang: "both",       // "both" | "id" | "en"
+    revInput: "romaji",    // "romaji" | "kana"
     onlyKanji: false,
     kanaScript: "hira",    // "hira" | "kata" (toggle saat inputMode kana)
     pool: [],
     current: null,
-    currentPromptKind: "kana", // "kana" | "audio" | "romaji"
+    currentPromptKind: "kana", // "kana" | "audio" | "romaji" | "reverse"
     history: [],
     questionStartTime: 0,
     active: false,
@@ -73,13 +76,14 @@
     lastAudio: null,
   };
 
-  // IME Candidate Picker untuk Kuis Ketik (mengacu ke scriptM.js)
+  // IME Candidate Picker untuk Falling Tiles & Kuis Ketik
   const AMBIGUOUS_ROMAJI_MAP = {
     ji: { hira: ["じ", "ぢ"], kata: ["ジ", "ヂ"] },
     zi: { hira: ["じ", "ぢ"], kata: ["ジ", "ヂ"] },
     zu: { hira: ["ず", "づ"], kata: ["ズ", "ヅ"] },
+    tsu: { hira: ["つ", "っ"], kata: ["ツ", "ッ"] },
   };
-  let activeVqPicker = null; // { inputEl, el, romaji, options, charIndex }
+  let activeVqPicker = null; // { inputEl, el, romaji, options, charIndex, onPick }
 
   // DOM helpers
   const $ = (id) => document.getElementById(id);
@@ -264,6 +268,9 @@
     a:"あ", i:"い", u:"う", e:"え", o:"お",
     nn:"ん", "n'":"ん", xn:"ん", "-": "ー",
     dji:"ぢ", dzu:"づ",
+    xa:"ぁ", xi:"ぃ", xu:"ぅ", xe:"ぇ", xo:"ぉ",
+    la:"ぁ", li:"ぃ", lu:"ぅ", le:"ぇ", lo:"ぉ",
+    xtsu:"っ", ltsu:"っ", xtu:"っ", ltu:"っ",
     shya:"しゃ", shyu:"しゅ", shyo:"しょ",
     chya:"ちゃ", chyu:"ちゅ", chyo:"ちょ",
     zya:"じゃ", zyu:"じゅ", zyo:"じょ",
@@ -400,7 +407,7 @@
     activeVqPicker = null;
   }
 
-  function showVqPicker(inputEl, romajiKey, options, charIndex) {
+  function showVqPicker(inputEl, romajiKey, options, charIndex, onPick = null) {
     const pickerEl = ensureVqPickerUI(inputEl);
     if (!pickerEl) return;
 
@@ -417,19 +424,23 @@
         .join("") + `<span class="kana-picker-hint">(${romajiKey})</span>`;
 
     pickerEl.classList.remove("hidden");
-    activeVqPicker = { inputEl, el: pickerEl, romaji: romajiKey, options, charIndex };
+    activeVqPicker = { inputEl, el: pickerEl, romaji: romajiKey, options, charIndex, onPick };
 
     pickerEl.querySelectorAll(".kana-picker-btn").forEach((btn) => {
       btn.addEventListener("mousedown", (e) => {
         e.preventDefault();
         applyVqPickerChoice(Number(btn.dataset.pickIdx));
       });
+      btn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        applyVqPickerChoice(Number(btn.dataset.pickIdx));
+      }, { passive: false });
     });
   }
 
   function applyVqPickerChoice(idx) {
     if (!activeVqPicker) return false;
-    const { inputEl, options, charIndex } = activeVqPicker;
+    const { inputEl, options, charIndex, onPick } = activeVqPicker;
     const chosen = options[idx];
     if (!chosen) return false;
 
@@ -439,23 +450,35 @@
     }
     hideVqPicker();
     inputEl.focus();
+    if (typeof onPick === "function") onPick(inputEl.value);
     return true;
   }
 
+  function detectAmbiguousTail(lowerBefore) {
+    if (lowerBefore.endsWith("tsu") && !lowerBefore.endsWith("xtsu") && !lowerBefore.endsWith("ltsu")) {
+      return "tsu";
+    }
+    if (lowerBefore.endsWith("ji") && !lowerBefore.endsWith("dji")) return "ji";
+    if (lowerBefore.endsWith("zi") && !lowerBefore.endsWith("dzi")) return "zi";
+    if (lowerBefore.endsWith("zu") && !lowerBefore.endsWith("dzu")) return "zu";
+    return null;
+  }
+
+  function isVqKanaInputActive() {
+    if (vq.mode === "echo") return vq.echoInput === "kana";
+    if (vq.mode === "reverse") return vq.revInput === "kana";
+    return false;
+  }
+
   function handleLiveVqInput() {
-    if (vq.mode !== "echo" || vq.echoInput !== "kana") {
+    if (!isVqKanaInputActive()) {
       hideVqPicker();
       return;
     }
 
     const inputEl = $("vq-input");
     const beforeRaw = inputEl.value;
-    const lowerBefore = beforeRaw.toLowerCase();
-
-    let matchedAmbiguous = null;
-    if (lowerBefore.endsWith("ji") && !lowerBefore.endsWith("dji")) matchedAmbiguous = "ji";
-    else if (lowerBefore.endsWith("zi") && !lowerBefore.endsWith("dzi")) matchedAmbiguous = "zi";
-    else if (lowerBefore.endsWith("zu") && !lowerBefore.endsWith("dzu")) matchedAmbiguous = "zu";
+    const matchedAmbiguous = detectAmbiguousTail(beforeRaw.toLowerCase());
 
     const converted = convertRomajiToKana(beforeRaw, vq.kanaScript);
     if (converted !== beforeRaw) {
@@ -473,6 +496,48 @@
     } else if (activeVqPicker && activeVqPicker.inputEl === inputEl) {
       hideVqPicker();
     }
+  }
+
+  function handleLiveFallingInput() {
+    const inputEl = $("vocab-input");
+    if (!inputEl) return;
+
+    if (inputMode !== "kana") {
+      hideVqPicker();
+      checkAutoAnswer(inputEl.value);
+      return;
+    }
+
+    const beforeRaw = inputEl.value;
+    const matchedAmbiguous = detectAmbiguousTail(beforeRaw.toLowerCase());
+
+    const converted = convertRomajiToKana(beforeRaw, fallingKanaScript);
+    if (converted !== beforeRaw) {
+      inputEl.value = converted;
+    }
+
+    if (matchedAmbiguous && AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous]) {
+      const tailSlice = beforeRaw.slice(-matchedAmbiguous.length);
+      const useKata = fallingKanaScript === "kata" || isUpperRomaji(tailSlice);
+      const options = useKata
+        ? AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous].kata
+        : AMBIGUOUS_ROMAJI_MAP[matchedAmbiguous].hira;
+      const charIndex = inputEl.value.length - 1;
+      showVqPicker(inputEl, matchedAmbiguous, options, charIndex, (newVal) => {
+        checkAutoAnswer(newVal);
+      });
+    } else if (activeVqPicker && activeVqPicker.inputEl === inputEl) {
+      hideVqPicker();
+    }
+
+    checkAutoAnswer(inputEl.value);
+  }
+
+  function insertChoonpu(targetInput, afterFn) {
+    if (!targetInput) return;
+    targetInput.value += "ー";
+    targetInput.focus();
+    if (typeof afterFn === "function") afterFn(targetInput.value);
   }
 
   function parseTSV(tsvText) {
@@ -896,13 +961,31 @@
     });
   }
 
+  function setFallingKanaScript(script) {
+    fallingKanaScript = script === "kata" ? "kata" : "hira";
+    document.querySelectorAll("[data-vocab-script]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.vocabScript === fallingKanaScript);
+    });
+    const input = $("vocab-input");
+    if (input && inputMode === "kana") {
+      input.placeholder =
+        fallingKanaScript === "kata"
+          ? "Mode Katakana (ア) — ketik romaji..."
+          : "Mode Hiragana (あ) — ketik romaji...";
+    }
+  }
+
   function syncInputModeUI() {
     document.querySelectorAll(".vocab-input-toggle .seg-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.vocabInput === inputMode);
     });
-    const input = $("vocab-input");
-    if (input) {
-      input.placeholder = inputMode === "romaji" ? "Ketik romaji..." : "Ketik kana...";
+    $("vocab-kana-script-bar")?.classList.toggle("hidden", inputMode !== "kana");
+    if (inputMode === "kana") {
+      setFallingKanaScript(fallingKanaScript);
+    } else {
+      hideVqPicker();
+      const input = $("vocab-input");
+      if (input) input.placeholder = "Ketik romaji...";
     }
   }
 
@@ -1257,6 +1340,7 @@
     });
     $("vq-opts-echo")?.classList.toggle("hidden", vq.mode !== "echo");
     $("vq-opts-meaning")?.classList.toggle("hidden", vq.mode !== "meaning");
+    $("vq-opts-reverse")?.classList.toggle("hidden", vq.mode !== "reverse");
 
     document.querySelectorAll("#vq-echo-prompt-toggle .seg-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.vqEchoPrompt === vq.echoPrompt);
@@ -1270,9 +1354,45 @@
     document.querySelectorAll("#vq-mean-lang-toggle .seg-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.vqMeanLang === vq.meanLang);
     });
+    document.querySelectorAll("#vq-rev-lang-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqRevLang === vq.revLang);
+    });
+    document.querySelectorAll("#vq-rev-input-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqRevInput === vq.revInput);
+    });
     if ($("vq-only-kanji")) $("vq-only-kanji").checked = vq.onlyKanji;
 
     updateVqSetupSummary();
+  }
+
+  function syncVqLiveInputUI() {
+    const canToggle = vq.mode === "echo" || vq.mode === "reverse";
+    const activeInput = vq.mode === "reverse" ? vq.revInput : vq.echoInput;
+    $("vq-live-input-toggle")?.classList.toggle("hidden", !canToggle);
+    document.querySelectorAll("#vq-live-input-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vqLiveInput === activeInput);
+    });
+    const showScriptBar = canToggle && activeInput === "kana";
+    $("vq-kana-script-bar")?.classList.toggle("hidden", !showScriptBar);
+    if (!showScriptBar) hideVqPicker();
+    if ($("vq-badge")) {
+      if (vq.mode === "echo") {
+        $("vq-badge").textContent = `Kuis Ketik — Ketik Ulang (${vq.echoInput === "kana" ? "Kana" : "Romaji"})`;
+      } else if (vq.mode === "meaning") {
+        $("vq-badge").textContent = `Kuis Ketik — Tebak Arti (${vq.meanLang === "id" ? "Indonesia" : "English"})`;
+      } else {
+        $("vq-badge").textContent = `Kuis Ketik — ID/EN → Jepang (${vq.revInput === "kana" ? "Kana" : "Romaji"})`;
+      }
+    }
+    const inputEl = $("vq-input");
+    if (inputEl && canToggle) {
+      inputEl.placeholder =
+        activeInput === "kana"
+          ? vq.kanaScript === "kata"
+            ? "Mode Katakana (ア) — ketik romaji..."
+            : "Mode Hiragana (あ) — ketik romaji..."
+          : "Ketik romaji...";
+    }
   }
 
   function syncVqEchoMeaningUI() {
@@ -1300,7 +1420,7 @@
     document.querySelectorAll("[data-vq-script]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.vqScript === vq.kanaScript);
     });
-    if (vq.mode === "echo" && vq.echoInput === "kana") {
+    if (isVqKanaInputActive()) {
       $("vq-input").placeholder =
         vq.kanaScript === "kata"
           ? "Mode Katakana (ア) — ketik romaji..."
@@ -1325,15 +1445,8 @@
     vq.kanaScript = "hira";
     lastStatsMode = "quiz";
 
-    const badgeText =
-      vq.mode === "echo"
-        ? `Kuis Ketik — Ketik Ulang (${vq.echoInput === "kana" ? "Kana" : "Romaji"})`
-        : `Kuis Ketik — Tebak Arti (${vq.meanLang === "id" ? "Indonesia" : "English"})`;
-    $("vq-badge").textContent = badgeText;
-
-    const showScriptBar = vq.mode === "echo" && vq.echoInput === "kana";
-    $("vq-kana-script-bar")?.classList.toggle("hidden", !showScriptBar);
     setVqKanaScript(vq.kanaScript);
+    syncVqLiveInputUI();
 
     syncVqEchoMeaningUI();
     showView("view-vocab-quiz");
@@ -1368,6 +1481,8 @@
       } else {
         vq.currentPromptKind = vq.echoPrompt;
       }
+    } else if (vq.mode === "reverse") {
+      vq.currentPromptKind = "reverse";
     } else {
       if (vq.meanPrompt === "mixed") {
         const kinds = ["kana", "romaji", "audio"];
@@ -1394,11 +1509,24 @@
 
     kanjiSub.classList.add("hidden");
     kanjiSub.textContent = "";
-    mainPrompt.classList.remove("hidden", "is-romaji-prompt");
+    kanjiSub.classList.remove("vq-reverse-sub");
+    mainPrompt.classList.remove("hidden", "is-romaji-prompt", "is-reverse-prompt");
     playBtn.classList.add("hidden");
     hintAudio.classList.add("hidden");
 
-    if (vq.currentPromptKind === "audio") {
+    if (vq.currentPromptKind === "reverse") {
+      if (vq.revLang === "id") {
+        mainPrompt.textContent = word.id;
+      } else if (vq.revLang === "en") {
+        mainPrompt.textContent = word.en;
+      } else {
+        mainPrompt.textContent = word.id;
+        kanjiSub.textContent = word.en;
+        kanjiSub.classList.add("vq-reverse-sub");
+        kanjiSub.classList.remove("hidden");
+      }
+      mainPrompt.classList.add("is-reverse-prompt");
+    } else if (vq.currentPromptKind === "audio") {
       mainPrompt.classList.add("hidden");
       playBtn.classList.remove("hidden");
       hintAudio.classList.remove("hidden");
@@ -1427,13 +1555,13 @@
 
     const inputEl = $("vq-input");
     inputEl.value = "";
-    if (vq.mode === "echo") {
-      inputEl.placeholder =
-        vq.echoInput === "kana"
-          ? vq.kanaScript === "kata"
-            ? "Mode Katakana (ア) — ketik romaji..."
-            : "Mode Hiragana (あ) — ketik romaji..."
-          : "Ketik romaji...";
+    if (vq.mode === "echo" || vq.mode === "reverse") {
+      const useKana = isVqKanaInputActive();
+      inputEl.placeholder = useKana
+        ? vq.kanaScript === "kata"
+          ? "Mode Katakana (ア) — ketik romaji..."
+          : "Mode Hiragana (あ) — ketik romaji..."
+        : "Ketik romaji...";
     } else {
       inputEl.placeholder =
         vq.meanLang === "id"
@@ -1449,8 +1577,9 @@
     const typed = (rawTyped || "").trim();
     if (!typed) return false;
 
-    if (vq.mode === "echo") {
-      if (vq.echoInput === "kana") {
+    if (vq.mode === "echo" || vq.mode === "reverse") {
+      const useKana = isVqKanaInputActive();
+      if (useKana) {
         const normalizedInput = convertRomajiToKana(typed, vq.kanaScript);
         if (normalizedInput === word.kana) return true;
         const fallback = convertRomajiToKana(
@@ -1807,20 +1936,21 @@
     let isComposing = false;
 
     vocabInput.addEventListener("compositionstart", () => { isComposing = true; });
-    vocabInput.addEventListener("compositionend", (e) => {
+    vocabInput.addEventListener("compositionend", () => {
       isComposing = false;
-      if (inputMode === "kana") {
-        const converted = romajiToHiragana(e.target.value);
-        if (converted !== e.target.value) e.target.value = converted;
-      }
-      checkAutoAnswer(e.target.value);
+      handleLiveFallingInput();
     });
     vocabInput.addEventListener("input", (e) => {
-      if (inputMode === "kana" && !isComposing && !e.isComposing) {
-        const converted = romajiToHiragana(e.target.value);
-        if (converted !== e.target.value) e.target.value = converted;
-      }
-      checkAutoAnswer(e.target.value);
+      if (!isComposing && !e.isComposing) handleLiveFallingInput();
+    });
+    $("vocab-kana-script-bar")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vocab-script]");
+      if (!btn) return;
+      setFallingKanaScript(btn.dataset.vocabScript);
+      $("vocab-input")?.focus();
+    });
+    $("btn-vocab-choonpu")?.addEventListener("click", () => {
+      insertChoonpu($("vocab-input"), (v) => checkAutoAnswer(v));
     });
     $("vocab-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1869,6 +1999,30 @@
       if (!btn) return;
       vq.meanLang = btn.dataset.vqMeanLang;
       syncVqSetupUI();
+    });
+    $("vq-rev-lang-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.revLang = btn.dataset.vqRevLang;
+      syncVqSetupUI();
+    });
+    $("vq-rev-input-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vq.revInput = btn.dataset.vqRevInput;
+      syncVqSetupUI();
+    });
+    $("vq-live-input-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      const val = btn.dataset.vqLiveInput;
+      if (vq.mode === "reverse") vq.revInput = val;
+      else if (vq.mode === "echo") vq.echoInput = val;
+      syncVqLiveInputUI();
+      $("vq-input")?.focus();
+    });
+    $("btn-vq-choonpu")?.addEventListener("click", () => {
+      insertChoonpu($("vq-input"));
     });
     $("vq-only-kanji")?.addEventListener("change", (e) => {
       vq.onlyKanji = e.target.checked;
@@ -1944,9 +2098,34 @@
         closeCategoryPreview();
         return;
       }
-      if (playing && e.key === "Escape") {
-        finishGame();
-        return;
+      if (playing) {
+        if (activeVqPicker && document.activeElement === activeVqPicker.inputEl) {
+          if (e.key === "1" || e.key === "2") {
+            e.preventDefault();
+            applyVqPickerChoice(Number(e.key) - 1);
+            return;
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            hideVqPicker();
+            return;
+          }
+          if (e.key === "Enter") {
+            e.preventDefault();
+            applyVqPickerChoice(0);
+            return;
+          }
+        }
+        if (e.key === "Tab" && inputMode === "kana") {
+          e.preventDefault();
+          setFallingKanaScript(fallingKanaScript === "hira" ? "kata" : "hira");
+          $("vocab-input")?.focus();
+          return;
+        }
+        if (e.key === "Escape") {
+          finishGame();
+          return;
+        }
       }
       if ($("view-vocab-quiz-setup")?.classList.contains("active")) {
         if (e.key === "Escape") showView("view-vocab-setup");
@@ -1970,7 +2149,7 @@
             return;
           }
         }
-        if (e.key === "Tab" && vq.mode === "echo" && vq.echoInput === "kana") {
+        if (e.key === "Tab" && isVqKanaInputActive()) {
           e.preventDefault();
           setVqKanaScript(vq.kanaScript === "hira" ? "kata" : "hira");
           $("vq-input")?.focus();
