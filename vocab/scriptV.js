@@ -323,7 +323,7 @@
         continue;
       }
 
-      if (ch === "n" && next && !/[aeiouyn']/.test(next)) {
+      if (ch === "n" && (!next || !/[aeiouyn']/.test(next))) {
         out += "ん";
         i += 1;
         continue;
@@ -804,6 +804,159 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  }
+
+  function kanaToRomaji(raw) {
+    const hira = katakanaToHiragana(raw || "");
+    const map = {
+      きゃ:"kya", きゅ:"kyu", きょ:"kyo", しゃ:"sha", しゅ:"shu", しょ:"sho",
+      ちゃ:"cha", ちゅ:"chu", ちょ:"cho", にゃ:"nya", にゅ:"nyu", にょ:"nyo",
+      ひゃ:"hya", ひゅ:"hyu", ひょ:"hyo", みゃ:"mya", みゅ:"myu", みょ:"myo",
+      りゃ:"rya", りゅ:"ryu", りょ:"ryo", ぎゃ:"gya", ぎゅ:"gyu", ぎょ:"gyo",
+      じゃ:"ja",  じゅ:"ju",  じょ:"jo",  びゃ:"bya", びゅ:"byu", びょ:"byo",
+      ぴゃ:"pya", ぴゅ:"pyu", ぴょ:"pyo",
+      あ:"a", い:"i", う:"u", え:"e", お:"o",
+      か:"ka", き:"ki", く:"ku", け:"ke", こ:"ko",
+      さ:"sa", し:"shi", す:"su", せ:"se", そ:"so",
+      た:"ta", ち:"chi", つ:"tsu", て:"te", と:"to",
+      な:"na", に:"ni", ぬ:"nu", ね:"ne", の:"no",
+      は:"ha", ひ:"hi", ふ:"fu", へ:"he", ほ:"ho",
+      ま:"ma", み:"mi", む:"mu", め:"me", も:"mo",
+      や:"ya", ゆ:"yu", よ:"yo",
+      ら:"ra", り:"ri", る:"ru", れ:"re", ろ:"ro",
+      わ:"wa", を:"o", ん:"n",
+      が:"ga", ぎ:"gi", ぐ:"gu", げ:"ge", ご:"go",
+      ざ:"za", じ:"ji", ず:"zu", ぜ:"ze", ぞ:"zo",
+      だ:"da", ぢ:"ji", づ:"zu", で:"de", ど:"do",
+      ば:"ba", び:"bi", ぶ:"bu", べ:"be", ぼ:"bo",
+      ぱ:"pa", ぴ:"pi", ぷ:"pu", ぺ:"pe", ぽ:"po",
+    };
+    let out = "";
+    for (let i = 0; i < hira.length; i++) {
+      const ch = hira[i];
+      if (ch === "ー") {
+        const m = out.match(/[aeiou]$/);
+        if (m) out += m[0];
+        continue;
+      }
+      if (ch === "っ") {
+        const next2 = map[hira.slice(i + 1, i + 3)] || map[hira[i + 1]] || "";
+        if (next2) out += next2[0];
+        continue;
+      }
+      const pair = hira.slice(i, i + 2);
+      if (map[pair]) {
+        out += map[pair];
+        i++;
+      } else if (map[ch]) {
+        out += map[ch];
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  function showLookupStatus(msg, isError = false) {
+    const el = $("vc-lookup-status");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    el.style.color = isError ? "#fca5a5" : "#93c5fd";
+  }
+
+  async function lookupVocabOnline() {
+    const q = ($("vc-lookup-input")?.value || "").trim();
+    const btn = $("vc-lookup-btn");
+    if (!q) {
+      showLookupStatus("Ketik kata yang ingin dicari terlebih dahulu.", true);
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Mencari..."; }
+    showLookupStatus("Mengambil data dari internet...");
+
+        const gtxTranslate = async (text, sl, tl) => {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Translate gagal");
+      const json = await res.json();
+      const translated = (json?.[0] || [])
+        .map((seg) => (seg?.[0] || ""))
+        .join("")
+        .trim();
+      return { translated, raw: json };
+    };
+
+    try {
+      const hasJapaneseChars = /[\u3040-\u30ff\u4e00-\u9faf]/.test(q);
+      const selectedLang = hasJapaneseChars ? "ja" : ($("vc-lookup-lang")?.value || "id");
+
+      let kana = "";
+      let kanji = "";
+      let romaji = "";
+      let idText = "";
+      let enText = "";
+
+      if (selectedLang === "ja") {
+        const [resId, resEn] = await Promise.all([
+          gtxTranslate(q, "ja", "id"),
+          gtxTranslate(q, "ja", "en"),
+        ]);
+        idText = resId.translated.toLowerCase();
+        enText = resEn.translated.toLowerCase();
+
+        const hasKanji = /[\u4e00-\u9faf]/.test(q);
+        if (hasKanji) {
+          kanji = q;
+          const rmSeg = (resEn.raw?.[0] || []).find((s) => typeof s?.[3] === "string" && s[3].trim());
+          romaji = (rmSeg?.[3] || "").toLowerCase().trim();
+          kana = romaji ? romajiToHiragana(romaji) : "";
+        } else {
+          kana = q;
+          romaji = kanaToRomaji(q);
+        }
+      } else {
+        // Jika ID: terjemahkan ID -> EN dulu, lalu EN -> JA agar lebih akurat
+        if (selectedLang === "id") {
+          idText = q.toLowerCase();
+          const resEn = await gtxTranslate(q, "id", "en");
+          enText = resEn.translated.toLowerCase();
+        } else {
+          enText = q.toLowerCase();
+          const resId = await gtxTranslate(q, "en", "id");
+          idText = resId.translated.toLowerCase();
+        }
+
+        const resJa = await gtxTranslate(enText, "en", "ja");
+        const jaWord = resJa.translated.trim();
+        const rmSeg = (resJa.raw?.[0] || []).find((s) => typeof s?.[2] === "string" && s[2].trim());
+        const jaRomaji = (rmSeg?.[2] || "").toLowerCase().trim();
+
+        const hasKanji = /[\u4e00-\u9faf]/.test(jaWord);
+        if (hasKanji) {
+          kanji = jaWord;
+          romaji = jaRomaji;
+          kana = jaRomaji ? romajiToHiragana(jaRomaji) : "";
+        } else {
+          kana = jaWord;
+          romaji = kanaToRomaji(jaWord) || jaRomaji;
+        }
+      }
+
+      if ($("vc-kana")) $("vc-kana").value = kana;
+      if ($("vc-kanji")) $("vc-kanji").value = kanji;
+      if ($("vc-romaji")) $("vc-romaji").value = romaji;
+      if ($("vc-en")) $("vc-en").value = enText;
+      if ($("vc-id")) $("vc-id").value = idText;
+      if ($("vc-jenis")) $("vc-jenis").value = detectJenis(kana || kanji, "");
+
+      checkCustomFormDuplicate();
+      showLookupStatus(`Berhasil diisi: ${kana || kanji}${kanji && kana ? ` (${kanji})` : ""}. Silakan periksa sebelum menyimpan.`);
+    } catch {
+      showLookupStatus("Gagal mengambil data dari internet. Silakan isi manual.", true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Auto-isi"; }
+    }
   }
 
   function showImportStatus(msg, isError = false) {
@@ -2234,6 +2387,13 @@
     });
 
     // Event Custom Vocab & Tema
+    $("vc-lookup-btn")?.addEventListener("click", lookupVocabOnline);
+    $("vc-lookup-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        lookupVocabOnline();
+      }
+    });
     $("vc-add-theme-btn")?.addEventListener("click", () => {
       const input = $("vc-new-theme-input");
       const name = (input?.value || "").trim().toLowerCase();

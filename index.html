@@ -1042,17 +1042,29 @@
             </div>
           </div>
 
-          <form id="vc-form" style="background:rgba(11,16,32,0.55); border:1px solid #2a3558; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
-            <div style="font-size:0.8rem; font-weight:700; color:#cbd5e1;">Tambah Kosakata Kustom</div>
+          <form id="vc-form" style="background:rgba(11,16,32,0.55); border:1px solid #2a3558; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="font-size:0.85rem; font-weight:700; color:#cbd5e1;">Tambah Kosakata Kustom</div>
+              <div style="display:flex; gap:6px; flex:1 1 300px; max-width:460px; align-items:center;">
+                <select id="vc-lookup-lang" style="height:34px; background:#0b1020; border:1px solid #2a3558; border-radius:8px; color:#eef2ff; padding:0 8px; font-size:0.78rem; outline:none; cursor:pointer; color-scheme:dark;">
+                  <option value="id">ID</option>
+                  <option value="en">EN</option>
+                  <option value="ja">JP</option>
+                </select>
+                <input type="text" id="vc-lookup-input" class="vocab-modal-search" style="flex:1 1 auto; min-width:0; padding:6px 10px; font-size:0.82rem;" placeholder="Cari kata..." autocomplete="off" />
+                <button type="button" class="btn-chip" id="vc-lookup-btn" style="white-space:nowrap;">Auto-isi</button>
+              </div>
+            </div>
+            <div id="vc-lookup-status" style="display:none; font-size:0.78rem; margin-top:-6px;"></div>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-items:end;">
               <div>
-                <label class="label" style="display:block; margin-bottom:4px;">Tema / Kategori *</label>
-                <select id="vc-kategori" class="select-input" style="width:100%;"></select>
+                <label class="label" style="display:block; margin-bottom:5px;">Tema / Kategori *</label>
+                <select id="vc-kategori" style="width:100%; height:40px; background:#0b1020; border:1px solid #2a3558; border-radius:10px; color:#eef2ff; padding:0 12px; font-size:0.88rem; outline:none; cursor:pointer; color-scheme:dark;"></select>
               </div>
               <div>
-                <label class="label" style="display:block; margin-bottom:4px;">Jenis Aksara</label>
-                <select id="vc-jenis" class="select-input" style="width:100%;">
+                <label class="label" style="display:block; margin-bottom:5px;">Jenis Aksara</label>
+                <select id="vc-jenis" style="width:100%; height:40px; background:#0b1020; border:1px solid #2a3558; border-radius:10px; color:#eef2ff; padding:0 12px; font-size:0.88rem; outline:none; cursor:pointer; color-scheme:dark;">
                   <option value="auto">Otomatis</option>
                   <option value="hiragana">hiragana</option>
                   <option value="katakana">katakana</option>
