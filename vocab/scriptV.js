@@ -37,6 +37,9 @@
   let vcListFilterSource = "custom"; // "custom" | "edited" | "base" | "all"
   let whitelistKeys = new Set();
   let blacklistKeys = new Set();
+  let wlDisabledKeys = new Set();
+  let blDisabledKeys = new Set();
+  let listViewMode = "wl"; // "wl" | "bl" | "both"
   let activeSetupTab = "themes"; // "themes" | "lists" | "custom"
   let listSearchQuery = "";
 
@@ -608,9 +611,13 @@
       const raw = JSON.parse(localStorage.getItem(VOCAB_LIST_STORAGE_KEY) || "{}");
       whitelistKeys = new Set(Array.isArray(raw.whitelist) ? raw.whitelist : []);
       blacklistKeys = new Set(Array.isArray(raw.blacklist) ? raw.blacklist : []);
+      wlDisabledKeys = new Set(Array.isArray(raw.wlDisabled) ? raw.wlDisabled : []);
+      blDisabledKeys = new Set(Array.isArray(raw.blDisabled) ? raw.blDisabled : []);
     } catch {
       whitelistKeys = new Set();
       blacklistKeys = new Set();
+      wlDisabledKeys = new Set();
+      blDisabledKeys = new Set();
     }
   }
 
@@ -620,6 +627,8 @@
       JSON.stringify({
         whitelist: [...whitelistKeys],
         blacklist: [...blacklistKeys],
+        wlDisabled: [...wlDisabledKeys],
+        blDisabled: [...blDisabledKeys],
       })
     );
   }
@@ -635,8 +644,8 @@
   function getFilteredWords() {
     return allWords.filter((w) => {
       const key = getWordKey(w);
-      if (blacklistKeys.has(key)) return false;
-      if (whitelistKeys.has(key)) return true;
+      if (blacklistKeys.has(key) && !blDisabledKeys.has(key)) return false;
+      if (whitelistKeys.has(key) && !wlDisabledKeys.has(key)) return true;
       return selectedCats.has(w.kategori) && matchesActiveFilters(w);
     });
   }
@@ -1087,6 +1096,8 @@
   function setWordListMode(key, mode) {
     whitelistKeys.delete(key);
     blacklistKeys.delete(key);
+    wlDisabledKeys.delete(key);
+    blDisabledKeys.delete(key);
     if (mode === "whitelist") whitelistKeys.add(key);
     if (mode === "blacklist") blacklistKeys.add(key);
     saveWordLists();
@@ -1096,11 +1107,39 @@
     updateVqSetupSummary();
   }
 
+  function syncListViewUI() {
+    document.querySelectorAll("#vocab-list-view-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.listView === listViewMode);
+    });
+    const cols = $("vocab-list-columns");
+    const wlBox = $("vocab-wl-box");
+    const blBox = $("vocab-bl-box");
+    if (!cols || !wlBox || !blBox) return;
+
+    if (listViewMode === "wl") {
+      cols.style.gridTemplateColumns = "1fr";
+      wlBox.style.display = "block";
+      blBox.style.display = "none";
+    } else if (listViewMode === "bl") {
+      cols.style.gridTemplateColumns = "1fr";
+      wlBox.style.display = "none";
+      blBox.style.display = "block";
+    } else {
+      cols.style.gridTemplateColumns = "repeat(auto-fit, minmax(280px, 1fr))";
+      wlBox.style.display = "block";
+      blBox.style.display = "block";
+    }
+  }
+
   function renderWordListTab() {
+    const activeWl = [...whitelistKeys].filter((k) => !wlDisabledKeys.has(k)).length;
+    const activeBl = [...blacklistKeys].filter((k) => !blDisabledKeys.has(k)).length;
     const badge = $("vocab-list-badge");
-    if (badge) badge.textContent = `${whitelistKeys.size}/${blacklistKeys.size}`;
-    if ($("vocab-wl-count")) $("vocab-wl-count").textContent = whitelistKeys.size;
-    if ($("vocab-bl-count")) $("vocab-bl-count").textContent = blacklistKeys.size;
+    if (badge) badge.textContent = `${activeWl}/${activeBl}`;
+    if ($("vocab-wl-tab-count")) $("vocab-wl-tab-count").textContent = whitelistKeys.size;
+    if ($("vocab-bl-tab-count")) $("vocab-bl-tab-count").textContent = blacklistKeys.size;
+    if ($("vocab-wl-count")) $("vocab-wl-count").textContent = `${activeWl}/${whitelistKeys.size}`;
+    if ($("vocab-bl-count")) $("vocab-bl-count").textContent = `${activeBl}/${blacklistKeys.size}`;
 
     const q = listSearchQuery.trim().toLowerCase();
     const resultsEl = $("vocab-list-search-results");
@@ -1193,15 +1232,35 @@
         el.innerHTML = `<span class="vocab-list-empty">Kosong</span>`;
         return;
       }
+      const disabledSet = mode === "whitelist" ? wlDisabledKeys : blDisabledKeys;
       el.innerHTML = [...keysSet]
         .map((key) => {
           const w = byKey.get(key);
-          const label = w ? `${w.kana} (${w.romaji}) — ${w.id}` : key;
-          const title = w ? `${w.id} • ${w.en}` : key;
+          const isOff = disabledSet.has(key);
+          const label = w ? `${w.kana} · ${w.romaji}` : key;
+          const sub = w ? `${w.id}` : "";
+          const title = w ? `${w.kana} (${w.romaji}) — ${w.id} • ${w.en} [${isOff ? "OFF" : "ON"}]` : key;
+          const borderCol = isOff ? "#334155" : mode === "whitelist" ? "#16a34a" : "#dc2626";
+          const bgCol = isOff
+            ? "rgba(15,23,42,0.55)"
+            : mode === "whitelist"
+            ? "rgba(22,163,74,0.16)"
+            : "rgba(220,38,38,0.16)";
+          const textCol = isOff ? "#64748b" : "#eef2ff";
+          const opacityStyle = isOff ? "opacity:0.65;" : "";
+
           return `
-            <span class="vocab-chip ${mode === "whitelist" ? "is-wl" : "is-bl"}" data-key="${escapeHtml(key)}" title="${escapeHtml(title)}">
-              ${escapeHtml(label)}
-              <button type="button" data-remove-list="1" aria-label="Hapus">&times;</button>
+            <span
+              data-key="${escapeHtml(key)}"
+              data-toggle-mode="${mode}"
+              title="${escapeHtml(title)}"
+              style="display:inline-flex; align-items:center; gap:6px; max-width:260px; padding:4px 8px; border-radius:999px; border:1px solid ${borderCol}; background:${bgCol}; color:${textCol}; font-size:0.76rem; cursor:pointer; user-select:none; ${opacityStyle}"
+            >
+              <span style="width:7px; height:7px; border-radius:50%; background:${isOff ? "#475569" : mode === "whitelist" ? "#4ade80" : "#f87171"}; flex-shrink:0;"></span>
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; ${isOff ? "text-decoration:line-through;" : ""}">
+                <strong>${escapeHtml(label)}</strong>${sub ? ` <span style="opacity:0.78;">— ${escapeHtml(sub)}</span>` : ""}
+              </span>
+              <button type="button" data-remove-list="1" aria-label="Hapus" style="background:none; border:none; color:inherit; opacity:0.75; cursor:pointer; font-size:0.88rem; line-height:1; padding:0 2px; flex-shrink:0;">&times;</button>
             </span>
           `;
         })
@@ -2498,8 +2557,44 @@
       }
       const remBtn = e.target.closest("[data-remove-list]");
       if (remBtn) {
+        e.stopPropagation();
         const key = remBtn.closest("[data-key]")?.dataset.key;
         if (key) setWordListMode(key, null);
+        return;
+      }
+
+      const viewBtn = e.target.closest("[data-list-view]");
+      if (viewBtn) {
+        listViewMode = viewBtn.dataset.listView;
+        syncListViewUI();
+        return;
+      }
+
+      const bulkBtn = e.target.closest("[data-bulk-toggle]");
+      if (bulkBtn) {
+        const act = bulkBtn.dataset.bulkToggle;
+        if (act === "wl-on") wlDisabledKeys.clear();
+        else if (act === "wl-off") wlDisabledKeys = new Set(whitelistKeys);
+        else if (act === "bl-on") blDisabledKeys.clear();
+        else if (act === "bl-off") blDisabledKeys = new Set(blacklistKeys);
+        saveWordLists();
+        renderWordListTab();
+        updateSetupSummary();
+        updateVqSetupSummary();
+        return;
+      }
+
+      const chipEl = e.target.closest("[data-toggle-mode]");
+      if (chipEl) {
+        const key = chipEl.dataset.key;
+        const mode = chipEl.dataset.toggleMode;
+        const targetSet = mode === "whitelist" ? wlDisabledKeys : blDisabledKeys;
+        if (targetSet.has(key)) targetSet.delete(key);
+        else targetSet.add(key);
+        saveWordLists();
+        renderWordListTab();
+        updateSetupSummary();
+        updateVqSetupSummary();
       }
     });
 
@@ -2693,6 +2788,8 @@
     $("btn-vocab-clear-lists")?.addEventListener("click", () => {
       whitelistKeys.clear();
       blacklistKeys.clear();
+      wlDisabledKeys.clear();
+      blDisabledKeys.clear();
       saveWordLists();
       renderWordListTab();
       renderCategoryGrid();
@@ -2974,7 +3071,9 @@
     loadCustomData();
     rebuildAllWordsAndCategories();
     syncSetupTabUI();
+    syncListViewUI();
     syncInputModeUI();
+
   }
 
   init();

@@ -28,7 +28,7 @@
       jsH:  "0.0.4",
       jsK:  "0.0.4",
       jsM:  "0.0.5",
-      jsV:  "0.0.8",
+      jsV:  "0.0.9",
       tsvV: "0.0.3",
     };
 
@@ -999,21 +999,36 @@
           </div>
           <div id="vocab-list-search-results" class="vocab-list-results"></div>
 
-          <div class="vocab-list-columns">
-            <div class="vocab-list-box">
-              <div class="vocab-list-box-head">
-                <span>Whitelist (<strong id="vocab-wl-count">0</strong>)</span>
-                <span class="vocab-list-hint">Selalu masuk walau tema off</span>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div class="segmented" id="vocab-list-view-toggle">
+              <button type="button" class="seg-btn active" data-list-view="wl">Whitelist (<span id="vocab-wl-tab-count">0</span>)</button>
+              <button type="button" class="seg-btn" data-list-view="bl">Blacklist (<span id="vocab-bl-tab-count">0</span>)</button>
+              <button type="button" class="seg-btn" data-list-view="both">Keduanya</button>
+            </div>
+            <span class="vocab-list-hint">Klik kata untuk ON/OFF sementara &bull; Klik &times; untuk hapus</span>
+          </div>
+
+          <div id="vocab-list-columns" class="vocab-list-columns" style="display:grid; grid-template-columns:1fr; gap:10px;">
+            <div id="vocab-wl-box" class="vocab-list-box">
+              <div class="vocab-list-box-head" style="flex-wrap:wrap; gap:6px;">
+                <span>Whitelist (<strong id="vocab-wl-count">0</strong> aktif)</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button type="button" class="btn-chip" style="padding:2px 8px; font-size:0.72rem;" data-bulk-toggle="wl-on">Semua ON</button>
+                  <button type="button" class="btn-chip" style="padding:2px 8px; font-size:0.72rem;" data-bulk-toggle="wl-off">Semua OFF</button>
+                </div>
               </div>
-              <div id="vocab-wl-items" class="vocab-list-chips"></div>
+              <div id="vocab-wl-items" style="display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px;"></div>
             </div>
 
-            <div class="vocab-list-box">
-              <div class="vocab-list-box-head">
-                <span>Blacklist (<strong id="vocab-bl-count">0</strong>)</span>
-                <span class="vocab-list-hint">Selalu keluar walau tema on</span>
+            <div id="vocab-bl-box" class="vocab-list-box" style="display:none;">
+              <div class="vocab-list-box-head" style="flex-wrap:wrap; gap:6px;">
+                <span>Blacklist (<strong id="vocab-bl-count">0</strong> aktif)</span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button type="button" class="btn-chip" style="padding:2px 8px; font-size:0.72rem;" data-bulk-toggle="bl-on">Semua ON</button>
+                  <button type="button" class="btn-chip" style="padding:2px 8px; font-size:0.72rem;" data-bulk-toggle="bl-off">Semua OFF</button>
+                </div>
               </div>
-              <div id="vocab-bl-items" class="vocab-list-chips"></div>
+              <div id="vocab-bl-items" style="display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px;"></div>
             </div>
           </div>
         </div>
