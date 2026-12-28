@@ -27,9 +27,14 @@
   const VOCAB_LIST_STORAGE_KEY = "kana_vocab_wl_bl_v1";
   const CUSTOM_VOCAB_STORAGE_KEY = "kana_custom_vocab_v1";
   const CUSTOM_THEMES_STORAGE_KEY = "kana_custom_themes_v1";
+  const VOCAB_OVERRIDES_STORAGE_KEY = "kana_vocab_overrides_v1";
   let baseWords = [];
   let customWords = [];
   let customThemes = [];
+  let vocabOverrides = {}; // { baseKey: updatedWordObj }
+  let vcEditingTarget = null; // null | { type: "custom", idx } | { type: "base", baseKey }
+  let vcListSearchQuery = "";
+  let vcListFilterSource = "custom"; // "custom" | "edited" | "base" | "all"
   let whitelistKeys = new Set();
   let blacklistKeys = new Set();
   let activeSetupTab = "themes"; // "themes" | "lists" | "custom"
@@ -658,6 +663,10 @@
   // ==========================================
   // CUSTOM VOCAB, TEMA, DUPLIKAT & IMPORT/EXPORT
   // ==========================================
+  function getBaseWordKey(w) {
+    return `${w.kategori}|${w.kana}|${w.romaji}|${w.id}`;
+  }
+
   function loadCustomData() {
     try {
       const savedWords = JSON.parse(localStorage.getItem(CUSTOM_VOCAB_STORAGE_KEY) || "[]");
@@ -671,15 +680,32 @@
     } catch {
       customThemes = [];
     }
+    try {
+      const savedOverrides = JSON.parse(localStorage.getItem(VOCAB_OVERRIDES_STORAGE_KEY) || "{}");
+      vocabOverrides = savedOverrides && typeof savedOverrides === "object" ? savedOverrides : {};
+    } catch {
+      vocabOverrides = {};
+    }
   }
 
   function saveCustomData() {
     localStorage.setItem(CUSTOM_VOCAB_STORAGE_KEY, JSON.stringify(customWords));
     localStorage.setItem(CUSTOM_THEMES_STORAGE_KEY, JSON.stringify(customThemes));
+    localStorage.setItem(VOCAB_OVERRIDES_STORAGE_KEY, JSON.stringify(vocabOverrides));
   }
 
   function rebuildAllWordsAndCategories(selectNewCat = null) {
-    allWords = [...baseWords, ...customWords.map((w) => ({ ...w, isCustom: true }))];
+    const mergedBase = baseWords.map((w) => {
+      const baseKey = getBaseWordKey(w);
+      if (vocabOverrides[baseKey]) {
+        return { ...vocabOverrides[baseKey], _baseKey: baseKey, isEditedBase: true, isCustom: false };
+      }
+      return { ...w, _baseKey: baseKey, isEditedBase: false, isCustom: false };
+    });
+    allWords = [
+      ...mergedBase,
+      ...customWords.map((w, idx) => ({ ...w, _customIdx: idx, isCustom: true, isEditedBase: false })),
+    ];
     rebuildHomonymMetadata();
 
     const prevSelected = new Set(selectedCats);
@@ -709,6 +735,13 @@
     if (!cleanKana && !cleanKanji) return [];
 
     return allWords.filter((w) => {
+      // Abaikan entri yang sedang diedit sendiri
+      if (vcEditingTarget?.type === "custom" && w.isCustom && w._customIdx === vcEditingTarget.idx) {
+        return false;
+      }
+      if (vcEditingTarget?.type === "base" && !w.isCustom && w._baseKey === vcEditingTarget.baseKey) {
+        return false;
+      }
       const wKana = katakanaToHiragana((w.kana || "").trim());
       const wKanji = (w.kanji || "").trim();
       const kanaMatch = cleanKana && wKana === cleanKana;
@@ -742,10 +775,49 @@
     saveBtn.disabled = !cbForce.checked;
   }
 
+  function cancelVcEdit() {
+    vcEditingTarget = null;
+    const saveBtn = $("vc-save-btn");
+    if (saveBtn) saveBtn.textContent = "Simpan Vocab";
+    const resetBtn = $("vc-reset-btn");
+    if (resetBtn) resetBtn.textContent = "Reset Form";
+    checkCustomFormDuplicate();
+  }
+
+  function startVcEdit(word) {
+    if (!word) return;
+    if (word.isCustom) {
+      vcEditingTarget = { type: "custom", idx: word._customIdx };
+    } else {
+      vcEditingTarget = { type: "base", baseKey: word._baseKey };
+    }
+
+    if ($("vc-kategori")) $("vc-kategori").value = word.kategori;
+    if ($("vc-jenis")) $("vc-jenis").value = word.jenis || "auto";
+    if ($("vc-kana")) $("vc-kana").value = word.kana || "";
+    if ($("vc-kanji")) $("vc-kanji").value = word.kanji || "";
+    if ($("vc-romaji")) $("vc-romaji").value = word.romaji || "";
+    if ($("vc-id")) $("vc-id").value = word.id === "-" ? "" : (word.id || "");
+    if ($("vc-en")) $("vc-en").value = word.en === "-" ? "" : (word.en || "");
+
+    const saveBtn = $("vc-save-btn");
+    if (saveBtn) saveBtn.textContent = "Simpan Perubahan";
+    const resetBtn = $("vc-reset-btn");
+    if (resetBtn) resetBtn.textContent = "Batal Edit";
+
+    checkCustomFormDuplicate();
+    $("vc-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    showImportStatus(
+      word.isCustom
+        ? `Mengedit custom vocab: "${word.kana}". Klik "Simpan Perubahan" jika sudah selesai.`
+        : `Mengedit vocab bawaan: "${word.kana}". Perubahan disimpan lokal (file asli tetap aman).`
+    );
+  }
+
   function renderCustomVocabUI() {
+    const editedBaseCount = Object.keys(vocabOverrides).length;
     const badge = $("vocab-custom-badge");
-    if (badge) badge.textContent = customWords.length;
-    if ($("vc-total-count")) $("vc-total-count").textContent = customWords.length;
+    if (badge) badge.textContent = customWords.length + editedBaseCount;
 
     const sel = $("vc-kategori");
     if (sel) {
@@ -762,25 +834,70 @@
 
     const listEl = $("vc-custom-items");
     if (!listEl) return;
-    if (customWords.length === 0) {
-      listEl.innerHTML = `<div class="vocab-list-empty">Belum ada kosakata kustom. Tambahkan lewat form di atas atau import file .tsv.</div>`;
+
+    const q = vcListSearchQuery.trim().toLowerCase();
+    const filtered = allWords.filter((w) => {
+      if (vcListFilterSource === "custom" && !w.isCustom) return false;
+      if (vcListFilterSource === "edited" && !w.isEditedBase) return false;
+      if (vcListFilterSource === "base" && w.isCustom) return false;
+      if (!q) return true;
+      return (
+        (w.kana || "").toLowerCase().includes(q) ||
+        (w.kanji || "").toLowerCase().includes(q) ||
+        (w.romaji || "").toLowerCase().includes(q) ||
+        (w.id || "").toLowerCase().includes(q) ||
+        (w.en || "").toLowerCase().includes(q) ||
+        (w.kategori || "").toLowerCase().includes(q)
+      );
+    });
+
+    if ($("vc-total-count")) $("vc-total-count").textContent = filtered.length;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="vocab-list-empty" style="grid-column:1 / -1;">Tidak ada kosakata yang cocok pada filter ini.</div>`;
       return;
     }
 
-    listEl.innerHTML = customWords
-      .map((w, idx) => `
-        <div class="vocab-list-row">
-          <div class="vocab-list-meta">
-            <strong>${escapeHtml(w.kana)}</strong>${w.kanji ? ` (${escapeHtml(w.kanji)})` : ""} · ${escapeHtml(w.romaji)}
-            <span class="vocab-jenis-badge ${jenisBadgeClass(w.jenis)}" style="margin-left:6px;">${formatJenisLabel(w.jenis)}</span>
-            <div class="vocab-list-sub">[${escapeHtml(w.kategori)}] ${escapeHtml(w.id)} • ${escapeHtml(w.en)}</div>
+    const maxRender = 120;
+    const sliced = filtered.slice(0, maxRender);
+    listEl.innerHTML = sliced
+      .map((w) => {
+        const refAttr = w.isCustom
+          ? `data-vc-type="custom" data-vc-idx="${w._customIdx}"`
+          : `data-vc-type="base" data-vc-basekey="${escapeHtml(w._baseKey)}"`;
+        const srcBadge = w.isCustom
+          ? `<span style="font-size:0.62rem; color:#93c5fd; background:rgba(59,130,246,0.16); padding:1px 5px; border-radius:4px;">Custom</span>`
+          : w.isEditedBase
+          ? `<span style="font-size:0.62rem; color:#fde68a; background:rgba(245,158,11,0.16); padding:1px 5px; border-radius:4px;">Diedit</span>`
+          : "";
+        const actionBtn = w.isCustom
+          ? `<button type="button" class="btn-chip btn-danger" style="padding:2px 6px; font-size:0.72rem;" data-vc-del="${w._customIdx}" title="Hapus">&times;</button>`
+          : w.isEditedBase
+          ? `<button type="button" class="btn-chip" style="padding:2px 6px; font-size:0.7rem;" data-vc-restore="${escapeHtml(w._baseKey)}" title="Kembalikan ke bawaan asli">&#8634;</button>`
+          : "";
+
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#0b1020; border:1px solid #2a3558; border-radius:8px; padding:6px 8px; min-width:0;">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:0.84rem;">
+                <strong>${escapeHtml(w.kana)}</strong>${w.kanji ? `<span style="color:#94a3b8; font-size:0.78rem;">(${escapeHtml(w.kanji)})</span>` : ""}
+                <span style="color:#93c5fd; font-size:0.75rem;">${escapeHtml(w.romaji)}</span>
+                ${srcBadge}
+              </div>
+              <div style="font-size:0.72rem; color:#9aa7c7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                [${escapeHtml(w.kategori)}] ${escapeHtml(w.id)} • ${escapeHtml(w.en)}
+              </div>
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="btn-chip" style="padding:2px 6px; font-size:0.72rem;" data-vc-edit="1" ${refAttr} title="Edit">&#9998;</button>
+              ${actionBtn}
+            </div>
           </div>
-          <div class="vocab-list-btns">
-            <button type="button" class="btn-chip btn-danger" data-vc-del="${idx}" title="Hapus">&times;</button>
-          </div>
-        </div>
-      `)
-      .join("");
+        `;
+      })
+      .join("") + (filtered.length > maxRender
+        ? `<div class="vocab-list-empty" style="grid-column:1 / -1;">Menampilkan ${maxRender} dari ${filtered.length} kata. Gunakan kolom search untuk mempersempit hasil.</div>`
+        : "");
   }
 
   function exportWordsToTSV(wordsArray, filename) {
@@ -2431,7 +2548,7 @@
       }
 
       const jenis = rawJenis === "auto" ? detectJenis(kana, "") : rawJenis;
-      customWords.push({
+      const updatedEntry = {
         kategori,
         jenis,
         kana,
@@ -2442,27 +2559,78 @@
         isParticle: detectParticle({ kategori, kana, romaji, id: idText, en: enText }),
         isHomonym: false,
         homonymCount: 1,
-        isCustom: true,
-      });
+      };
+
+      let msg = `Berhasil menambahkan "${kana}" ke tema "${kategori}".`;
+      if (vcEditingTarget?.type === "custom") {
+        customWords[vcEditingTarget.idx] = { ...updatedEntry, isCustom: true };
+        msg = `Berhasil memperbarui custom vocab "${kana}".`;
+      } else if (vcEditingTarget?.type === "base") {
+        vocabOverrides[vcEditingTarget.baseKey] = updatedEntry;
+        msg = `Berhasil memperbarui vocab bawaan "${kana}" (tersimpan lokal).`;
+      } else {
+        customWords.push({ ...updatedEntry, isCustom: true });
+      }
 
       saveCustomData();
+      cancelVcEdit();
       rebuildAllWordsAndCategories(kategori);
       $("vc-form")?.reset();
       if ($("vc-kategori")) $("vc-kategori").value = kategori;
       checkCustomFormDuplicate();
-      showImportStatus(`Berhasil menambahkan "${kana}" ke tema "${kategori}".`);
+      showImportStatus(msg);
     });
 
     $("vc-reset-btn")?.addEventListener("click", () => {
+      cancelVcEdit();
       setTimeout(checkCustomFormDuplicate, 10);
     });
 
+    $("vc-list-search")?.addEventListener("input", (e) => {
+      vcListSearchQuery = e.target.value;
+      renderCustomVocabUI();
+    });
+
+    $("vc-filter-source")?.addEventListener("change", (e) => {
+      vcListFilterSource = e.target.value;
+      renderCustomVocabUI();
+    });
+
     $("vc-custom-items")?.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-vc-edit]");
+      if (editBtn) {
+        if (editBtn.dataset.vcType === "custom") {
+          const idx = Number(editBtn.dataset.vcIdx);
+          const target = allWords.find((w) => w.isCustom && w._customIdx === idx);
+          if (target) startVcEdit(target);
+        } else {
+          const baseKey = editBtn.dataset.vcBasekey;
+          const target = allWords.find((w) => !w.isCustom && w._baseKey === baseKey);
+          if (target) startVcEdit(target);
+        }
+        return;
+      }
+
+      const restoreBtn = e.target.closest("[data-vc-restore]");
+      if (restoreBtn) {
+        const baseKey = restoreBtn.dataset.vcRestore;
+        if (baseKey && vocabOverrides[baseKey]) {
+          delete vocabOverrides[baseKey];
+          saveCustomData();
+          rebuildAllWordsAndCategories();
+          showImportStatus("Vocab bawaan dikembalikan ke versi asli.");
+        }
+        return;
+      }
+
       const delBtn = e.target.closest("[data-vc-del]");
       if (!delBtn) return;
       const idx = Number(delBtn.dataset.vcDel);
       if (Number.isNaN(idx) || idx < 0 || idx >= customWords.length) return;
       customWords.splice(idx, 1);
+      if (vcEditingTarget?.type === "custom" && vcEditingTarget.idx === idx) {
+        cancelVcEdit();
+      }
       saveCustomData();
       rebuildAllWordsAndCategories();
     });

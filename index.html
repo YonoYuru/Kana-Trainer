@@ -28,7 +28,7 @@
       jsH:  "0.0.4",
       jsK:  "0.0.4",
       jsM:  "0.0.5",
-      jsV:  "0.0.7",
+      jsV:  "0.0.8",
       tsvV: "0.0.3",
     };
 
@@ -1109,11 +1109,19 @@
           </form>
 
           <div class="vocab-list-box" style="margin-top:12px;">
-            <div class="vocab-list-box-head">
-              <span>Daftar Custom Vocab (<strong id="vc-total-count">0</strong>)</span>
-              <span class="vocab-list-hint">Klik × untuk menghapus entri kustom</span>
+            <div class="vocab-list-box-head" style="flex-wrap:wrap; gap:8px;">
+              <span>Daftar Vocab (<strong id="vc-total-count">0</strong>)</span>
+              <div style="display:flex; gap:6px; align-items:center; flex:1 1 260px; justify-content:flex-end; flex-wrap:wrap;">
+                <select id="vc-filter-source" style="height:30px; background:#0b1020; border:1px solid #2a3558; border-radius:8px; color:#eef2ff; padding:0 8px; font-size:0.75rem; outline:none; cursor:pointer; color-scheme:dark;">
+                  <option value="custom">Custom saja</option>
+                  <option value="edited">Bawaan (Diedit)</option>
+                  <option value="base">Semua Bawaan</option>
+                  <option value="all">Semua</option>
+                </select>
+                <input type="text" id="vc-list-search" class="vocab-modal-search" style="flex:1 1 160px; max-width:240px; padding:4px 10px; font-size:0.78rem; height:30px;" placeholder="Cari kana, kanji, arti..." autocomplete="off" />
+              </div>
             </div>
-            <div id="vc-custom-items" class="vocab-list-results" style="max-height:240px;"></div>
+            <div id="vc-custom-items" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:6px; max-height:260px; overflow-y:auto; padding:6px;"></div>
           </div>
         </div>
       </section>
