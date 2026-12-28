@@ -28,8 +28,8 @@
       jsH:  "0.0.4",
       jsK:  "0.0.4",
       jsM:  "0.0.5",
-      jsV:  "0.0.6",
-      tsvV: "0.0.2",
+      jsV:  "0.0.7",
+      tsvV: "0.0.3",
     };
 
     const _initMode = new URLSearchParams(window.location.search).get("mode");
@@ -966,6 +966,9 @@
           <button type="button" class="vocab-tab-btn" data-vocab-tab="lists">
             Whitelist / Blacklist (<span id="vocab-list-badge">0/0</span>)
           </button>
+          <button type="button" class="vocab-tab-btn" data-vocab-tab="custom">
+            Custom Vocab (<span id="vocab-custom-badge">0</span>)
+          </button>
         </div>
 
         <div id="vocab-tab-themes" class="vocab-tab-panel active">
@@ -1012,6 +1015,93 @@
               </div>
               <div id="vocab-bl-items" class="vocab-list-chips"></div>
             </div>
+          </div>
+        </div>
+
+        <div id="vocab-tab-custom" class="vocab-tab-panel">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <span class="vocab-list-hint">Tersimpan di browser (cache lokal) &amp; otomatis digabung dengan vocab bawaan.</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <label class="btn-chip" style="cursor:pointer;">
+                Import .tsv
+                <input type="file" id="vc-import-file" accept=".tsv,.txt" hidden />
+              </label>
+              <button type="button" class="btn-chip" id="vc-export-custom">Export Custom (.tsv)</button>
+              <button type="button" class="btn-chip" id="vc-export-all">Export Semua (.tsv)</button>
+              <button type="button" class="btn-chip btn-danger" id="vc-clear-all">Hapus Semua Custom</button>
+            </div>
+          </div>
+
+          <div id="vc-import-status" class="vocab-small-kana-note" style="display:none; margin-bottom:10px;"></div>
+
+          <div style="background:rgba(11,16,32,0.55); border:1px solid #2a3558; border-radius:12px; padding:12px; margin-bottom:12px;">
+            <div style="font-size:0.8rem; font-weight:700; margin-bottom:8px; color:#cbd5e1;">Buat Tema Baru</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="vc-new-theme-input" class="vocab-modal-search" style="flex:1 1 200px;" placeholder="Nama tema baru (mis. anime, kantor, gaming)" autocomplete="off" />
+              <button type="button" class="btn-chip" id="vc-add-theme-btn">+ Tambah Tema</button>
+            </div>
+          </div>
+
+          <form id="vc-form" style="background:rgba(11,16,32,0.55); border:1px solid #2a3558; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:0.8rem; font-weight:700; color:#cbd5e1;">Tambah Kosakata Kustom</div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Tema / Kategori *</label>
+                <select id="vc-kategori" class="select-input" style="width:100%;"></select>
+              </div>
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Jenis Aksara</label>
+                <select id="vc-jenis" class="select-input" style="width:100%;">
+                  <option value="auto">Otomatis</option>
+                  <option value="hiragana">hiragana</option>
+                  <option value="katakana">katakana</option>
+                  <option value="h+k">h+k</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Kana *</label>
+                <input type="text" id="vc-kana" class="vocab-modal-search" style="width:100%;" placeholder="Contoh: ねこ / コーヒー" required autocomplete="off" />
+              </div>
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Kanji (opsional)</label>
+                <input type="text" id="vc-kanji" class="vocab-modal-search" style="width:100%;" placeholder="Contoh: 猫" autocomplete="off" />
+              </div>
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Romaji *</label>
+                <input type="text" id="vc-romaji" class="vocab-modal-search" style="width:100%;" placeholder="Contoh: neko" required autocomplete="off" />
+              </div>
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Arti Indonesia *</label>
+                <input type="text" id="vc-id" class="vocab-modal-search" style="width:100%;" placeholder="Contoh: kucing" required autocomplete="off" />
+              </div>
+              <div>
+                <label class="label" style="display:block; margin-bottom:4px;">Arti Inggris *</label>
+                <input type="text" id="vc-en" class="vocab-modal-search" style="width:100%;" placeholder="Contoh: cat" required autocomplete="off" />
+              </div>
+            </div>
+
+            <div id="vc-dup-warning" style="display:none; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); border-radius:10px; padding:10px; font-size:0.8rem; color:#fde68a;">
+              <div style="font-weight:700; margin-bottom:4px;">Peringatan Duplikat!</div>
+              <div id="vc-dup-list" style="margin-bottom:8px; color:#fef3c7;"></div>
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+                <input type="checkbox" id="vc-force-homonym" />
+                <span>Ini adalah homonim (kata berbeda dengan kana/kanji sama)</span>
+              </label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="reset" class="btn-chip" id="vc-reset-btn">Reset Form</button>
+              <button type="submit" class="btn-primary btn-vocab-solid" id="vc-save-btn">Simpan Vocab</button>
+            </div>
+          </form>
+
+          <div class="vocab-list-box" style="margin-top:12px;">
+            <div class="vocab-list-box-head">
+              <span>Daftar Custom Vocab (<strong id="vc-total-count">0</strong>)</span>
+              <span class="vocab-list-hint">Klik × untuk menghapus entri kustom</span>
+            </div>
+            <div id="vc-custom-items" class="vocab-list-results" style="max-height:240px;"></div>
           </div>
         </div>
       </section>

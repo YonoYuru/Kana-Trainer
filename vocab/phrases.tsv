@@ -1,0 +1,88 @@
+kategori	jenis	kana	kanji	romaji	id	en
+dasar	hiragana	ごめんなさい	-	gomennasai	maaf (santai)	I'm sorry
+dasar	hiragana	おねがいします	お願いします	onegai shimasu	tolong / mohon bantuannya	please
+dasar	hiragana	いただきます	-	itadakimasu	selamat makan	thank you for the meal (before)
+dasar	hiragana	いってきます	行ってきます	ittekimasu	saya berangkat	I'm leaving
+dasar	hiragana	よろしくおねがいします	よろしくお願いします	yoroshiku onegai shimasu	mohon bantuannya	pleased to meet you / please treat me well
+dasar	hiragana	しつれいします	失礼します	shitsurei shimasu	permisi	excuse me
+dasar	hiragana	はいります	入ります	hairimasu	masuk	to enter
+dasar	hiragana	おわります	終わります	owarimasu	selesai	to finish
+dasar	hiragana	おはよう	-	ohayou	selamat pagi	good morning
+dasar	hiragana	こんにちは	-	konnichiwa	selamat siang / halo	good afternoon / hello
+dasar	hiragana	こんばんは	-	konbanwa	selamat malam	good evening
+dasar	hiragana	ありがとう	-	arigatou	terima kasih	thank you
+dasar	hiragana	すみません	-	sumimasen	maaf / permisi	excuse me / sorry
+dasar	hiragana	さようなら	-	sayounara	selamat tinggal	goodbye
+dasar	hiragana	もちろんです	-	mochirondesu	tentu saja	of course
+dasar	hiragana	おはようございます	お早うございます	ohayou gozaimasu	selamat pagi (sopan)	good morning (polite)
+dasar	hiragana	じゃあね	-	jaa ne	sampai jumpa (santai)	see you (casual)
+dasar	hiragana	またね	-	mata ne	sampai ketemu lagi	see you later
+dasar	hiragana	ありがとうございます	-	arigatou gozaimasu	terima kasih banyak (sopan)	thank you very much (polite)
+dasar	hiragana	おつかれさまです	お疲れ様です	otsukaresama desu	terima kasih atas kerja kerasnya	good work / thanks for your effort
+dasar	hiragana	おげんきですか	お元気ですか	ogenki desu ka	apa kabar?	how are you?
+dasar	hiragana	おめでとうございます	-	omedetou gozaimasu	selamat! (sopan)	congratulations! (polite)
+dasar	hiragana	かんぱい	乾杯	kanpai	bersulang!	cheers!
+dasar	hiragana	わかります	分かります	wakarimasu	mengerti	I understand
+dasar	hiragana	わかりません	分かりません	wakarimasen	tidak mengerti	I don't understand
+dasar	hiragana	しりません	知りません	shirimasen	tidak tahu	I don't know
+dasar	hiragana	きをつけて	気を付けて	ki o tsukete	hati-hati	be careful
+dasar	hiragana	でしょう	-	deshou	mungkin / bukan? (sopan)	probably (polite)
+dasar	hiragana	ねえ	-	nee	hei / ya kan?	hey / right?
+dasar	hiragana	なるほどね	-	naruhodo ne	oh gitu ya	I see, right
+dasar	hiragana	そうか	-	sou ka	oh begitu	oh, I see
+dasar	hiragana	そうですね	-	sou desu ne	betul juga ya	that's right
+dasar	hiragana	なんめいさまですか	何名様ですか	nanmei sama desu ka	untuk berapa orang?	how many people?
+dasar	hiragana	ひとりです	一人です	hitori desu	satu orang (sendirian)	just one person
+dasar	hiragana	ふたりです	二人です	futari desu	dua orang	two people
+dasar	hiragana	ちゅうもんをおねがいします	注文をお願いします	chuumon o onegaishimasu	saya mau pesan	I would like to order
+dasar	hiragana	おかいけいをおねがいします	お会計をお願いします	okaikei o onegaishimasu	minta tagihannya (bill)	check, please
+dasar	hiragana	べつべつでおねがいします	別々でお願いします	betsubetsu de onegaishimasu	bayar terpisah ya	separately, please
+dasar	hiragana	いっしょでおねがいします	一緒でお願いします	issho de onegaishimasu	bayar jadi satu ya	together, please
+dasar	h+k	カードはつかえますか	カードは使えますか	kaado wa tsukaemasu ka	bisa pakai kartu?	do you accept cards?
+dasar	hiragana	げんきんのみです	現金のみです	genkin nomi desu	hanya tunai	cash only
+dasar	h+k	レシートはいりますか	-	reshiito wa irimasu ka	perlu struknya?	do you need a receipt?
+dasar	hiragana	ふくろはいりません	袋はいりません	fukuro wa irimasen	tidak perlu kantong plastik	no bag, thank you
+dasar	hiragana	てんないでおねがいします	店内でお願いします	tennai de onegaishimasu	makan di tempat	for here / dine in
+dasar	hiragana	おすすめはなんですか	おすすめは何ですか	osusume wa nan desu ka	apa rekomendasinya?	what do you recommend?
+dasar	hiragana	べつのをください	別のをください	betsu no o kudasai	minta yang lain	another one, please
+dasar	hiragana	おみずをください	お水をください	omizu o kudasai	minta air putih	water, please
+dasar	hiragana	すみません、ちょっといいですか	-	sumimasen, chotto ii desu ka	permisi, boleh tanya sebentar?	excuse me, do you have a moment?
+dasar	h+k	トイレはどこですか	-	toire wa doko desu ka	toilet di mana?	where is the restroom?
+dasar	hiragana	えきはどこですか	駅はどこですか	eki wa doko desu ka	stasiun di mana?	where is the station?
+dasar	hiragana	これはいくらですか	-	kore wa ikura desu ka	ini berapa harganya?	how much is this?
+dasar	hiragana	しちゃくしてもいいですか	試着してもいいですか	shichaku shitemo ii desu ka	boleh dicoba (pakaian)?	can I try this on?
+dasar	h+k	おおきいサイズはありますか	大きいサイズはありますか	ookii saizu wa arimasu ka	ada ukuran lebih besar?	do you have a larger size?
+dasar	h+k	ちいさいサイズはありますか	小さいサイズはありますか	chiisai saizu wa arimasu ka	ada ukuran lebih kecil?	do you have a smaller size?
+dasar	hiragana	うりきれです	売り切れです	urikire desu	sudah habis terjual	sold out
+dasar	hiragana	またおこしください	またお越しください	mata okoshi kudasai	silakan datang kembali	please come again
+dasar	hiragana	ちょっとまってください	ちょっと待ってください	chotto matte kudasai	tolong tunggu sebentar	please wait a moment
+dasar	hiragana	もういちどおねがいします	もう一度お願いします	mou ichido onegaishimasu	tolong ulangi sekali lagi	please say that again
+dasar	hiragana	ゆっくりはなしてください	ゆっくり話してください	yukkuri hanashite kudasai	tolong bicara pelan-pelan	please speak slowly
+dasar	hiragana	にほんごがわかりますか	日本語が分かりますか	nihongo ga wakarimasu ka	apakah bisa bahasa Jepang?	do you understand Japanese?
+dasar	hiragana	すこしだけわかります	少しだけ分かります	sukoshi dake wakarimasu	hanya mengerti sedikit	I only understand a little
+dasar	hiragana	えいごではなせますか	英語で話せますか	eigo de hanasemasu ka	bisa bicara bahasa Inggris?	can you speak English?
+dasar	hiragana	おなまえはなんですか	お名前は何ですか	onamae wa nan desu ka	siapa nama Anda?	what is your name?
+dasar	hiragana	しゅっしんはどこですか	出身はどこですか	shusshin wa doko desu ka	asalnya dari mana?	where are you from?
+dasar	hiragana	なんさいですか	何歳ですか	nansai desu ka	berapa umur Anda?	how old are you?
+dasar	hiragana	おしごとはなんですか	お仕事は何ですか	oshigoto wa nan desu ka	apa pekerjaan Anda?	what is your job?
+dasar	hiragana	おじゃまします	お邪魔します	ojama shimasu	permisi mengganggu (masuk rumah orang)	excuse me for intruding
+dasar	hiragana	おじゃましました	お邪魔しました	ojama shimashita	permisi, terima kasih atas jamuannya	thank you for having me
+dasar	hiragana	おさきにしつれいします	お先に失礼します	osaki ni shitsurei shimasu	saya pamit pulang duluan	excuse me for leaving first
+dasar	hiragana	きにしないで	気にしないで	ki ni shinaide	tidak usah dipikirkan	don't worry about it
+dasar	hiragana	かまいませんよ	構いませんよ	kamaimasen yo	tidak masalah kok	I don't mind
+dasar	hiragana	たすかりました	助かりました	tasukarimashita	sangat terbantu!	that really helped!
+dasar	hiragana	どうしよう	-	dou shiyou	bagaimana ini / harus apa?	what should I do?
+dasar	hiragana	うそでしょう	嘘でしょう	uso deshou	yang benar saja? / bohong kan?	no way! / you're kidding
+dasar	hiragana	ほんと？	本当？	honto?	benarkah?	really?
+dasar	hiragana	たのしみです	楽しみです	tanoshimi desu	tidak sabar menantikannya	I'm looking forward to it
+dasar	hiragana	まちがえました	間違えました	machigaemashita	saya salah	I made a mistake
+dasar	hiragana	わすれました	忘れました	wasuremashita	saya lupa	I forgot
+dasar	hiragana	おくれました	遅れました	okuremashita	saya terlambat	I'm late
+dasar	hiragana	だいじょうぶですか	大丈夫ですか	daijoubu desu ka	apakah kamu baik-baik saja?	are you okay?
+dasar	hiragana	つかれました	疲れました	tsukaremashita	saya lelah	I'm tired
+dasar	hiragana	おなかがすきました	お腹が空きました	onaka ga sukimashita	saya lapar	I'm hungry
+dasar	hiragana	おなかがいっぱいです	お腹がいっぱいです	onaka ga ippai desu	saya kenyang	I'm full
+dasar	hiragana	のどがかわきました	喉が渇きました	nodo ga kawakimashita	saya haus	I'm thirsty
+dasar	hiragana	ねむいです	眠いです	nemui desu	saya mengantuk	I'm sleepy
+kata sifat	hiragana	おなかがすいた	お腹が空いた	onaka ga suita	lapar	hungry
+kata sifat	hiragana	のどがかわいた	喉が渇いた	nodo ga kawaita	haus	thirsty
