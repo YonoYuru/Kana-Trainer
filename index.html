@@ -514,8 +514,8 @@
 
           <a href="?mode=vocab" class="landing-card landing-vocab">
             <div class="landing-kana">語</div>
-            <div class="landing-title">Vocab</div>
-            <div class="landing-desc">Kosakata bertema &bull; Falling Tiles &amp; Flashcard</div>
+            <div class="landing-title">Vocab &amp; Kalimat</div>
+            <div class="landing-desc">Kosakata bertema, Falling Tiles, Kuis, Flashcard &amp; Latihan Kalimat</div>
           </a>
         </div>
       </div>
@@ -1151,6 +1151,9 @@
         <button type="button" id="btn-vocab-start-flash" class="btn-secondary" disabled>
           Mulai Flashcard <span class="btn-sub">Latihan Santai per Tema</span>
         </button>
+        <button type="button" id="btn-vocab-start-sentence" class="btn-secondary btn-sentence-accent" disabled>
+          Latihan Kalimat <span class="btn-sub">Partikel &amp; Susunan SOV</span>
+        </button>
       </footer>
     </main>
 
@@ -1418,7 +1421,195 @@
  </main>
 
 
-    <!-- STATS VIEW (SETELAH TEST 2 & 3) -->
+    <!-- VOCAB: LATIHAN KALIMAT SETUP -->
+    <main id="view-sentence-setup" class="view">
+      <header class="test-header">
+        <div class="test-badge">Vocab &amp; Kalimat &mdash; Pengaturan Latihan Kalimat</div>
+        <button type="button" id="btn-vs-setup-back" class="btn-chip">Kembali (Esc)</button>
+      </header>
+
+      <section class="controls-bar vq-setup-card">
+        <div class="vq-mode-tabs" id="vs-mode-toggle">
+          <button type="button" class="vq-mode-btn active" data-vs-mode="particle">
+            <span class="vq-mode-title">1. Isi Partikel</span>
+            <span class="vq-mode-desc">Lengkapi partikel kosong (は, が, を, に, で, の, か, dll.) + penjelasan.</span>
+          </button>
+          <button type="button" class="vq-mode-btn" data-vs-mode="scramble">
+            <span class="vq-mode-title">2. Susun Kalimat (SOV)</span>
+            <span class="vq-mode-desc">Ketuk potongan kata &amp; partikel menjadi urutan kalimat Jepang yang benar.</span>
+          </button>
+          <button type="button" class="vq-mode-btn" data-vs-mode="typing">
+            <span class="vq-mode-title">3. Ketik Kalimat</span>
+            <span class="vq-mode-desc">Terjemahkan kalimat Indonesia ke bahasa Jepang (Romaji atau Kana).</span>
+          </button>
+        </div>
+
+        <div class="vq-opts-group">
+          <div class="mode-setting">
+            <span class="label">Tampilan Aksara:</span>
+            <div class="segmented" id="vs-script-toggle">
+              <button type="button" class="seg-btn active" data-vs-script="kana">Kana Biasa</button>
+              <button type="button" class="seg-btn" data-vs-script="kanji">Kanji</button>
+            </div>
+          </div>
+
+          <div class="mode-setting" id="vs-particle-style-wrap">
+            <span class="label">Cara Jawab Partikel:</span>
+            <div class="segmented" id="vs-particle-style-toggle">
+              <button type="button" class="seg-btn active" data-vs-pstyle="choice">Kotak Pilihan</button>
+              <button type="button" class="seg-btn" data-vs-pstyle="type">Ketik Manual</button>
+            </div>
+          </div>
+
+          <div class="mode-setting" id="vs-typing-input-wrap">
+            <span class="label">Input Ketik:</span>
+            <div class="segmented" id="vs-input-toggle">
+              <button type="button" class="seg-btn active" data-vs-input="romaji">Romaji</button>
+              <button type="button" class="seg-btn" data-vs-input="kana">Kana</button>
+            </div>
+          </div>
+
+          <div class="mode-setting">
+            <span class="label">Lengkapi Kata Dasar Otomatis:</span>
+            <div class="segmented" id="vs-glue-toggle">
+              <button type="button" class="seg-btn active" data-vs-glue="on">ON</button>
+              <button type="button" class="seg-btn" data-vs-glue="off">OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vq-kanji-opt">
+          <div class="vocab-small-kana-note" id="vs-pool-info">
+            Siap merakit kalimat dari <strong id="vs-pool-count">0</strong> kosakata pilihanmu.
+          </div>
+          <details class="vs-glue-info" id="vs-glue-info">
+            <summary>Lihat isi Kata Dasar Otomatis (yang dipakai saat ON)</summary>
+            <div class="vs-glue-list">
+              <div><strong>Subjek / Kata Tunjuk:</strong> わたし (saya), あなた (kamu), これ (ini), それ (itu)</div>
+              <div><strong>Kata Kerja / Pola:</strong> です (adalah), すきです (suka), たべます (makan), のみます (minum), みます (melihat), いきます (pergi), います (ada makhluk hidup), あります (ada benda)</div>
+              <div><strong>Partikel:</strong> は, が, を, に, で, へ, の, か</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Panduan Ringkas Partikel & Susunan Kalimat -->
+        <details class="vs-guide-box">
+          <summary>📖 Panduan Singkat Partikel &amp; Susunan Kalimat (SOV)</summary>
+          <div class="vs-guide-content">
+            <div class="vs-guide-pattern">
+              <strong>Pola Urutan Utama (SOV):</strong><br />
+              <code>[Waktu] → [Subjek は] → [Tempat に/で] → [Objek を] → [Kata Kerja]</code>
+              <div class="vs-guide-note">
+                Berbeda dengan Bahasa Indonesia (SPO: <em>Saya makan apel</em>), dalam bahasa Jepang kata kerja selalu berada di <strong>paling akhir</strong> (<em>Saya apel makan</em> → <code>わたし は りんご を たべます</code>).
+              </div>
+            </div>
+            <div class="vs-particle-grid">
+              <div><strong>は (wa)</strong> — Topik / subjek utama kalimat</div>
+              <div><strong>が (ga)</strong> — Subjek spesifik / objek <em>suka</em> &amp; <em>ada</em> (<code>すき</code>, <code>います</code>, <code>あります</code>)</div>
+              <div><strong>を (o)</strong> — Objek langsung dari kata kerja aksi (makan, minum, lihat, beli)</div>
+              <div><strong>に (ni)</strong> — Waktu spesifik, tujuan pergi, &amp; lokasi keberadaan</div>
+              <div><strong>で (de)</strong> — Lokasi tempat melakukan aksi atau alat</div>
+              <div><strong>へ (e)</strong> — Arah tujuan pergerakan</div>
+              <div><strong>の (no)</strong> — Kepemilikan / keterangan benda (A の B = B milik A)</div>
+              <div><strong>か (ka)</strong> — Penanda kalimat tanya di akhir kalimat</div>
+            </div>
+          </div>
+        </details>
+
+        <div class="vq-setup-actions">
+          <button type="button" id="btn-vs-begin" class="btn-primary btn-vocab-solid" disabled>
+            Mulai Latihan Kalimat
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VOCAB: LATIHAN KALIMAT PLAY -->
+    <main id="view-sentence-play" class="view">
+      <header class="test-header">
+        <div class="test-badge" id="vs-badge">Latihan Kalimat &mdash; Isi Partikel</div>
+        <div class="test-controls">
+          <button type="button" id="btn-vs-speak" class="btn-chip">Suara (2)</button>
+          <span class="live-count">Soal ke-<strong id="vs-count">1</strong></span>
+          <button type="button" id="btn-vs-finish" class="btn-chip btn-danger">Selesai (Esc)</button>
+        </div>
+      </header>
+
+      <div class="stage vs-stage">
+        <div id="vs-pattern-badge" class="vf-cat-badge">Pola Kalimat</div>
+        <div id="vs-meaning-prompt" class="vs-meaning-prompt">Saya makan apel.</div>
+        <div id="vs-sentence-display" class="vs-sentence-display"></div>
+        <div id="vs-romaji-hint" class="vs-romaji-hint hidden"></div>
+
+        <!-- Area Mode 1: Isi Partikel -->
+        <div id="vs-particle-area" class="vs-interactive-area hidden">
+          <div id="vs-particle-choice-wrap">
+            <div class="vs-sub-hint">Pilih partikel yang tepat untuk kotak <strong>[ ? ]</strong>:</div>
+            <div id="vs-particle-choices" class="vs-choice-grid" style="margin-top:8px;"></div>
+          </div>
+          <form id="vs-particle-type-form" class="quiz-form quiz-form-wide hidden" autocomplete="off">
+            <div class="vs-sub-hint" style="margin-bottom:6px;">Ketik partikel untuk kotak <strong>[ ? ]</strong> (romaji atau kana, mis. <code>wa</code> / <code>は</code>):</div>
+            <div class="quiz-input-row">
+              <input
+                type="text"
+                id="vs-particle-input"
+                class="quiz-input"
+                placeholder="Ketik partikel (romaji / kana)..."
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="go"
+              />
+              <button type="submit" class="btn-primary btn-vocab-solid btn-submit-mobile">Periksa</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Area Mode 2: Susun Kalimat -->
+        <div id="vs-scramble-area" class="vs-interactive-area hidden">
+          <div class="vs-sub-hint">Susun potongan di bawah menjadi kalimat Jepang yang benar:</div>
+          <div id="vs-scramble-answer" class="vs-chip-zone is-answer"></div>
+          <div id="vs-scramble-pool" class="vs-chip-zone is-pool"></div>
+          <div class="vs-scramble-actions">
+            <button type="button" id="btn-vs-scramble-reset" class="btn-chip">Ulangi Susunan</button>
+            <button type="button" id="btn-vs-scramble-check" class="btn-primary btn-vocab-solid" disabled>Periksa Jawaban</button>
+          </div>
+        </div>
+
+        <!-- Area Mode 3: Ketik Kalimat -->
+        <form id="vs-typing-form" class="quiz-form quiz-form-wide hidden" autocomplete="off">
+          <div class="quiz-input-row">
+            <input
+              type="text"
+              id="vs-typing-input"
+              class="quiz-input"
+              placeholder="Ketik kalimat Jepang (romaji/kana)..."
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <button type="submit" class="btn-primary btn-vocab-solid btn-submit-mobile">Periksa</button>
+          </div>
+        </form>
+
+        <!-- Feedback & Penjelasan Tata Bahasa -->
+        <div id="vs-feedback" class="vq-feedback hidden"></div>
+        <div id="vs-explanation" class="vs-explanation hidden"></div>
+        <button type="button" id="btn-vs-next" class="btn-primary btn-vocab-solid btn-next-mobile hidden">
+          Soal Berikutnya &rarr;
+        </button>
+      </div>
+
+      <footer class="key-hints">
+        <span><kbd>Enter</kbd> Soal berikutnya (setelah dijawab)</span>
+        <span><kbd>2</kbd> Putar suara kalimat</span>
+        <span><kbd>Esc</kbd> Selesai &amp; lihat statistik</span>
+      </footer>
+    </main>
+
     <main id="view-stats" class="view">
       <header class="test-header">
         <div class="test-badge" id="stats-title">Statistik Test 2</div>

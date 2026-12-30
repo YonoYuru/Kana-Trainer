@@ -658,6 +658,7 @@
     $("btn-vocab-start-falling").disabled = !canStart;
     if ($("btn-vocab-start-quiz")) $("btn-vocab-start-quiz").disabled = !canStart;
     $("btn-vocab-start-flash").disabled = !canStart;
+    if ($("btn-vocab-start-sentence")) $("btn-vocab-start-sentence").disabled = !canStart;
   }
 
   function syncSetupTabUI() {
@@ -2349,9 +2350,18 @@
   }
 
   function renderStats() {
-    const activeHistory = lastStatsMode === "quiz" ? vq.history : history;
+    const activeHistory =
+      lastStatsMode === "quiz"
+        ? vq.history
+        : lastStatsMode === "sentence"
+        ? vs.history
+        : history;
     $("stats-title").textContent =
-      lastStatsMode === "quiz" ? "Statistik Vocab — Kuis Ketik" : "Statistik Vocab — Falling Tiles";
+      lastStatsMode === "quiz"
+        ? "Statistik Vocab — Kuis Ketik"
+        : lastStatsMode === "sentence"
+        ? "Statistik Kalimat — Partikel & SOV"
+        : "Statistik Vocab — Falling Tiles";
 
     const total = activeHistory.length;
     const correct = activeHistory.filter((h) => h.correct).length;
@@ -2395,7 +2405,12 @@
   }
 
   function renderHistoryList() {
-    const activeHistory = lastStatsMode === "quiz" ? vq.history : history;
+    const activeHistory =
+      lastStatsMode === "quiz"
+        ? vq.history
+        : lastStatsMode === "sentence"
+        ? vs.history
+        : history;
     const list = $("history-list");
     list.innerHTML = "";
     const filtered = activeHistory.filter((h) => {
@@ -2799,7 +2814,7 @@
 
     $("btn-vocab-start-falling").addEventListener("click", startGame);
     $("btn-vocab-start-quiz")?.addEventListener("click", openVqSetup);
-    $("btn-vocab-start-flash").addEventListener("click", startFlashcard);
+    $("btn-vocab-start-sentence")?.addEventListener("click", openVsSetup);
     $("btn-vocab-finish").addEventListener("click", finishGame);
 
     const vocabInput = $("vocab-input");
@@ -3075,6 +3090,620 @@
     syncInputModeUI();
 
   }
+
+    // ==========================================
+  // LATIHAN KALIMAT (SMART GENERATOR: PARTIKEL & SOV)
+  // ==========================================
+  const VS_PARTICLE_INFO = {
+    "は": "Menandai topik atau subjek utama kalimat (dibaca 'wa').",
+    "が": "Menandai subjek spesifik / objek kata suka (すき) & keberadaan (います / あります).",
+    "を": "Menandai objek langsung dari kata kerja aksi (dibaca 'o').",
+    "に": "Menandai waktu spesifik, lokasi keberadaan, atau tujuan pergi.",
+    "で": "Menandai tempat terjadinya suatu aktivitas/aksi.",
+    "へ": "Menandai arah tujuan pergerakan (dibaca 'e').",
+    "の": "Menunjukkan kepemilikan atau hubungan antar kata benda (A の B = B milik A).",
+    "か": "Penanda kalimat tanya di akhir kalimat.",
+  };
+
+  const VS_PARTICLE_OPTIONS = ["は", "が", "を", "に", "で", "へ", "の", "か"];
+
+  const VS_CORE_GLUE = {
+    subj: [
+      { kana: "わたし", kanji: "私", romaji: "watashi", id: "saya" },
+      { kana: "あなた", kanji: "", romaji: "anata", id: "kamu" },
+    ],
+    demo: [
+      { kana: "これ", kanji: "", romaji: "kore", id: "ini" },
+      { kana: "それ", kanji: "", romaji: "sore", id: "itu" },
+    ],
+    nounFallback: { kana: "ほん", kanji: "本", romaji: "hon", id: "buku" },
+    foodFallback: { kana: "りんご", kanji: "", romaji: "ringo", id: "apel" },
+    drinkFallback: { kana: "みず", kanji: "水", romaji: "mizu", id: "air" },
+    animalFallback: { kana: "ねこ", kanji: "猫", romaji: "neko", id: "kucing" },
+    placeFallback: { kana: "うち", kanji: "家", romaji: "uchi", id: "rumah" },
+  };
+
+  const vs = {
+    mode: "particle",        // "particle" | "scramble" | "typing"
+    particleStyle: "choice", // "choice" | "type"
+    scriptMode: "kana",      // "kana" (default) | "kanji"
+    useGlue: true,
+    typingInput: "romaji",
+    history: [],
+    current: null,
+    scramblePicked: [],
+    scramblePool: [],
+    answered: false,
+    questionStartTime: 0,
+  };
+
+  function classifyWordRole(w) {
+    const cat = (w.kategori || "").toLowerCase();
+    const id = (w.id || "").toLowerCase();
+    if (/makan|buah|sayur|food/.test(cat) || /apel|nasi|roti|daging|ikan|telur|sup|kue|mi|pisang/.test(id)) {
+      return "food";
+    }
+    if (/minum|drink/.test(cat) || /air|teh|kopi|susu|jus/.test(id)) {
+      return "drink";
+    }
+    if (/hewan|binatang|animal/.test(cat) || /kucing|anjing|burung|sapi|ayam|kelinci|singa|kuda/.test(id)) {
+      return "animal";
+    }
+    if (/tempat|lokasi|bangunan|ruang|place/.test(cat) || /sekolah|rumah|kantor|toko|taman|stasiun|kamar|dapur/.test(id)) {
+      return "place";
+    }
+    if (/orang|keluarga|profesi|people/.test(cat) || /saya|aku|kamu|ibu|ayah|kakak|adik|guru|dokter|teman/.test(id)) {
+      return "person";
+    }
+    if (/waktu|hari|bulan|musim|time/.test(cat) || /besok|kemarin|hari ini|pagi|malam|senin|minggu/.test(id)) {
+      return "time";
+    }
+    return "noun";
+  }
+
+  function cleanIdLabel(w) {
+    return (w.id || "-").replace(/\s*\([^)]*\)/g, "").split(/[\/,;]+/)[0].trim();
+  }
+
+  function pickOne(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function tokenObj(word, isUser = false, isParticle = false) {
+    const display = (vs.scriptMode === "kanji" && word.kanji) ? word.kanji : word.kana;
+    return {
+      text: display,
+      kana: word.kana,
+      romaji: word.romaji,
+      isUser,
+      isParticle,
+    };
+  }
+
+  function particleTok(p) {
+    return { text: p, kana: p, romaji: p === "は" ? "wa" : p === "を" ? "o" : p === "へ" ? "e" : p, isUser: false, isParticle: true };
+  }
+
+  function buildVsTemplates() {
+    const userWords = getFilteredWords().filter((w) => !w.isParticle);
+    if (userWords.length === 0) return [];
+
+    const buckets = { food: [], drink: [], animal: [], place: [], person: [], time: [], noun: [] };
+    userWords.forEach((w) => buckets[classifyWordRole(w)].push(w));
+
+    const templates = [];
+    const pickSubj = () => {
+      if (buckets.person.length > 0 && (!vs.useGlue || Math.random() < 0.65)) {
+        return { w: pickOne(buckets.person), isUser: true };
+      }
+      if (vs.useGlue) {
+        return { w: pickOne(VS_CORE_GLUE.subj), isUser: false };
+      }
+      return null;
+    };
+
+    // Mode TANPA kata dasar otomatis: hanya pakai kosakata pilihan user
+    if (!vs.useGlue) {
+      const nonPerson = userWords.filter((w) => classifyWordRole(w) !== "person");
+      if (buckets.person.length > 0 && nonPerson.length > 0) {
+        templates.push(() => {
+          const p = pickOne(buckets.person);
+          const n = pickOne(nonPerson);
+          return {
+            pattern: "Kepemilikan / Hubungan (A の B)",
+            meaning: `${cleanIdLabel(n)} milik ${cleanIdLabel(p)}.`,
+            tokens: [tokenObj(p, true), particleTok("の"), tokenObj(n, true)],
+            blankIndex: 1,
+            explanation: "Partikel の menghubungkan dua kata benda (A の B = B milik A). Karena kata dasar otomatis OFF, hanya kata pilihanmu yang dipakai.",
+          };
+        });
+      }
+      if (nonPerson.length >= 2) {
+        templates.push(() => {
+          const shuffled = shuffle(nonPerson);
+          const a = shuffled[0];
+          const b = shuffled[1];
+          return {
+            pattern: "Hubungan Kata (A と B)",
+            meaning: `${cleanIdLabel(a)} dan ${cleanIdLabel(b)}.`,
+            tokens: [tokenObj(a, true), particleTok("と"), tokenObj(b, true)],
+            blankIndex: 1,
+            explanation: "Partikel と (to) digunakan untuk menggabungkan dua kata benda yang berarti 'dan'.",
+          };
+        });
+      }
+      return templates;
+    }
+
+    // 1. Selalu bisa jalan bahkan hanya dengan 1 kata apapun
+    const anyW = pickOne(userWords);
+    const anyRole = classifyWordRole(anyW);
+    const anyId = cleanIdLabel(anyW);
+
+    templates.push(() => {
+      const demo = pickOne(VS_CORE_GLUE.demo);
+      return {
+        pattern: "Identifikasi (A は B です)",
+        meaning: `${demo.id.charAt(0).toUpperCase() + demo.id.slice(1)} adalah ${anyId}.`,
+        tokens: [
+          tokenObj(demo, false),
+          particleTok("は"),
+          tokenObj(anyW, true),
+          tokenObj({ kana: "です", kanji: "", romaji: "desu" }, false),
+        ],
+        blankIndex: 1,
+        explanation: "Partikel は (wa) menandai topik utama kalimat sebelum keterangan/identitas di akhir.",
+      };
+    });
+
+    templates.push(() => {
+      const s = pickSubj();
+      return {
+        pattern: "Kesukaan (Subjek は Objek が すき です)",
+        meaning: `${cleanIdLabel(s.w).replace(/^./, (c) => c.toUpperCase())} suka ${anyId}.`,
+        tokens: [
+          tokenObj(s.w, s.isUser),
+          particleTok("は"),
+          tokenObj(anyW, true),
+          particleTok("が"),
+          tokenObj({ kana: "すきです", kanji: "好きです", romaji: "sukidesu" }, false),
+        ],
+        blankIndex: 3,
+        explanation: "Dalam pola すき です (suka), benda/orang yang disukai ditandai oleh partikel が (ga), bukan を.",
+      };
+    });
+
+    templates.push(() => {
+      const demo = pickOne(VS_CORE_GLUE.demo);
+      return {
+        pattern: "Kalimat Tanya (A は B です か)",
+        meaning: `Apakah ${demo.id} ${anyId}?`,
+        tokens: [
+          tokenObj(demo, false),
+          particleTok("は"),
+          tokenObj(anyW, true),
+          tokenObj({ kana: "です", kanji: "", romaji: "desu" }, false),
+          particleTok("か"),
+        ],
+        blankIndex: 4,
+        explanation: "Partikel か (ka) di akhir kalimat mengubah pernyataan menjadi kalimat tanya.",
+      };
+    });
+
+    // 2. Pola khusus Makanan
+    if (buckets.food.length > 0) {
+      const food = pickOne(buckets.food);
+      templates.push(() => {
+        const s = pickSubj();
+        return {
+          pattern: "Aksi Makanan (S は O を たべます)",
+          meaning: `${cleanIdLabel(s.w).replace(/^./, (c) => c.toUpperCase())} makan ${cleanIdLabel(food)}.`,
+          tokens: [
+            tokenObj(s.w, s.isUser),
+            particleTok("は"),
+            tokenObj(food, true),
+            particleTok("を"),
+            tokenObj({ kana: "たべます", kanji: "食べます", romaji: "tabemasu" }, false),
+          ],
+          blankIndex: 3,
+          explanation: "Partikel を (o) menandai objek langsung yang dikenai kata kerja makan (たべます).",
+        };
+      });
+    }
+
+    // 3. Pola khusus Minuman
+    if (buckets.drink.length > 0) {
+      const drink = pickOne(buckets.drink);
+      templates.push(() => {
+        const s = pickSubj();
+        return {
+          pattern: "Aksi Minuman (S は O を のみます)",
+          meaning: `${cleanIdLabel(s.w).replace(/^./, (c) => c.toUpperCase())} minum ${cleanIdLabel(drink)}.`,
+          tokens: [
+            tokenObj(s.w, s.isUser),
+            particleTok("は"),
+            tokenObj(drink, true),
+            particleTok("を"),
+            tokenObj({ kana: "のみます", kanji: "飲みます", romaji: "nomimasu" }, false),
+          ],
+          blankIndex: 3,
+          explanation: "Partikel を (o) menandai objek langsung yang dikenai kata kerja minum (のみます).",
+        };
+      });
+    }
+
+    // 4. Pola khusus Hewan (pakai います / みます)
+    if (buckets.animal.length > 0) {
+      const animal = pickOne(buckets.animal);
+      templates.push(() => ({
+        pattern: "Keberadaan Makhluk Hidup (X が います)",
+        meaning: `Ada ${cleanIdLabel(animal)}.`,
+        tokens: [
+          tokenObj(animal, true),
+          particleTok("が"),
+          tokenObj({ kana: "います", kanji: "", romaji: "imasu" }, false),
+        ],
+        blankIndex: 1,
+        explanation: "Untuk makhluk hidup (hewan/orang), gunakan います dengan partikel が (ga).",
+      }));
+      templates.push(() => {
+        const s = pickSubj();
+        return {
+          pattern: "Aksi Melihat (S は O を みます)",
+          meaning: `${cleanIdLabel(s.w).replace(/^./, (c) => c.toUpperCase())} melihat ${cleanIdLabel(animal)}.`,
+          tokens: [
+            tokenObj(s.w, s.isUser),
+            particleTok("は"),
+            tokenObj(animal, true),
+            particleTok("を"),
+            tokenObj({ kana: "みます", kanji: "見ます", romaji: "mimasu" }, false),
+          ],
+          blankIndex: 3,
+          explanation: "Partikel を (o) menandai objek yang dilihat oleh kata kerja みます.",
+        };
+      });
+    }
+
+    // 5. Pola khusus Tempat
+    if (buckets.place.length > 0) {
+      const place = pickOne(buckets.place);
+      templates.push(() => {
+        const s = pickSubj();
+        return {
+          pattern: "Tujuan Pergi (S は Tempat に いきます)",
+          meaning: `${cleanIdLabel(s.w).replace(/^./, (c) => c.toUpperCase())} pergi ke ${cleanIdLabel(place)}.`,
+          tokens: [
+            tokenObj(s.w, s.isUser),
+            particleTok("は"),
+            tokenObj(place, true),
+            particleTok("に"),
+            tokenObj({ kana: "いきます", kanji: "行きます", romaji: "ikimasu" }, false),
+          ],
+          blankIndex: 3,
+          explanation: "Partikel に (ni) atau へ (e) digunakan sebelum kata kerja pergi (いきます) untuk menunjukkan tujuan.",
+        };
+      });
+    }
+
+    // 6. Keberadaan benda mati jika bukan hewan/orang
+    if (anyRole !== "animal" && anyRole !== "person" && anyRole !== "time") {
+      templates.push(() => ({
+        pattern: "Keberadaan Benda (X が あります)",
+        meaning: `Ada ${anyId}.`,
+        tokens: [
+          tokenObj(anyW, true),
+          particleTok("が"),
+          tokenObj({ kana: "あります", kanji: "", romaji: "arimasu" }, false),
+        ],
+        blankIndex: 1,
+        explanation: "Untuk benda mati, gunakan あります dengan partikel が (ga).",
+      }));
+    }
+
+    return templates;
+  }
+
+  function generateSmartSentence() {
+    const templates = buildVsTemplates();
+    if (templates.length === 0) return null;
+    return pickOne(templates)();
+  }
+
+  function updateVsPoolInfo() {
+    const userWords = getFilteredWords().filter((w) => !w.isParticle);
+    const tplCount = buildVsTemplates().length;
+    const poolCountEl = $("vs-pool-count");
+    const infoEl = $("vs-pool-info");
+    const beginBtn = $("btn-vs-begin");
+    if (poolCountEl) poolCountEl.textContent = userWords.length;
+
+    if (tplCount === 0) {
+      if (infoEl) {
+        infoEl.innerHTML = vs.useGlue
+          ? `Belum ada kosakata aktif. Pilih minimal 1 tema atau Whitelist.`
+          : `<span style="color:#fca5a5;"><strong>Tidak cukup kata (${userWords.length} aktif)</strong> untuk merakit kalimat tanpa kata dasar. Tambahkan minimal 2 kata berbeda (mis. orang + benda), atau nyalakan <strong>Lengkapi Kata Dasar Otomatis</strong>.</span>`;
+      }
+      if (beginBtn) beginBtn.disabled = true;
+    } else {
+      if (infoEl) {
+        infoEl.innerHTML = vs.useGlue
+          ? `Siap merakit kalimat dari <strong>${userWords.length}</strong> kosakata pilihanmu (+ kata dasar otomatis, ${tplCount} pola aktif).`
+          : `Siap merakit kalimat <strong>murni dari ${userWords.length} kosakata pilihanmu</strong> (tanpa kata dasar tambahan, ${tplCount} pola aktif).`;
+      }
+      if (beginBtn) beginBtn.disabled = false;
+    }
+  }
+
+  function openVsSetup() {
+    closeCategoryPreview();
+    syncVsSetupUI();
+    showView("view-sentence-setup");
+  }
+
+  function syncVsSetupUI() {
+    document.querySelectorAll("#vs-mode-toggle .vq-mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vsMode === vs.mode);
+    });
+    document.querySelectorAll("#vs-script-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vsScript === vs.scriptMode);
+    });
+    document.querySelectorAll("#vs-particle-style-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vsPstyle === vs.particleStyle);
+    });
+    document.querySelectorAll("#vs-glue-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", (b.dataset.vsGlue === "on") === vs.useGlue);
+    });
+    document.querySelectorAll("#vs-input-toggle .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.vsInput === vs.typingInput);
+    });
+    $("vs-particle-style-wrap")?.classList.toggle("hidden", vs.mode !== "particle");
+    const showInputToggle = vs.mode === "typing" || (vs.mode === "particle" && vs.particleStyle === "type");
+    $("vs-typing-input-wrap")?.classList.toggle("hidden", !showInputToggle);
+    updateVsPoolInfo();
+  }
+
+  function startVsSession() {
+    vs.history = [];
+    vs.current = null;
+    vs.answered = false;
+    lastStatsMode = "sentence";
+    const modeName =
+      vs.mode === "particle" ? "Isi Partikel" : vs.mode === "scramble" ? "Susun Kalimat (SOV)" : "Ketik Kalimat";
+    $("vs-badge").textContent = `Latihan Kalimat — ${modeName}`;
+    showView("view-sentence-play");
+    nextVsQuestion();
+  }
+
+  function speakCurrentVsSentence() {
+    if (!vs.current) return;
+    const text = vs.current.tokens.map((t) => t.kana).join("");
+    speakJa(text);
+  }
+
+  function renderVsScrambleZones() {
+    const ansZone = $("vs-scramble-answer");
+    const poolZone = $("vs-scramble-pool");
+    ansZone.innerHTML = vs.scramblePicked
+      .map((item, idx) => `<button type="button" class="vs-word-chip ${item.isUser ? "is-user-word" : ""} ${item.isParticle ? "is-particle" : ""}" data-unpick="${idx}">${escapeHtml(item.text)}</button>`)
+      .join("");
+    poolZone.innerHTML = vs.scramblePool
+      .map((item, idx) => `<button type="button" class="vs-word-chip ${item.isUser ? "is-user-word" : ""} ${item.isParticle ? "is-particle" : ""}" data-pick="${idx}">${escapeHtml(item.text)}</button>`)
+      .join("");
+    $("btn-vs-scramble-check").disabled = vs.scramblePool.length > 0 || vs.answered;
+  }
+
+  function nextVsQuestion() {
+    const q = generateSmartSentence();
+    if (!q) return;
+    vs.current = q;
+    vs.answered = false;
+    vs.questionStartTime = performance.now();
+
+    $("vs-count").textContent = vs.history.length + 1;
+    $("vs-pattern-badge").textContent = q.pattern;
+    $("vs-meaning-prompt").textContent = q.meaning;
+    $("vs-romaji-hint").classList.add("hidden");
+    $("vs-romaji-hint").textContent = q.tokens.map((t) => t.romaji).join(" ");
+    $("vs-feedback").classList.add("hidden");
+    $("vs-explanation").classList.add("hidden");
+    $("btn-vs-next").classList.add("hidden");
+
+    $("vs-particle-area").classList.toggle("hidden", vs.mode !== "particle");
+    $("vs-scramble-area").classList.toggle("hidden", vs.mode !== "scramble");
+    $("vs-typing-form").classList.toggle("hidden", vs.mode !== "typing");
+
+    const displayEl = $("vs-sentence-display");
+    if (vs.mode === "particle") {
+      displayEl.innerHTML = q.tokens
+        .map((t, i) =>
+          i === q.blankIndex
+            ? `<span class="vs-blank-slot" id="vs-blank-slot">?</span>`
+            : `<span class="${t.isUser ? "vs-token-user" : ""}">${escapeHtml(t.text)}</span>`
+        )
+        .join("");
+      const isType = vs.particleStyle === "type";
+      $("vs-particle-choice-wrap")?.classList.toggle("hidden", isType);
+      $("vs-particle-type-form")?.classList.toggle("hidden", !isType);
+      if (isType) {
+        const pInput = $("vs-particle-input");
+        if (pInput) {
+          pInput.value = "";
+          pInput.focus();
+        }
+      } else {
+        const correctP = q.tokens[q.blankIndex].text;
+        const distractors = shuffle(VS_PARTICLE_OPTIONS.filter((p) => p !== correctP)).slice(0, 3);
+        const choices = shuffle([correctP, ...distractors]);
+        $("vs-particle-choices").innerHTML = choices
+          .map((p) => `<button type="button" class="vs-choice-btn" data-p-choice="${p}">${p}</button>`)
+          .join("");
+      }
+    }
+      else if (vs.mode === "scramble") {
+      displayEl.innerHTML = `<span style="font-size:0.95rem; color:var(--text-muted); font-weight:600;">Pola: ${escapeHtml(q.pattern)}</span>`;
+      vs.scramblePicked = [];
+      vs.scramblePool = shuffle(q.tokens.slice());
+      renderVsScrambleZones();
+    } else {
+      displayEl.innerHTML = `<span style="font-size:0.95rem; color:var(--text-muted); font-weight:600;">Terjemahkan ke bahasa Jepang (${vs.typingInput === "kana" ? "Kana" : "Romaji"})</span>`;
+      const input = $("vs-typing-input");
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  function showVsResult(isCorrect, userAnswerText) {
+    vs.answered = true;
+    const q = vs.current;
+    const fullJa = q.tokens.map((t) => t.text).join(" ");
+    const fullKana = q.tokens.map((t) => t.kana).join("");
+    const fullRomaji = q.tokens.map((t) => t.romaji).join(" ");
+    const elapsed = (performance.now() - vs.questionStartTime) / 1000;
+
+    vs.history.push({
+      kana: fullKana,
+      kanji: "",
+      romaji: fullRomaji,
+      id: q.meaning,
+      en: q.pattern,
+      userAnswer: userAnswerText,
+      correct: isCorrect,
+      time: elapsed,
+    });
+
+    const fb = $("vs-feedback");
+    fb.className = `vq-feedback ${isCorrect ? "is-correct" : "is-wrong"}`;
+    fb.textContent = isCorrect
+      ? `Benar! ${fullJa}`
+      : `Kurang tepat. Jawaban benar: ${fullJa}`;
+    fb.classList.remove("hidden");
+
+    $("vs-romaji-hint").classList.remove("hidden");
+    const exp = $("vs-explanation");
+    exp.innerHTML = `<strong>Penjelasan:</strong> ${escapeHtml(q.explanation)}`;
+    exp.classList.remove("hidden");
+
+    $("btn-vs-next").classList.remove("hidden");
+    speakCurrentVsSentence();
+  }
+
+  function bindSentenceEvents() {
+    $("btn-vs-setup-back")?.addEventListener("click", () => showView("view-vocab-setup"));
+    $("vs-mode-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".vq-mode-btn");
+      if (!btn) return;
+      vs.mode = btn.dataset.vsMode;
+      syncVsSetupUI();
+    });
+    $("vs-script-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vs.scriptMode = btn.dataset.vsScript;
+      syncVsSetupUI();
+    });
+    $("vs-particle-style-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vs.particleStyle = btn.dataset.vsPstyle;
+      syncVsSetupUI();
+    });
+    $("vs-particle-type-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (vs.answered) {
+        nextVsQuestion();
+        return;
+      }
+      const raw = ($("vs-particle-input")?.value || "").trim().toLowerCase();
+      if (!raw || !vs.current) return;
+      const correctP = vs.current.tokens[vs.current.blankIndex].text;
+      const aliasMap = { wa: "は", ha: "は", ga: "が", o: "を", wo: "を", ni: "に", de: "で", e: "へ", he: "へ", no: "の", ka: "か", to: "と" };
+      const normalized = aliasMap[raw] || katakanaToHiragana(convertRomajiToKana(raw, "hira"));
+      const slot = $("vs-blank-slot");
+      if (slot) slot.textContent = normalized;
+      showVsResult(normalized === correctP, raw);
+    });
+    $("vs-glue-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vs.useGlue = btn.dataset.vsGlue === "on";
+      syncVsSetupUI();
+    });
+    $("vs-input-toggle")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      vs.typingInput = btn.dataset.vsInput;
+      syncVsSetupUI();
+    });
+    $("btn-vs-begin")?.addEventListener("click", startVsSession);
+    $("btn-vs-speak")?.addEventListener("click", speakCurrentVsSentence);
+    $("btn-vs-finish")?.addEventListener("click", () => {
+      renderStats();
+      showView("view-stats");
+    });
+    $("btn-vs-next")?.addEventListener("click", nextVsQuestion);
+
+    $("vs-particle-choices")?.addEventListener("click", (e) => {
+      if (vs.answered) return;
+      const btn = e.target.closest("[data-p-choice]");
+      if (!btn) return;
+      const picked = btn.dataset.pChoice;
+      const correct = vs.current.tokens[vs.current.blankIndex].text;
+      const isOk = picked === correct;
+      const slot = $("vs-blank-slot");
+      if (slot) slot.textContent = picked;
+      $("vs-particle-choices").querySelectorAll(".vs-choice-btn").forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.pChoice === correct) b.classList.add("is-correct");
+        else if (b === btn && !isOk) b.classList.add("is-wrong");
+      });
+      showVsResult(isOk, picked);
+    });
+
+    $("vs-scramble-pool")?.addEventListener("click", (e) => {
+      if (vs.answered) return;
+      const btn = e.target.closest("[data-pick]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.pick);
+      const [item] = vs.scramblePool.splice(idx, 1);
+      if (item) vs.scramblePicked.push(item);
+      renderVsScrambleZones();
+    });
+    $("vs-scramble-answer")?.addEventListener("click", (e) => {
+      if (vs.answered) return;
+      const btn = e.target.closest("[data-unpick]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.unpick);
+      const [item] = vs.scramblePicked.splice(idx, 1);
+      if (item) vs.scramblePool.push(item);
+      renderVsScrambleZones();
+    });
+    $("btn-vs-scramble-reset")?.addEventListener("click", () => {
+      if (vs.answered) return;
+      vs.scramblePool = [...vs.scramblePool, ...vs.scramblePicked];
+      vs.scramblePicked = [];
+      renderVsScrambleZones();
+    });
+    $("btn-vs-scramble-check")?.addEventListener("click", () => {
+      if (vs.answered || !vs.current) return;
+      const userText = vs.scramblePicked.map((t) => t.kana).join("");
+      const targetText = vs.current.tokens.map((t) => t.kana).join("");
+      showVsResult(userText === targetText, vs.scramblePicked.map((t) => t.text).join(" "));
+    });
+
+    $("vs-typing-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (vs.answered) {
+        nextVsQuestion();
+        return;
+      }
+      const raw = ($("vs-typing-input")?.value || "").trim();
+      if (!raw || !vs.current) return;
+      const cleanUser = katakanaToHiragana(normalizeText(convertRomajiToKana(raw, "hira")));
+      const cleanTarget = katakanaToHiragana(normalizeText(vs.current.tokens.map((t) => t.kana).join("")));
+      showVsResult(cleanUser === cleanTarget, raw);
+    });
+  }
+  bindSentenceEvents();
 
   init();
 })();
